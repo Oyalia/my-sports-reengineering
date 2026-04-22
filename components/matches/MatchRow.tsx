@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { Match } from "@/lib/mock-data";
 import { Star, Tv2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { TeamLogo } from "@/components/ui/TeamLogo";
 
 interface MatchRowProps {
   match: Match;
@@ -94,9 +95,11 @@ export function MatchRow({ match }: MatchRowProps) {
       {/* Teams column */}
       <div className="flex flex-col gap-0.5 flex-1 min-w-0 py-1.5">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded-full bg-muted border border-border/50 shrink-0 flex items-center justify-center text-[8px] font-bold">
-            {match.homeTeam.shortName.charAt(0)}
-          </div>
+          <TeamLogo
+            teamId={match.homeTeam.id}
+            teamName={match.homeTeam.name}
+            size={18}
+          />
           <span
             className={cn(
               "text-[13px] truncate leading-tight",
@@ -111,9 +114,11 @@ export function MatchRow({ match }: MatchRowProps) {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded-full bg-muted border border-border/50 shrink-0 flex items-center justify-center text-[8px] font-bold">
-            {match.awayTeam.shortName.charAt(0)}
-          </div>
+          <TeamLogo
+            teamId={match.awayTeam.id}
+            teamName={match.awayTeam.name}
+            size={18}
+          />
           <span
             className={cn(
               "text-[13px] truncate leading-tight",

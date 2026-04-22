@@ -2,8 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { SportsNav } from "@/components/layout/SportsNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { MatchFeed } from "@/components/matches/MatchFeed";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { LiveTicker } from "@/components/news/LiveTicker";
 
 export const metadata = {
   title: "Live матчі — FlashScore UA",
@@ -16,18 +15,13 @@ export default function MatchesPage() {
       {/* Top Header */}
       <Header />
 
-      {/* Back to news */}
-      <div className="bg-card border-b border-border/50 px-4 py-1.5">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-[#ee2e24] transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Назад до новин
-        </Link>
-      </div>
+      {/* Live scores ticker */}
+      <LiveTicker />
 
-      {/* Sports navigation */}
+      {/* News ↔ Matches switcher + Sport tabs */}
+      <SportsNav showPageSwitcher={true} />
+
+      {/* Sport-specific tabs row */}
       <SportsNav />
 
       {/* Main content: sidebar + match feed */}

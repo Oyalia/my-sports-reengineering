@@ -1,8 +1,7 @@
 import { Header } from "@/components/layout/Header";
+import { SportsNav } from "@/components/layout/SportsNav";
 import { LiveTicker } from "@/components/news/LiveTicker";
 import { NewsFeed } from "@/components/news/NewsFeed";
-import Link from "next/link";
-import { Activity } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -13,24 +12,8 @@ export default function HomePage() {
       {/* Live scores ticker */}
       <LiveTicker />
 
-      {/* Navigation breadcrumb */}
-      <div className="bg-card border-b border-border/50">
-        <div className="max-w-screen-2xl mx-auto px-4 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground">FlashScore UA</span>
-            <span>/</span>
-            <span>Новини</span>
-          </div>
-          <Link
-            href="/matches"
-            id="go-to-matches-btn"
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#ee2e24] hover:underline"
-          >
-            <Activity className="h-3.5 w-3.5" />
-            Live матчі
-          </Link>
-        </div>
-      </div>
+      {/* News ↔ Matches page switcher + quick sport links */}
+      <SportsNav showPageSwitcher={true} />
 
       {/* Main content */}
       <main className="flex-1 bg-background">
