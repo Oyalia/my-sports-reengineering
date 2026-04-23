@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LanguageProvider } from "@/components/language-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const inter = Inter({
@@ -11,10 +12,23 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "FlashScore UA — Live результати футбол, рахунки матчів онлайн",
+  title: {
+    default: "MYSPORTS — Live результати, новини спорту онлайн",
+    template: "%s | MYSPORTS",
+  },
   description:
-    "Live результати футболу, баскетболу, тенісу та інших видів спорту. Рахунки матчів онлайн, статистика, таблиці.",
-  keywords: ["live результати", "футбол", "рахунки", "матчі онлайн", "спорт"],
+    "MYSPORTS — Live результати футболу, баскетболу, тенісу та інших видів спорту. Новини, рахунки матчів онлайн, статистика, турнірні таблиці.",
+  keywords: ["MYSPORTS", "live результати", "футбол", "спорт", "новини спорту"],
+  authors: [{ name: "MYSPORTS Team" }],
+  creator: "MYSPORTS",
+  applicationName: "MYSPORTS",
+  openGraph: {
+    title: "MYSPORTS — Live результати спорту",
+    description: "Новини, live результати та статистика всіх видів спорту",
+    siteName: "MYSPORTS",
+    locale: "uk_UA",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -26,7 +40,9 @@ export default function RootLayout({
     <html lang="uk" className={`${inter.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col antialiased">
         <ThemeProvider>
-          <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+          <LanguageProvider>
+            <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

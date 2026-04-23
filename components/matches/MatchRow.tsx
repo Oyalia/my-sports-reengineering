@@ -5,12 +5,14 @@ import type { Match } from "@/lib/mock-data";
 import { Star, Tv2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { TeamLogo } from "@/components/ui/TeamLogo";
+import { useLang } from "@/components/language-provider";
 
 interface MatchRowProps {
   match: Match;
 }
 
 function StatusDisplay({ match }: { match: Match }) {
+  const { t } = useLang();
   if (match.status === "live") {
     return (
       <div className="flex flex-col items-center w-10 shrink-0">
@@ -24,14 +26,14 @@ function StatusDisplay({ match }: { match: Match }) {
   if (match.status === "halftime") {
     return (
       <div className="w-10 shrink-0 text-center">
-        <span className="text-[#ee2e24] text-[10px] font-bold">ПЧ</span>
+        <span className="text-[#ee2e24] text-[10px] font-bold">{t("match.halftime")}</span>
       </div>
     );
   }
   if (match.status === "finished") {
     return (
       <div className="w-10 shrink-0 text-center">
-        <span className="text-foreground/40 text-xs font-medium">КГ</span>
+        <span className="text-foreground/40 text-xs font-medium">{t("match.finished")}</span>
       </div>
     );
   }
@@ -146,14 +148,22 @@ export function MatchRow({ match }: MatchRowProps) {
           <Users className="h-3.5 w-3.5 text-foreground/50" />
         </button>
         {match.status !== "finished" && (
-          <Badge
-            variant="outline"
-            className="text-[10px] font-bold px-1.5 py-0 h-5 border-orange-500 text-orange-500 bg-orange-500/10 hover:bg-orange-500/20 cursor-pointer transition-colors"
-          >
-            БЕТ
-          </Badge>
+          <MatchBetBadge />
         )}
       </div>
     </div>
   );
 }
+
+function MatchBetBadge() {
+  const { t } = useLang();
+  return (
+    <Badge
+      variant="outline"
+      className="text-[10px] font-bold px-1.5 py-0 h-5 border-orange-500 text-orange-500 bg-orange-500/10 hover:bg-orange-500/20 cursor-pointer transition-colors"
+    >
+      {t("match.bet")}
+    </Badge>
+  );
+}
+

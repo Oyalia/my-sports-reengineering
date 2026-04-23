@@ -6,30 +6,27 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Activity } from "lucide-react";
+import { useLang } from "@/components/language-provider";
 
-const sports = [
-  { id: "favorites", label: "ОБРАНЕ", badge: "0", emoji: "⭐" },
-  { id: "football",  label: "ФУТБОЛ",    emoji: "⚽" },
-  { id: "basketball",label: "БАСКЕТБОЛ", emoji: "🏀" },
-  { id: "tennis",    label: "ТЕНІС",     emoji: "🎾" },
-  { id: "hockey",    label: "ХОКЕЙ",     emoji: "🏒" },
-  { id: "volleyball",label: "ВОЛЕЙБОЛ",  emoji: "🏐" },
-  { id: "handball",  label: "ГАНДБОЛ",   emoji: "🤾" },
-  { id: "snooker",   label: "СНУКЕР",    emoji: "🎱" },
-  { id: "more",      label: "БІЛЬШЕ",    emoji: "⋯" },
-];
-
-interface SportsNavProps {
-  /** If true — renders the "NEWS | MATCHES" switcher row above sport tabs */
-  showPageSwitcher?: boolean;
-}
-
-export function SportsNav({ showPageSwitcher = false }: SportsNavProps) {
+export function SportsNav({ showPageSwitcher = false }: { showPageSwitcher?: boolean }) {
   const [active, setActive] = useState("football");
   const pathname = usePathname();
+  const { t } = useLang();
 
   const isNews    = pathname === "/" || pathname === "/news";
   const isMatches = pathname?.startsWith("/matches");
+
+  const sports = [
+    { id: "favorites",  key: "sports.favorites",  badge: "0", emoji: "⭐" },
+    { id: "football",   key: "sports.football",              emoji: "⚽" },
+    { id: "basketball", key: "sports.basketball",            emoji: "🏀" },
+    { id: "tennis",     key: "sports.tennis",                emoji: "🎾" },
+    { id: "hockey",     key: "sports.hockey",                emoji: "🏒" },
+    { id: "volleyball", key: "sports.volleyball",            emoji: "🏐" },
+    { id: "handball",   key: "sports.handball",              emoji: "🤾" },
+    { id: "snooker",    key: "sports.snooker",               emoji: "🎱" },
+    { id: "more",       key: "sports.more",                  emoji: "⋯" },
+  ];
 
   return (
     <div className="sticky top-14 z-40">
@@ -47,7 +44,7 @@ export function SportsNav({ showPageSwitcher = false }: SportsNavProps) {
                   : "text-foreground/60 border-transparent hover:text-foreground hover:border-border"
               )}
             >
-              📰 Новини
+              📰 {t("nav.news")}
             </Link>
             <Link
               href="/matches"
@@ -60,22 +57,20 @@ export function SportsNav({ showPageSwitcher = false }: SportsNavProps) {
               )}
             >
               <Activity className="h-4 w-4" />
-              Live матчі
+              {t("nav.matches")}
             </Link>
 
-            {/* Separator */}
             <div className="h-5 w-px bg-border mx-2" />
 
-            {/* Quick sport links */}
-            <Link href="/matches?sport=football" className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">⚽</Link>
+            <Link href="/matches?sport=football"   className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">⚽</Link>
             <Link href="/matches?sport=basketball" className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🏀</Link>
-            <Link href="/matches?sport=tennis" className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🎾</Link>
-            <Link href="/matches?sport=hockey" className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🏒</Link>
+            <Link href="/matches?sport=tennis"     className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🎾</Link>
+            <Link href="/matches?sport=hockey"     className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🏒</Link>
           </div>
         </div>
       )}
 
-      {/* ── Sport tabs (only on matches page) ──────────── */}
+      {/* ── Sport tabs ────────────────────────────────── */}
       {!showPageSwitcher && (
         <nav className="fs-sports-nav border-b border-border/50">
           <ScrollArea className="w-full" type="scroll">
@@ -94,7 +89,7 @@ export function SportsNav({ showPageSwitcher = false }: SportsNavProps) {
                   )}
                 >
                   <span className="text-base leading-none">{sport.emoji}</span>
-                  <span className="tracking-wide">{sport.label}</span>
+                  <span className="tracking-wide">{t(sport.key)}</span>
                   {sport.badge !== undefined && (
                     <span className={cn(
                       "ml-0.5 text-xs font-bold rounded px-1",

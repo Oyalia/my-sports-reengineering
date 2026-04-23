@@ -4,28 +4,36 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLang } from "@/components/language-provider";
 
-const filters = [
-  { id: "all", label: "ВСІ" },
-  { id: "live", label: "LIVE" },
-  { id: "odds", label: "КОЕФІЦІЄНТИ" },
-  { id: "finished", label: "ЗАВЕРШЕНІ" },
-  { id: "scheduled", label: "ЗАПЛАНОВАНІ" },
-];
-
-function getDateLabel(offset: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + offset);
-  const day = date.getDate().toString().padStart(2, "0");
-  const month = (date.getMonth() + 1).toString().padStart(2, "0");
-  const days = ["НД", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
-  const dayName = days[date.getDay()];
-  return `${day}/${month} ${dayName}`;
-}
+// Day names per language
+const dayNames: Record<string, string[]> = {
+  uk: ["НД", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
+  en: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  pl: ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"],
+};
 
 export function FilterBar() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [dateOffset, setDateOffset] = useState(0);
+  const { t, lang } = useLang();
+
+  const filters = [
+    { id: "all",       key: "filter.all"       },
+    { id: "live",      key: "filter.live"      },
+    { id: "odds",      key: "filter.odds"      },
+    { id: "finished",  key: "filter.finished"  },
+    { id: "scheduled", key: "filter.scheduled" },
+  ];
+
+  function getDateLabel(offset: number): string {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    const day   = date.getDate().toString().padStart(2, "0");
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const days  = dayNames[lang] ?? dayNames["uk"];
+    return `${day}/${month} ${days[date.getDay()]}`;
+  }
 
   return (
     <div className="fs-filter-bar flex items-center gap-0 px-3 py-2 border-b border-border/50 flex-wrap gap-y-2">
@@ -46,10 +54,10 @@ export function FilterBar() {
             {filter.id === "live" ? (
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                {filter.label}
+                {t(filter.key)}
               </span>
             ) : (
-              filter.label
+              t(filter.key)
             )}
           </button>
         ))}
