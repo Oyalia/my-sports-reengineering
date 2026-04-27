@@ -4,26 +4,20 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useLang } from "@/components/language-provider";
 
-// Day names per language
-const dayNames: Record<string, string[]> = {
-  uk: ["НД", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
-  en: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
-  pl: ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"],
-};
+// Day names (Ukrainian only)
+const dayNames = ["НД", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
 
 export function FilterBar() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [dateOffset, setDateOffset] = useState(0);
-  const { t, lang } = useLang();
 
   const filters = [
-    { id: "all",       key: "filter.all"       },
-    { id: "live",      key: "filter.live"      },
-    { id: "odds",      key: "filter.odds"      },
-    { id: "finished",  key: "filter.finished"  },
-    { id: "scheduled", key: "filter.scheduled" },
+    { id: "all",       label: "ВСІ"       },
+    { id: "live",      label: "LIVE"      },
+    { id: "odds",      label: "КОЕФІЦІЄНТИ"      },
+    { id: "finished",  label: "ЗАВЕРШЕНІ"  },
+    { id: "scheduled", label: "ЗАПЛАНОВАНІ" },
   ];
 
   function getDateLabel(offset: number): string {
@@ -31,8 +25,8 @@ export function FilterBar() {
     date.setDate(date.getDate() + offset);
     const day   = date.getDate().toString().padStart(2, "0");
     const month = (date.getMonth() + 1).toString().padStart(2, "0");
-    const days  = dayNames[lang] ?? dayNames["uk"];
-    return `${day}/${month} ${days[date.getDay()]}`;
+    const dayName = dayNames[date.getDay()];
+    return `${day}/${month} ${dayName}`;
   }
 
   return (
@@ -54,10 +48,10 @@ export function FilterBar() {
             {filter.id === "live" ? (
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                {t(filter.key)}
+                {filter.label}
               </span>
             ) : (
-              t(filter.key)
+              filter.label
             )}
           </button>
         ))}
