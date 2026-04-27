@@ -4,41 +4,38 @@ import { Header } from "@/components/layout/Header";
 import { SportsNav } from "@/components/layout/SportsNav";
 import { LiveTicker } from "@/components/news/LiveTicker";
 import { NewsFeed } from "@/components/news/NewsFeed";
-import { useLang } from "@/components/language-provider";
 
 function Footer() {
-  const { t } = useLang();
-
   const sections = [
     {
       title: "MYSPORTS",
       links: [
-        { label: t("footer.about"), href: "#" },
-        { label: t("footer.contact"), href: "#" },
-        { label: t("footer.ads"), href: "#" },
-        { label: t("footer.jobs"), href: "#" },
+        { label: "Про нас", href: "#" },
+        { label: "Контакти", href: "#" },
+        { label: "Реклама", href: "#" },
+        { label: "Вакансії", href: "#" },
       ],
     },
     {
-      title: t("sports.football").charAt(0) + t("sports.football").slice(1).toLowerCase(),
+      title: "Футбол",
       links: [
-        { label: "⚽ " + t("sports.football").charAt(0) + t("sports.football").slice(1).toLowerCase(), href: "#" },
-        { label: "🏀 " + t("sports.basketball").charAt(0) + t("sports.basketball").slice(1).toLowerCase(), href: "#" },
-        { label: "🎾 " + t("sports.tennis").charAt(0) + t("sports.tennis").slice(1).toLowerCase(), href: "#" },
-        { label: "🏒 " + t("sports.hockey").charAt(0) + t("sports.hockey").slice(1).toLowerCase(), href: "#" },
+        { label: "⚽ Футбол", href: "#" },
+        { label: "🏀 Баскетбол", href: "#" },
+        { label: "🎾 Теніс", href: "#" },
+        { label: "🏒 Хокей", href: "#" },
       ],
     },
     {
       title: "Live",
       links: [
-        { label: t("nav.matches"),       href: "/matches" },
-        { label: t("footer.schedule"),   href: "/matches" },
-        { label: t("footer.tables"),     href: "#" },
-        { label: t("footer.stats"),      href: "#" },
+        { label: "Live матчі",       href: "/matches" },
+        { label: "Розклад матчів",   href: "/matches" },
+        { label: "Таблиці",     href: "#" },
+        { label: "Статистика",      href: "#" },
       ],
     },
     {
-      title: "App",
+      title: "Додаток",
       links: [
         { label: "iOS App", href: "#" },
         { label: "Android App", href: "#" },
@@ -86,8 +83,8 @@ function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-xs">{t("footer.rights")}</p>
-          <p className="text-xs">{t("footer.responsible")}</p>
+          <p className="text-xs">© 2026 MYSPORTS. Всі права захищені.</p>
+          <p className="text-xs">18+ Відповідальна гра</p>
         </div>
       </div>
     </footer>

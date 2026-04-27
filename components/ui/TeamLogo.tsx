@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { Award } from "lucide-react";
 
 // Known logos from worldvectorlogo.com
 const LOGO_MAP: Record<string, string> = {
@@ -123,8 +124,6 @@ export function LeagueLogo({ leagueId, leagueName, size = 20, className }: Leagu
   }
 
   return (
-    <span className="text-base leading-none shrink-0" title={leagueName}>
-      🏆
-    </span>
+    <Award className={cn("shrink-0 text-foreground/40", className)} style={{ width: size, height: size }} />
   );
 }

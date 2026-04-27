@@ -5,7 +5,7 @@ import { MatchFeed } from "@/components/matches/MatchFeed";
 import { LiveTicker } from "@/components/news/LiveTicker";
 
 export const metadata = {
-  title: "Live матчі — FlashScore UA",
+  title: "Live матчі — MySports UA",
   description: "Усі live результати та розклад матчів",
 };
 
