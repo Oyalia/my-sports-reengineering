@@ -5,27 +5,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Activity } from "lucide-react";
-import { useLang } from "@/components/language-provider";
+import { Activity, Star, FileText, Award, Crosshair, MoreHorizontal } from "lucide-react";
 
 export function SportsNav({ showPageSwitcher = false }: { showPageSwitcher?: boolean }) {
   const [active, setActive] = useState("football");
   const pathname = usePathname();
-  const { t } = useLang();
 
   const isNews    = pathname === "/" || pathname === "/news";
   const isMatches = pathname?.startsWith("/matches");
 
   const sports = [
-    { id: "favorites",  key: "sports.favorites",  badge: "0", emoji: "⭐" },
-    { id: "football",   key: "sports.football",              emoji: "⚽" },
-    { id: "basketball", key: "sports.basketball",            emoji: "🏀" },
-    { id: "tennis",     key: "sports.tennis",                emoji: "🎾" },
-    { id: "hockey",     key: "sports.hockey",                emoji: "🏒" },
-    { id: "volleyball", key: "sports.volleyball",            emoji: "🏐" },
-    { id: "handball",   key: "sports.handball",              emoji: "🤾" },
-    { id: "snooker",    key: "sports.snooker",               emoji: "🎱" },
-    { id: "more",       key: "sports.more",                  emoji: "⋯" },
+    { id: "favorites",  label: "ОБРАНЕ",  badge: "0", icon: Star },
+    { id: "football",   label: "ФУТБОЛ",              icon: Award },
+    { id: "basketball", label: "БАСКЕТБОЛ",            icon: Activity },
+    { id: "tennis",     label: "ТЕНІС",                icon: Crosshair },
+    { id: "hockey",     label: "ХОКЕЙ",                icon: Activity },
+    { id: "volleyball", label: "ВОЛЕЙБОЛ",            icon: Activity },
+    { id: "handball",   label: "ГАНДБОЛ",              icon: Activity },
+    { id: "snooker",    label: "СНУКЕР",               icon: Activity },
+    { id: "more",       label: "БІЛЬШЕ",                  icon: MoreHorizontal },
   ];
 
   return (
@@ -44,7 +42,7 @@ export function SportsNav({ showPageSwitcher = false }: { showPageSwitcher?: boo
                   : "text-foreground/60 border-transparent hover:text-foreground hover:border-border"
               )}
             >
-              📰 {t("nav.news")}
+              <FileText className="h-4 w-4" /> Новини
             </Link>
             <Link
               href="/matches"
@@ -57,15 +55,15 @@ export function SportsNav({ showPageSwitcher = false }: { showPageSwitcher?: boo
               )}
             >
               <Activity className="h-4 w-4" />
-              {t("nav.matches")}
+              Live матчі
             </Link>
 
             <div className="h-5 w-px bg-border mx-2" />
 
-            <Link href="/matches?sport=football"   className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">⚽</Link>
-            <Link href="/matches?sport=basketball" className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🏀</Link>
-            <Link href="/matches?sport=tennis"     className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🎾</Link>
-            <Link href="/matches?sport=hockey"     className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors">🏒</Link>
+            <Link href="/matches?sport=football"   className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors"><Award className="h-3.5 w-3.5" /></Link>
+            <Link href="/matches?sport=basketball" className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors"><Activity className="h-3.5 w-3.5" /></Link>
+            <Link href="/matches?sport=tennis"     className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors"><Crosshair className="h-3.5 w-3.5" /></Link>
+            <Link href="/matches?sport=hockey"     className="px-3 py-2.5 text-xs text-foreground/50 hover:text-foreground transition-colors"><Activity className="h-3.5 w-3.5" /></Link>
           </div>
         </div>
       )}
@@ -88,8 +86,8 @@ export function SportsNav({ showPageSwitcher = false }: { showPageSwitcher?: boo
                       : "text-foreground/70 hover:text-foreground border-transparent hover:border-border"
                   )}
                 >
-                  <span className="text-base leading-none">{sport.emoji}</span>
-                  <span className="tracking-wide">{t(sport.key)}</span>
+                  <sport.icon className={cn("h-4 w-4", active === sport.id ? "text-[#ee2e24]" : "text-foreground/50")} />
+                  <span className="tracking-wide">{sport.label}</span>
                   {sport.badge !== undefined && (
                     <span className={cn(
                       "ml-0.5 text-xs font-bold rounded px-1",
