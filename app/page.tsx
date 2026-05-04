@@ -34,15 +34,6 @@ function Footer() {
         { label: "Статистика",      href: "#" },
       ],
     },
-    {
-      title: "Додаток",
-      links: [
-        { label: "iOS App", href: "#" },
-        { label: "Android App", href: "#" },
-        { label: "API", href: "#" },
-        { label: "RSS", href: "#" },
-      ],
-    },
   ];
 
   return (

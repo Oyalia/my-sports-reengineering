@@ -1,0 +1,53 @@
+# ─── Синхронізація GitLab → GitHub ──────────────────────────────────────────
+# Варіант B з документу: GitHub підтягує зміни з git.ztu.edu.ua за розкладом
+# Використовується якщо push mirror у GitLab недоступний
+#
+# Необхідні секрети (GitHub → Settings → Secrets and variables → Actions):
+#   GITLAB_TOKEN — Access Token з git.ztu.edu.ua
+#                  (User Settings → Access Tokens → scope: read_repository)
+# ────────────────────────────────────────────────────────────────────────────
+
+name: Sync from GitLab
+
+on:
+  # Запускати за розкладом кожні 30 хвилин
+  schedule:
+    - cron: '*/30 * * * *'
+
+  # Дозволити запуск вручну через GitHub UI (Actions → Run workflow)
+  workflow_dispatch:
+
+jobs:
+  sync:
+    name: 🔄 Sync GitLab → GitHub
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Sync from git.ztu.edu.ua to GitHub
+        run: |
+          # Налаштування git identity для sync-бота
+          git config --global user.email "sync-bot@mysports.dev"
+          git config --global user.name "GitLab Sync Bot"
+
+          echo "Cloning from git.ztu.edu.ua..."
+          # Клонуємо з GitLab (дзеркало — включає всі гілки і теги)
+          # GITLAB_TOKEN — секрет доданий у GitHub Secrets
+          git clone --mirror \
+            https://oauth2:${{ secrets.GITLAB_TOKEN }}@git.ztu.edu.ua/svystanyuk-nazariy/my-sports.git \
+            repo/
+
+          echo "Pushing to GitHub..."
+          cd repo/
+
+          # Відправляємо на GitHub
+          # GITHUB_TOKEN — автоматично доступний у кожному GitHub Actions workflow
+          git push --mirror \
+            https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+
+          echo "✓ Sync completed successfully!"
+
+      - name: Sync summary
+        if: always()
+        run: |
+          echo "## Sync Summary" >> $GITHUB_STEP_SUMMARY
+          echo "Synced from \`git.ztu.edu.ua\` at $(date -u '+%Y-%m-%d %H:%M UTC')" >> $GITHUB_STEP_SUMMARY

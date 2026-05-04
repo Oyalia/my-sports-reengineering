@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Moon, Sun, Search, Menu, LogIn, Bell, ChevronDown, X,
   FileText, Activity, Award, Star, Settings, HelpCircle,
-  ChevronRight, Info, Smartphone, Crosshair, Zap
+  ChevronRight, Info, Crosshair, Zap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,6 @@ function SideMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const bottomLinks = [
     { icon: Info,        label: "Про нас"   },
     { icon: HelpCircle,  label: "Контакти" },
-    { icon: Smartphone,  label: "Додаток" },
     { icon: Settings,    label: "Меню"       },
   ];
 

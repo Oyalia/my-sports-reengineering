@@ -1,0 +1,224 @@
+# ─── GitHub Actions CI/CD Pipeline ─────────────────────────────────────────
+# Проект: MySports Analytics Platform
+# Аналог: .gitlab-ci.yml але для GitHub Actions
+# Hosted runners: безкоштовні Ubuntu VM від GitHub (2 CPU, 7GB RAM)
+# ────────────────────────────────────────────────────────────────────────────
+
+name: CI/CD Pipeline
+
+# Тригери запуску pipeline
+on:
+  push:
+    branches: [main, develop]    # при push у ці гілки
+  pull_request:
+    branches: [main, develop]    # при створенні PR
+
+# Глобальні змінні середовища
+# Задаються у GitHub → Repository → Settings → Secrets and variables → Actions
+# Secrets: секретні значення (DATABASE_URL, NEXTAUTH_SECRET) — не відображаються у логах
+# Variables: звичайні значення (APP_NAME, NODE_VERSION, NEXTAUTH_URL, APP_URL)
+env:
+  # Версія Node.js — задається у GitHub Variables як NODE_VERSION
+  NODE_VERSION: ${{ vars.NODE_VERSION || '20' }}
+
+jobs:
+  # ── JOB 1: build ───────────────────────────────────────────────────────────
+  build:
+    name: 🔨 Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # Клонування репозиторію (ОБОВ'ЯЗКОВИЙ перший крок)
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Встановлення Node.js потрібної версії
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'    # кешування node_modules між runs
+
+      # Встановлення залежностей (точно за package-lock.json)
+      - name: Install dependencies
+        run: npm ci
+
+      # Генерація Prisma клієнта (потрібна для TypeScript компіляції)
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      # Перевірка TypeScript без збірки (швидша)
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      # Збірка Next.js
+      # Всі значення беруться з GitHub Secrets / Variables — без жодного hardcode
+      - name: Build Next.js application
+        run: npm run build
+        env:
+          # DATABASE_URL — GitHub Secret (Settings → Secrets → DATABASE_URL)
+          # Можна задати окремий CI-спеціфічний рядок в DATABASE_URL_CI
+          DATABASE_URL: ${{ secrets.DATABASE_URL_CI || secrets.DATABASE_URL }}
+          # NEXTAUTH_SECRET — GitHub Secret
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          # NEXTAUTH_URL — GitHub Variable (Settings → Variables → NEXTAUTH_URL)
+          NEXTAUTH_URL: ${{ vars.NEXTAUTH_URL }}
+
+      # Зберегти .next/ для наступних jobs
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextjs-build
+          path: |
+            .next/
+            node_modules/.prisma/
+          retention-days: 1
+
+  # ── JOB 2: test ────────────────────────────────────────────────────────────
+  test:
+    name: 🧪 Tests & Coverage
+    runs-on: ubuntu-latest
+    needs: build    # запускати ПІСЛЯ успішного build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      # Завантажити artifacts від build job
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: nextjs-build
+
+      # Запуск Jest юніт-тестів з coverage
+      - name: Run unit tests with coverage
+        run: npm test -- --watchAll=false --coverage --ci --passWithNoTests
+        env:
+          # Значення з GitHub Secrets — без hardcode
+          DATABASE_URL: ${{ secrets.DATABASE_URL_CI || secrets.DATABASE_URL }}
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          NEXTAUTH_URL: ${{ vars.NEXTAUTH_URL }}
+
+      # Публікація coverage звіту як коментар до PR (тільки для PR)
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()    # завантажувати навіть якщо тести впали
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+
+  # ── JOB 3: lint ────────────────────────────────────────────────────────────
+  lint:
+    name: 🔍 ESLint & Audit
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # ESLint статичний аналіз TypeScript/React коду
+      - name: Run ESLint
+        run: npx eslint . --ext .ts,.tsx
+        continue-on-error: true    # не блокуємо pipeline
+
+      # Перевірка npm пакетів на вразливості (CVE)
+      - name: Security audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+  # ── JOB 4: docker ─────────────────────────────────────────────────────────
+  docker:
+    name: 🐳 Docker Build
+    runs-on: ubuntu-latest
+    needs: [test, lint]    # після test та lint
+
+    # Docker build тільки для main та develop
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Docker вже встановлений на ubuntu-latest — не потрібен DinD!
+      # Це головна перевага GitHub Actions перед GitLab CI для Docker
+      - name: Build Docker image
+        run: |
+          # APP_NAME — GitHub Variable, дефолт: mysports
+          # NEXT_PUBLIC_APP_URL — GitHub Variable
+          docker build \
+            --tag ${{ vars.APP_NAME || 'mysports' }}:${{ github.sha }} \
+            --tag ${{ vars.APP_NAME || 'mysports' }}:latest \
+            --build-arg NEXT_PUBLIC_APP_URL="${{ vars.NEXT_PUBLIC_APP_URL || vars.APP_URL }}" \
+            .
+
+      # Вивести список images для верифікації
+      - name: Show image info
+        run: docker images | grep ${{ vars.APP_NAME || 'mysports' }}
+
+  # ── JOB 5: deploy ─────────────────────────────────────────────────────────
+  deploy:
+    name: 🚀 Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: docker
+
+    # Деплой ТІЛЬКИ для гілки main
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy application
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "  Deploying MySports Analytics Platform"
+          echo "  Branch  ➜  ${{ github.ref_name }}"
+          echo "  Commit  ➜  ${{ github.sha }}"
+          echo "  Run ID  ➜  ${{ github.run_id }}"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+          # Виклик Deploy Hook якщо задано у GitHub Variables
+          if [ -n "${{ vars.DEPLOY_HOOK_URL }}" ]; then
+            curl -s -X POST "${{ vars.DEPLOY_HOOK_URL }}"
+            echo "✓ Deploy hook triggered!"
+          else
+            echo "DEPLOY_HOOK_URL not configured — simulation mode"
+            echo "✓ Deployment: SIMULATED OK"
+          fi
+
+      - name: Deployment summary
+        run: |
+          echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Parameter | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Branch | \`${{ github.ref_name }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Commit | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Status | ✅ Success |" >> $GITHUB_STEP_SUMMARY
+
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
