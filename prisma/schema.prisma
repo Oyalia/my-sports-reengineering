@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── AUTH MODELS ──────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  accounts      Account[]
+  sessions      Session[]
+
+  // User Preferences
+  favoriteMatches FavoriteMatch[]
+  followedTeams   FollowedTeam[]
+  followedPlayers FollowedPlayer[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── SPORTS DATA MODELS ───────────────────────────────────────────
+
+enum Sport {
+  FOOTBALL
+  BASKETBALL
+  TENNIS
+  HOCKEY
+  VOLLEYBALL
+  HANDBALL
+  SNOOKER
+  FORMULA1
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  HALFTIME
+  FINISHED
+  CANCELLED
+  POSTPONED
+}
+
+model League {
+  id          String   @id @default(cuid())
+  name        String
+  country     String
+  countryCode String?
+  flag        String?
+  isPinned    Boolean  @default(false)
+  sport       Sport    @default(FOOTBALL)
+  matches     Match[]
+  teams       Team[]   @relation("LeagueToTeam")
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String
+  shortName   String?
+  logo        String?
+  country     String?
+  
+  leagues     League[] @relation("LeagueToTeam")
+  homeMatches Match[]  @relation("HomeTeam")
+  awayMatches Match[]  @relation("AwayTeam")
+  players     Player[]
+  
+  followers   FollowedTeam[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Player {
+  id        String   @id @default(cuid())
+  name      String
+  position  String?
+  country   String?
+  image     String?
+  
+  teamId    String?
+  team      Team?    @relation(fields: [teamId], references: [id])
+  
+  followers FollowedPlayer[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Match {
+  id              String      @id @default(cuid())
+  sport           Sport       @default(FOOTBALL)
+  status          MatchStatus @default(SCHEDULED)
+  
+  leagueId        String
+  league          League      @relation(fields: [leagueId], references: [id])
+  
+  homeTeamId      String
+  homeTeam        Team        @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  
+  awayTeamId      String
+  awayTeam        Team        @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  
+  homeScore       Int?
+  awayScore       Int?
+  
+  minute          Int?
+  startTime       DateTime
+  isLiveHighlight Boolean     @default(false)
+  
+  favoritedBy     FavoriteMatch[]
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+// ─── CONTENT MODELS ───────────────────────────────────────────────
+
+enum NewsCategory {
+  ALL
+  FOOTBALL
+  BASKETBALL
+  TENNIS
+  HOCKEY
+  VOLLEYBALL
+  FORMULA1
+  TRANSFERS
+}
+
+model NewsArticle {
+  id            String       @id @default(cuid())
+  title         String
+  excerpt       String       @db.Text
+  content       String?      @db.Text
+  category      NewsCategory @default(ALL)
+  image         String
+  author        String
+  publishedAt   DateTime     @default(now())
+  views         Int          @default(0)
+  readTime      Int?
+  isBreaking    Boolean      @default(false)
+  isFeatured    Boolean      @default(false)
+  tags          String[]
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+// ─── USER RELATIONS ───────────────────────────────────────────────
+
+model FavoriteMatch {
+  userId  String
+  matchId String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@id([userId, matchId])
+}
+
+model FollowedTeam {
+  userId String
+  teamId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([userId, teamId])
+}
+
+model FollowedPlayer {
+  userId   String
+  playerId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([userId, playerId])
+}

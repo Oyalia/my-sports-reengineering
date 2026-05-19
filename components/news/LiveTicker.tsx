@@ -1,21 +1,18 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Activity } from "lucide-react";
+import { Activity, Flag } from "lucide-react";
 import Link from "next/link";
-import { useLang } from "@/components/language-provider";
 
 export function LiveTicker() {
-  const { t } = useLang();
-
-  // Ticker items use translation keys for team/league names
-  const items = [
-    { id: "t1", homeKey: "team.burnley",   awayKey: "team.mancity",    score: "0:1", minute: "56'", leagueKey: "league.epl",       leagueFlag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", isHot: true },
-    { id: "t2", homeKey: "team.real",      awayKey: "team.barca",      score: "2:2", minute: "78'", leagueKey: "league.laliga",    leagueFlag: "🇪🇸",        isHot: true },
-    { id: "t3", homeKey: "team.shakhtar",  awayKey: "team.dynamo",     score: "1:1", minute: "67'", leagueKey: "league.upl",       leagueFlag: "🇺🇦" },
-    { id: "t4", homeKey: "team.inter",     awayKey: "team.mancity",    score: "0:0", minute: "34'", leagueKey: "league.ucl",       leagueFlag: "⭐" },
-    { id: "t5", homeKey: "team.bvb",       awayKey: "team.rbleipzig",  score: "2:1", minute: "45'", leagueKey: "league.bundesliga",leagueFlag: "🇩🇪" },
-    { id: "t6", homeKey: "team.psg",       awayKey: "team.marseille",  score: "3:1", minute: "89'", leagueKey: "league.ligue1",    leagueFlag: "🇫🇷" },
+  // Hardcoded Ukrainian values
+    const items = [
+    { id: "t1", home: "Бернлі",   away: "Ман Сіті",    score: "0:1", minute: "56'", league: "АПЛ",       isHot: true },
+    { id: "t2", home: "Реал",      away: "Барса",      score: "2:2", minute: "78'", league: "Ла Ліга",    isHot: true },
+    { id: "t3", home: "Шахтар",  away: "Динамо",     score: "1:1", minute: "67'", league: "УПЛ" },
+    { id: "t4", home: "Інтер",     away: "Ман Сіті",    score: "0:0", minute: "34'", league: "ЛЧ" },
+    { id: "t5", home: "БВБ",       away: "РБ Лейпциг",  score: "2:1", minute: "45'", league: "Бундесліга" },
+    { id: "t6", home: "ПСЖ",       away: "Марсель",  score: "3:1", minute: "89'", league: "Ліга 1" },
   ];
 
   return (
@@ -38,16 +35,16 @@ export function LiveTicker() {
                   "hover:bg-white/5 transition-colors group"
                 )}
               >
-                <span className="text-sm">{match.leagueFlag}</span>
-                <span className="text-white/60 text-[11px] font-medium">{t(match.leagueKey)}</span>
-                <span className="text-white text-[12px] font-medium">{t(match.homeKey)}</span>
+                <Flag className="h-3 w-3 text-white/40" />
+                <span className="text-white/60 text-[11px] font-medium">{match.league}</span>
+                <span className="text-white text-[12px] font-medium">{match.home}</span>
                 <span className={cn(
                   "text-sm font-bold px-1.5 py-0.5 rounded",
                   match.isHot ? "text-[#ee2e24] bg-[#ee2e24]/10" : "text-white"
                 )}>
                   {match.score}
                 </span>
-                <span className="text-white text-[12px] font-medium">{t(match.awayKey)}</span>
+                <span className="text-white text-[12px] font-medium">{match.away}</span>
                 <span className="text-[#ee2e24] text-[11px] font-bold">{match.minute}</span>
               </div>
             ))}
@@ -59,7 +56,7 @@ export function LiveTicker() {
           href="/matches"
           className="px-4 py-2 text-[11px] font-bold text-[#ee2e24] hover:text-white transition-colors shrink-0 whitespace-nowrap border-l border-white/10"
         >
-          {t("ticker.allMatches")}
+          Усі матчі →
         </Link>
       </div>
     </div>

@@ -1,0 +1,204 @@
+# ─── GitLab CI/CD Pipeline ─────────────────────────────────────────────────
+# Проект: Інформаційна система аналітики спортивних даних
+# Стек:   Next.js 16 + TypeScript + Prisma + PostgreSQL
+# ────────────────────────────────────────────────────────────────────────────
+
+stages:
+  - build    # встановлення залежностей + перевірка компіляції TypeScript
+  - test     # юніт-тести + лінтинг + coverage звіт
+  - docker   # збірка Docker image
+  - deploy   # розгортання застосунку
+
+# ─── Змінні pipeline ───────────────────────────────────────────────────────
+# Значення за замовчуванням — переоприділяються у Settings → CI/CD → Variables
+variables:
+  # Назва застосунку — задається у GitLab Variables як APP_NAME
+  APP_NAME: ${APP_NAME:-mysports}
+
+  # Версія Node.js — задається у GitLab Variables як NODE_VERSION
+  NODE_VERSION: ${NODE_VERSION:-20}
+
+  # Версія Docker образу для DinD — задається як DOCKER_VERSION
+  DOCKER_VERSION: ${DOCKER_VERSION:-24}
+
+  # Docker image тег = registry + SHA коміту (автогенерується GitLab)
+  DOCKER_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+  # Наступні змінні ОБОВ'ЯЗКОВО задати у Settings → CI/CD → Variables:
+  # DATABASE_URL      — рядок підключення до PostgreSQL
+  # NEXTAUTH_SECRET   — секрет для підписання JWT токенів
+  # NEXTAUTH_URL      — публічний URL застосунку (https://...)
+  # NEXT_PUBLIC_APP_URL — публічний URL для клієнтського коду
+  # DEPLOY_HOOK_URL   — (опційно) URL для тригеру деплою
+  # APP_URL           — URL для environment.url у GitLab
+
+# Кеш node_modules між runs — значно прискорює pipeline
+cache:
+  key: "$CI_COMMIT_REF_SLUG-node"
+  paths:
+    - node_modules/
+    - .next/cache/    # Next.js build cache
+
+# ── STAGE: build ─────────────────────────────────────────────────────────────
+node_build:
+  stage: build
+  # image береться зі змінної NODE_VERSION (дефолт: 20)
+  image: node:${NODE_VERSION}-alpine
+  tags: [student]
+  script:
+    # Встановлення залежностей (ci — точно за package-lock.json)
+    - npm ci
+
+    # Перевірка TypeScript без збірки (швидша перевірка типів)
+    - npx tsc --noEmit
+
+    # Генерація Prisma клієнта (потрібна для build)
+    - npx prisma generate
+
+    # Повна збірка Next.js
+    # Змінні середовища (DATABASE_URL, NEXTAUTH_*) — з GitLab Variables
+    - npm run build
+  artifacts:
+    paths:
+      - .next/
+      - node_modules/.prisma/  # Prisma client
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+      when: always
+
+# ── STAGE: test ──────────────────────────────────────────────────────────────
+unit_test:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  tags: [student]
+  dependencies:
+    - node_build
+  script:
+    - npm ci
+
+    # Запуск Jest юніт-тестів з coverage звітом
+    # --watchAll=false → обов'язково для CI (не чекати змін файлів)
+    # --coverage → генерувати coverage звіт
+    # --ci → суворий режим (fail при snapshot mismatch)
+    - npm test -- --watchAll=false --coverage --ci --passWithNoTests
+
+    # Вивести summary у лог (для відображення % у GitLab UI)
+    - cat coverage/coverage-summary.json 2>/dev/null || echo "Coverage summary not found"
+
+  # Regex для витягування % покриття → відображається у pipeline UI та бейджі
+  coverage: '/All files[^|]*\|[^|]*\|\s*([\d.]+)/'
+
+  artifacts:
+    paths:
+      - coverage/    # HTML coverage звіт
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+    expire_in: 7 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+eslint_check:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  tags: [student]
+  dependencies:
+    - node_build
+  script:
+    - npm ci
+    # ESLint — статичний аналіз TypeScript/React коду
+    - npx eslint . --ext .ts,.tsx --max-warnings=0
+  allow_failure: true   # не блокуємо pipeline поки не виправлено всі warnings
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+security_audit:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  tags: [student]
+  script:
+    - npm ci
+    # Перевірка npm пакетів на відомі вразливості (CVE database)
+    # --audit-level=high → fail тільки при HIGH/CRITICAL вразливостях
+    - npm audit --audit-level=high
+  allow_failure: true   # нові CVE не мають зупиняти розробку
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+# ── STAGE: docker ────────────────────────────────────────────────────────────
+docker_build:
+  stage: docker
+  # Версія Docker береться зі змінної DOCKER_VERSION (дефолт: 24)
+  image: docker:${DOCKER_VERSION}
+  tags: [student]
+  services:
+    # Docker-in-Docker (DinD) — дозволяє запускати docker всередині GitLab Runner
+    - docker:${DOCKER_VERSION}-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: "tcp://docker:2376"
+    DOCKER_TLS_VERIFY: 1
+    DOCKER_CERT_PATH: "/certs/client"
+  script:
+    # Авторизація у GitLab Container Registry
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+
+    # Збірка Docker image з тегом SHA коміту
+    # NEXT_PUBLIC_APP_URL — задається у GitLab Variables
+    - docker build
+        --tag "$DOCKER_IMAGE"
+        --tag "$CI_REGISTRY_IMAGE:latest"
+        --build-arg NEXT_PUBLIC_APP_URL="$NEXT_PUBLIC_APP_URL"
+        .
+
+    # Публікація image у GitLab Registry
+    - docker push "$DOCKER_IMAGE"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+
+    # Вивести розмір image для аналізу
+    - docker images "$CI_REGISTRY_IMAGE"
+  rules:
+    # Docker build тільки для main та develop (не для кожного feature)
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+# ── STAGE: deploy ─────────────────────────────────────────────────────────────
+deploy_staging:
+  stage: deploy
+  image: alpine:latest
+  tags: [student]
+  before_script:
+    - apk add --no-cache curl
+  script:
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - echo "  Deploying $APP_NAME"
+    - echo "  Branch  ➜  $CI_COMMIT_BRANCH"
+    - echo "  Commit  ➜  $CI_COMMIT_SHORT_SHA"
+    - echo "  Image   ➜  $DOCKER_IMAGE"
+    - echo "  Run ID  ➜  $CI_PIPELINE_ID"
+    - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+    # Виклик Deploy Hook (URL зберігається у GitLab Variables як DEPLOY_HOOK_URL)
+    # Якщо змінна задана — запускаємо реальний деплой
+    - |
+      if [ -n "$DEPLOY_HOOK_URL" ]; then
+        echo "Triggering deploy via hook..."
+        curl -s -X POST "$DEPLOY_HOOK_URL" && echo "Deploy triggered successfully!"
+      else
+        echo "DEPLOY_HOOK_URL not set — simulating deployment (OK for demo)"
+        echo "In production: set DEPLOY_HOOK_URL in Settings → CI/CD → Variables"
+      fi
+
+    - echo "✓ Deployment stage completed"
+  environment:
+    name: staging
+    url: $APP_URL
+  rules:
+    # Деплой ТІЛЬКИ для гілки main після успішного docker build
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
