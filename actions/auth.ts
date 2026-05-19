@@ -3,35 +3,54 @@
 import { prisma } from "@/lib/prisma";
 import { registerSchema, RegisterInput } from "@/lib/validations/auth";
 import bcrypt from "bcryptjs";
+import { ZodError } from "zod";
 
-export async function registerUser(data: RegisterInput) {
+/** bcrypt cost factor — 12 rounds is the OWASP recommended minimum for 2024+ */
+const BCRYPT_ROUNDS = 12;
+
+type RegisterResult =
+  | { success: string; error?: never }
+  | { error: string; success?: never };
+
+export async function registerUser(data: RegisterInput): Promise<RegisterResult> {
   try {
+    // 1. Re-validate server-side (never trust client-side validation alone)
     const validatedData = registerSchema.parse(data);
 
-    // Check if user already exists
+    // 2. Normalize email to lowercase to prevent duplicate account creation
+    const normalizedEmail = validatedData.email.toLowerCase();
+
+    // 3. Check for duplicate account
     const existingUser = await prisma.user.findUnique({
-      where: { email: validatedData.email },
+      where: { email: normalizedEmail },
+      select: { id: true },
     });
 
     if (existingUser) {
-      return { error: "Email is already registered" };
+      return { error: "An account with this email already exists." };
     }
 
-    // Hash the password
-    const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+    // 4. Hash password — 12 rounds provides strong protection against brute-force
+    const hashedPassword = await bcrypt.hash(validatedData.password, BCRYPT_ROUNDS);
 
-    // Create user in the database
+    // 5. Persist user — password hash stored, never plain text
     await prisma.user.create({
       data: {
-        name: validatedData.name,
-        email: validatedData.email,
+        name: validatedData.name.trim(),
+        email: normalizedEmail,
         password: hashedPassword,
       },
     });
 
-    return { success: "User registered successfully! Please log in." };
-  } catch (error: any) {
-    console.error("Registration error:", error);
-    return { error: "Failed to register user. Please try again." };
+    return { success: "Account created successfully!" };
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const firstError = error.errors[0]?.message ?? "Invalid input.";
+      return { error: firstError };
+    }
+
+    console.error("[REGISTER_ACTION]", error);
+    return { error: "Failed to create account. Please try again." };
   }
 }
+
