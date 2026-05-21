@@ -1,0 +1,331 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { SportType, PlayerPosition } from "@prisma/client";
+
+// --- LEAGUE ACTIONS ---
+
+/**
+ * Fetch leagues with optional filtering by sport type or pin status.
+ */
+export async function getLeagues(params?: {
+  sportType?: SportType;
+  isPinned?: boolean;
+}) {
+  try {
+    const { sportType, isPinned } = params || {};
+    const where: any = {};
+
+    if (sportType) {
+      where.sportType = sportType;
+    }
+    if (typeof isPinned === "boolean") {
+      where.isPinned = isPinned;
+    }
+
+    const leagues = await prisma.league.findMany({
+      where,
+      include: {
+        sport: true,
+        _count: {
+          select: { teams: true, matches: true },
+        },
+      },
+      orderBy: {
+        isPinned: "desc",
+      },
+    });
+
+    return { success: true, data: leagues };
+  } catch (error: any) {
+    console.error("[GET_LEAGUES_ERROR]", error);
+    return { success: false, error: error.message || "Failed to fetch leagues" };
+  }
+}
+
+/**
+ * Fetch detailed league info including standings for current season and member teams.
+ */
+export async function getLeagueById(id: string) {
+  if (!id) return { success: false, error: "League ID is required" };
+
+  try {
+    const league = await prisma.league.findUnique({
+      where: { id },
+      include: {
+        sport: true,
+        seasons: {
+          where: { isCurrent: true },
+          include: {
+            standings: {
+              include: {
+                team: {
+                  select: {
+                    id: true,
+                    name: true,
+                    shortName: true,
+                    logo: true,
+                  },
+                },
+              },
+              orderBy: [
+                { points: "desc" },
+                { goalDifference: "desc" },
+                { goalsFor: "desc" },
+              ],
+            },
+          },
+        },
+        teams: {
+          select: {
+            id: true,
+            name: true,
+            shortName: true,
+            logo: true,
+            city: true,
+          },
+        },
+      },
+    });
+
+    if (!league) {
+      return { success: false, error: "League not found" };
+    }
+
+    return { success: true, data: league };
+  } catch (error: any) {
+    console.error("[GET_LEAGUE_BY_ID_ERROR]", error);
+    return { success: false, error: error.message || "Failed to fetch league" };
+  }
+}
+
+// --- TEAM ACTIONS ---
+
+/**
+ * Fetch teams with search query, league filtering, and pagination.
+ */
+export async function getTeams(params?: {
+  leagueId?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  try {
+    const { leagueId, search, page = 1, pageSize = 10 } = params || {};
+    const skip = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (leagueId) {
+      where.leagues = {
+        some: { id: leagueId },
+      };
+    }
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: "insensitive" } },
+        { shortName: { contains: search, mode: "insensitive" } },
+        { city: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    const [teams, totalCount] = await prisma.$transaction([
+      prisma.team.findMany({
+        where,
+        skip,
+        take: pageSize,
+        include: {
+          _count: {
+            select: { players: true },
+          },
+        },
+        orderBy: { name: "asc" },
+      }),
+      prisma.team.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / pageSize);
+
+    return {
+      success: true,
+      data: teams,
+      pagination: {
+        page,
+        pageSize,
+        totalCount,
+        totalPages,
+      },
+    };
+  } catch (error: any) {
+    console.error("[GET_TEAMS_ERROR]", error);
+    return { success: false, error: error.message || "Failed to fetch teams" };
+  }
+}
+
+/**
+ * Fetch detailed team information including players, coaches, current standings, and recent matches.
+ */
+export async function getTeamById(id: string) {
+  if (!id) return { success: false, error: "Team ID is required" };
+
+  try {
+    const team = await prisma.team.findUnique({
+      where: { id },
+      include: {
+        coaches: true,
+        players: {
+          orderBy: [
+            { position: "asc" },
+            { shirtNumber: "asc" },
+          ],
+        },
+        standings: {
+          include: {
+            season: {
+              include: {
+                league: {
+                  select: { name: true, logo: true },
+                },
+              },
+            },
+          },
+        },
+        leagues: {
+          select: {
+            id: true,
+            name: true,
+            logo: true,
+          },
+        },
+      },
+    });
+
+    if (!team) {
+      return { success: false, error: "Team not found" };
+    }
+
+    // Fetch recent and upcoming matches for the team separately to avoid huge payloads
+    const matches = await prisma.match.findMany({
+      where: {
+        OR: [
+          { homeTeamId: id },
+          { awayTeamId: id },
+        ],
+      },
+      include: {
+        homeTeam: { select: { name: true, logo: true } },
+        awayTeam: { select: { name: true, logo: true } },
+        league: { select: { name: true } },
+      },
+      orderBy: { startTime: "desc" },
+      take: 10,
+    });
+
+    return {
+      success: true,
+      data: {
+        ...team,
+        matches,
+      },
+    };
+  } catch (error: any) {
+    console.error("[GET_TEAM_BY_ID_ERROR]", error);
+    return { success: false, error: error.message || "Failed to fetch team" };
+  }
+}
+
+// --- PLAYER ACTIONS ---
+
+/**
+ * Fetch players with search query, team filtering, position filtering, and pagination.
+ */
+export async function getPlayers(params?: {
+  teamId?: string;
+  position?: PlayerPosition;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  try {
+    const { teamId, position, search, page = 1, pageSize = 12 } = params || {};
+    const skip = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (teamId) {
+      where.teamId = teamId;
+    }
+    if (position) {
+      where.position = position;
+    }
+    if (search) {
+      where.name = { contains: search, mode: "insensitive" };
+    }
+
+    const [players, totalCount] = await prisma.$transaction([
+      prisma.player.findMany({
+        where,
+        skip,
+        take: pageSize,
+        include: {
+          team: {
+            select: { name: true, logo: true },
+          },
+        },
+        orderBy: { name: "asc" },
+      }),
+      prisma.player.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / pageSize);
+
+    return {
+      success: true,
+      data: players,
+      pagination: {
+        page,
+        pageSize,
+        totalCount,
+        totalPages,
+      },
+    };
+  } catch (error: any) {
+    console.error("[GET_PLAYERS_ERROR]", error);
+    return { success: false, error: error.message || "Failed to fetch players" };
+  }
+}
+
+/**
+ * Fetch detailed player info, their team, and performance statistics across seasons.
+ */
+export async function getPlayerById(id: string) {
+  if (!id) return { success: false, error: "Player ID is required" };
+
+  try {
+    const player = await prisma.player.findUnique({
+      where: { id },
+      include: {
+        team: {
+          select: {
+            id: true,
+            name: true,
+            logo: true,
+          },
+        },
+        stats: {
+          orderBy: { seasonName: "desc" },
+        },
+      },
+    });
+
+    if (!player) {
+      return { success: false, error: "Player not found" };
+    }
+
+    return { success: true, data: player };
+  } catch (error: any) {
+    console.error("[GET_PLAYER_BY_ID_ERROR]", error);
+    return { success: false, error: error.message || "Failed to fetch player" };
+  }
+}
