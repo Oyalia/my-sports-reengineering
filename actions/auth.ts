@@ -45,7 +45,7 @@ export async function registerUser(data: RegisterInput): Promise<RegisterResult>
     return { success: "Account created successfully!" };
   } catch (error) {
     if (error instanceof ZodError) {
-      const firstError = error.errors[0]?.message ?? "Invalid input.";
+      const firstError = error.issues[0]?.message ?? "Invalid input.";
       return { error: firstError };
     }
 
