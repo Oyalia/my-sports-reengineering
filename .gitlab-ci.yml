@@ -41,23 +41,18 @@ cache:
 # ── STAGE: build ─────────────────────────────────────────────────────────────
 node_build:
   stage: build
-  image: node:${NODE_VERSION}-alpine
   timeout: 8 minutes
   variables:
-    # Обмеження пам'яті — запобігає OOM/timeout на university runner
     NODE_OPTIONS: "--max-old-space-size=512"
     NEXT_TELEMETRY_DISABLED: "1"
+    # Dummy values for CI — prisma generate reads schema only, does NOT connect to DB
+    DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci?schema=public"
+    NEXTAUTH_SECRET: "ci-secret-not-used-in-build"
+    NEXTAUTH_URL: "http://localhost:3000"
   script:
-    # Встановлення залежностей без audit (швидше)
     - npm ci --prefer-offline --no-audit --no-fund
-
-    # Генерація Prisma клієнта (не потребує з'єднання з БД)
     - npx prisma generate
-
-    # Перевірка типів TypeScript
-    # next build прибрано — потребує реальної БД та > 1 GB RAM
     - npx tsc --noEmit --skipLibCheck
-
   artifacts:
     paths:
       - node_modules/.prisma/
