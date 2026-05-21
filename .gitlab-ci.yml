@@ -32,16 +32,14 @@ variables:
   # DEPLOY_HOOK_URL   — (опційно) URL для тригеру деплою
   # APP_URL           — URL для environment.url у GitLab
 
-# Кеш node_modules між runs — значно прискорює pipeline
-cache:
-  key: "$CI_COMMIT_REF_SLUG-node"
-  paths:
-    - node_modules/
+# Cache disabled — shell executor keeps node_modules on disk between runs
+# No archiving needed, which prevents timeout on 50k+ files
 
 # ── STAGE: build ─────────────────────────────────────────────────────────────
 node_build:
   stage: build
-  timeout: 8 minutes
+  timeout: 15 minutes
+  cache: []  # Disable cache archiving — shell executor persists node_modules locally
   variables:
     NODE_OPTIONS: "--max-old-space-size=512"
     NEXT_TELEMETRY_DISABLED: "1"
