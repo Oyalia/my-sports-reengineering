@@ -13,6 +13,7 @@ import {
   ChevronRight,
   TrendingUp,
 } from "lucide-react";
+import { SportImage } from "@/components/catalog/SportImage";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -67,19 +68,7 @@ export default async function TeamDetailPage({ params }: Props) {
       {/* Hero */}
       <div className="glass-card-accent p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
         <div className="w-24 h-24 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-5xl flex-shrink-0">
-          {team.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={team.logo}
-              alt={team.name}
-              className="w-16 h-16 object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
-          ) : (
-            "⚽"
-          )}
+          <SportImage src={team.logo} alt={team.name} fallback="⚽" className="w-16 h-16 object-contain" />
         </div>
 
         <div className="flex-1">
@@ -209,19 +198,7 @@ export default async function TeamDetailPage({ params }: Props) {
                 {coaches.map((coach) => (
                   <div key={coach.id} className="glass-card p-4 flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lg flex-shrink-0">
-                      {coach.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={coach.image}
-                          alt={coach.name}
-                          className="w-8 h-8 rounded-lg object-cover"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).style.display = "none";
-                          }}
-                        />
-                      ) : (
-                        "👔"
-                      )}
+                      <SportImage src={coach.image} alt={coach.name} fallback="👔" className="w-8 h-8 rounded-lg object-cover" />
                     </div>
                     <div>
                       <p className="text-white text-sm font-bold">{coach.name}</p>

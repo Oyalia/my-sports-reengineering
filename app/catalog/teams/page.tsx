@@ -1,6 +1,7 @@
 import { getTeams } from "@/actions/catalog";
 import Link from "next/link";
 import { Users, MapPin, Building2, ChevronRight, Sword } from "lucide-react";
+import { SportImage } from "@/components/catalog/SportImage";
 
 export const metadata = {
   title: "Команди — Спортивний каталог",
@@ -68,19 +69,7 @@ function TeamCard({
         {/* Logo row */}
         <div className="flex items-start justify-between relative">
           <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl flex-shrink-0 transition-transform group-hover:scale-105">
-            {team.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={team.logo}
-                alt={team.name}
-                className="w-10 h-10 object-contain"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.display = "none";
-                }}
-              />
-            ) : (
-              <Sword className="h-6 w-6 text-white/30" />
-            )}
+            <SportImage src={team.logo} alt={team.name} fallback="🛡️" className="w-10 h-10 object-contain" />
           </div>
           {team.foundedYear && (
             <span className="text-xs text-white/25 font-medium pt-1">

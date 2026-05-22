@@ -1,6 +1,7 @@
 import { getLeagues } from "@/actions/catalog";
 import { Trophy, Globe2, Pin, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { SportImage } from "@/components/catalog/SportImage";
 
 export const metadata = {
   title: "Ліги — Спортивний каталог",
@@ -110,19 +111,7 @@ function LeagueCard({
         {/* Logo & sport badge */}
         <div className="flex items-start justify-between">
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl flex-shrink-0">
-            {league.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={league.logo}
-                alt={league.name}
-                className="w-8 h-8 object-contain"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.display = "none";
-                }}
-              />
-            ) : (
-              "🏆"
-            )}
+            <SportImage src={league.logo} alt={league.name} fallback="🏆" className="w-8 h-8 object-contain" />
           </div>
           <span className="text-xs text-white/40 font-medium">
             {sportLabel.split(" ")[0]}

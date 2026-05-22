@@ -8,6 +8,7 @@ import {
   MapPin,
   Medal,
 } from "lucide-react";
+import { SportImage } from "@/components/catalog/SportImage";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -44,19 +45,7 @@ export default async function LeagueDetailPage({ params }: Props) {
       {/* League hero */}
       <div className="glass-card-accent p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
         <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-4xl flex-shrink-0">
-          {league.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={league.logo}
-              alt={league.name}
-              className="w-14 h-14 object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
-          ) : (
-            "🏆"
-          )}
+          <SportImage src={league.logo} alt={league.name} fallback="🏆" className="w-14 h-14 object-contain" />
         </div>
         <div className="flex-1">
           <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
@@ -122,19 +111,7 @@ export default async function LeagueDetailPage({ params }: Props) {
                   className="glass-card p-3 flex items-center gap-3 no-underline block"
                 >
                   <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-sm flex-shrink-0">
-                    {team.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={team.logo}
-                        alt={team.name}
-                        className="w-5 h-5 object-contain"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      "⚽"
-                    )}
+                    <SportImage src={team.logo} alt={team.name} fallback="⚽" className="w-5 h-5 object-contain" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-white text-sm font-semibold truncate">{team.name}</p>
@@ -189,20 +166,8 @@ function StandingRow({
 
       <div className="flex items-center gap-2 min-w-0">
         <div className="w-6 h-6 rounded-md bg-white/5 flex items-center justify-center text-xs flex-shrink-0">
-          {row.team.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={row.team.logo}
-              alt={row.team.name}
-              className="w-4 h-4 object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
-          ) : (
-            "🔵"
-          )}
-        </div>
+            <SportImage src={row.team.logo} alt={row.team.name} fallback="🔵" className="w-4 h-4 object-contain" />
+          </div>
         <Link
           href={`/catalog/teams/${row.team.id}`}
           className="text-white text-sm font-medium truncate hover:text-[#ee2e24] transition-colors no-underline"

@@ -18,6 +18,7 @@ import {
   Award,
   BarChart3,
 } from "lucide-react";
+import { SportImage } from "@/components/catalog/SportImage";
 
 interface Props {
   params: Promise<{ id: string; playerId: string }>;
@@ -85,19 +86,12 @@ export default async function PlayerProfilePage({ params }: Props) {
                 border: `2px solid ${position.color}44`,
               }}
             >
-              {player.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={player.image}
-                  alt={player.name}
-                  className="w-full h-full rounded-3xl object-cover"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display = "none";
-                  }}
-                />
-              ) : (
-                position.emoji
-              )}
+              <SportImage
+                src={player.image}
+                alt={player.name}
+                fallback={position.emoji}
+                className="w-full h-full rounded-3xl object-cover"
+              />
             </div>
             {/* Shirt number badge */}
             {player.shirtNumber != null && (
@@ -127,17 +121,7 @@ export default async function PlayerProfilePage({ params }: Props) {
                   href={`/catalog/teams/${player.team.id}`}
                   className="stat-chip text-xs no-underline hover:border-white/30 transition-colors flex items-center gap-1"
                 >
-                  {player.team.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={player.team.logo}
-                      alt={player.team.name}
-                      className="w-3.5 h-3.5 object-contain"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                  ) : null}
+                  <SportImage src={player.team.logo} alt={player.team.name} fallback="" className="w-3.5 h-3.5 object-contain" />
                   {player.team.name}
                 </Link>
               )}
