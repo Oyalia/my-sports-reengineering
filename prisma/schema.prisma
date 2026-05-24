@@ -219,6 +219,7 @@ model Player {
   weight      Int?           // kg
   marketValue Int?           // in thousands EUR
   bio         String?        @db.Text
+  extendedData Json?         // For FUT attributes, transfer history, career stats
 
   teamId      String?
   team        Team?          @relation(fields: [teamId], references: [id], onDelete: SetNull)

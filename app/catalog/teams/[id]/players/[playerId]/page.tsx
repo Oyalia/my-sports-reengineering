@@ -2,21 +2,8 @@ import { getPlayerById } from "@/actions/catalog";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  ChevronLeft,
-  Shirt,
-  MapPin,
-  Calendar,
-  Ruler,
-  Weight,
-  TrendingUp,
-  Target,
-  Star,
-  Activity,
-  Shield,
-  Zap,
-  Clock,
-  Award,
-  BarChart3,
+  ChevronLeft, Shirt, MapPin, Calendar, Ruler, Weight, TrendingUp, Target,
+  Star, Activity, Shield, Zap, Clock, Award, BarChart3, History, ArrowRightLeft,
 } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 
@@ -42,7 +29,7 @@ const POSITION_META: Record<
   DEFENDER: { label: "ЗАХ", labelFull: "Захисник", color: "#3b82f6", emoji: "🛡️" },
   MIDFIELDER: { label: "ПІВ", labelFull: "Півзахисник", color: "#10b981", emoji: "⚡" },
   FORWARD: { label: "НАП", labelFull: "Нападник", color: "#ee2e24", emoji: "⚽" },
-  UNKNOWN: { label: "???", labelFull: "Невідомо", color: "#6b7280", emoji: "❓" },
+  UNKNOWN: { label: "???", labelFull: "Універсал", color: "#6b7280", emoji: "⭐" },
 };
 
 export default async function PlayerProfilePage({ params }: Props) {
@@ -53,8 +40,15 @@ export default async function PlayerProfilePage({ params }: Props) {
 
   const player = result.data;
   const currentStats = player.stats?.[0] ?? null;
-  const allStats = player.stats ?? [];
   const position = POSITION_META[player.position ?? "UNKNOWN"] ?? POSITION_META["UNKNOWN"];
+
+  // Extended Data (from JSON)
+  const ext = player.extendedData as any;
+  const attributes = ext?.attributes;
+  const transferHistory = ext?.transferHistory ?? [];
+  const careerStats = ext?.careerStats ?? [];
+  const achievements = ext?.achievements ?? [];
+  const rating = ext?.overallRating ?? 85; // Default rating if none
 
   return (
     <div className="space-y-8">
@@ -63,57 +57,105 @@ export default async function PlayerProfilePage({ params }: Props) {
         href={`/catalog/teams/${teamId}`}
         className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white transition-colors no-underline"
       >
-        <ChevronLeft className="h-4 w-4" />
-        Назад до команди
+        <ChevronLeft className="h-4 w-4" /> Назад до команди
       </Link>
 
-      {/* ── Hero section ───────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl">
-        {/* Background gradient by position */}
+      {/* ── Hero section / FUT Card Display ────────────────────────── */}
+      <div className="relative overflow-hidden rounded-3xl border border-white/5">
+        {/* Tailwind Docs Diagonal Grid Pattern */}
         <div
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0"
           style={{
-            background: `radial-gradient(ellipse 80% 60% at 20% 50%, ${position.color} 0%, transparent 70%)`,
+            backgroundColor: "#00131a",
+            backgroundImage: "repeating-linear-gradient(315deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 1px, transparent 0, transparent 50%)",
+            backgroundSize: "10px 10px",
           }}
         />
-        <div className="relative glass-card-accent p-6 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center gap-6">
-          {/* Avatar / Shirt number */}
-          <div className="relative flex-shrink-0">
-            <div
-              className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl flex items-center justify-center text-6xl sm:text-7xl font-black select-none"
-              style={{
-                background: `linear-gradient(135deg, ${position.color}33 0%, ${position.color}11 100%)`,
-                border: `2px solid ${position.color}44`,
-              }}
-            >
-              <SportImage
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full blur-[100px] pointer-events-none opacity-30" style={{ backgroundColor: position.color }} />
+
+        <div className="relative p-6 sm:p-10 flex flex-col md:flex-row items-center gap-10">
+          
+          {/* FUT-style Card Component */}
+          <div className="relative w-64 h-[22rem] rounded-2xl p-4 flex flex-col items-center flex-shrink-0 shadow-2xl transition-transform hover:scale-105"
+               style={{
+                 background: `linear-gradient(135deg, ${position.color} 0%, #000 100%)`,
+                 border: `1px solid ${position.color}88`,
+                 boxShadow: `0 20px 50px -10px ${position.color}40`,
+               }}>
+            
+            {/* Top Info */}
+            <div className="w-full flex justify-between items-start z-10 px-1">
+              <div className="flex flex-col items-center">
+                <span className="text-4xl font-black text-white leading-none">{rating}</span>
+                <span className="text-sm font-bold text-white/80">{position.label}</span>
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-xl">{player.nationality === 'Україна' ? '🇺🇦' : player.nationality === 'Англія' ? '🏴󠁧󠁢󠁥󠁮󠁧󠁿' : player.nationality === 'Бразилія' ? '🇧🇷' : '🏳️'}</span>
+                {player.team?.logo && (
+                  <SportImage src={player.team.logo} alt="team" fallback="⚽" className="w-6 h-6 object-contain" />
+                )}
+              </div>
+            </div>
+
+            {/* Avatar */}
+            <div className="absolute top-10 w-44 h-44 left-1/2 -translate-x-1/2 z-0">
+               <SportImage
                 src={player.image}
                 alt={player.name}
                 fallback={position.emoji}
-                className="w-full h-full rounded-3xl object-cover"
+                className="w-full h-full object-cover rounded-full"
+                style={{
+                  WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
+                  maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
+                }}
               />
             </div>
-            {/* Shirt number badge */}
-            {player.shirtNumber != null && (
-              <div
-                className="absolute -bottom-2 -right-2 w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white shadow-lg"
-                style={{ background: position.color }}
-              >
-                {player.shirtNumber}
+
+            {/* Bottom Info / Attributes */}
+            <div className="mt-auto w-full z-10 flex flex-col items-center pt-2">
+              <div className="text-xl font-black text-white uppercase tracking-wider mb-2 text-center w-full truncate border-b border-white/20 pb-1">
+                {player.name.split(' ').pop()}
               </div>
-            )}
+              
+              {/* Attributes Grid (FUT Style) */}
+              <div className="w-full grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-bold text-white">
+                {attributes ? (
+                  attributes.pace ? (
+                    <>
+                      <div className="flex justify-between"><span>{attributes.pace}</span> <span className="text-white/60 font-normal">PAC</span></div>
+                      <div className="flex justify-between"><span>{attributes.dribbling}</span> <span className="text-white/60 font-normal">DRI</span></div>
+                      <div className="flex justify-between"><span>{attributes.shooting}</span> <span className="text-white/60 font-normal">SHO</span></div>
+                      <div className="flex justify-between"><span>{attributes.defending}</span> <span className="text-white/60 font-normal">DEF</span></div>
+                      <div className="flex justify-between"><span>{attributes.passing}</span> <span className="text-white/60 font-normal">PAS</span></div>
+                      <div className="flex justify-between"><span>{attributes.physical}</span> <span className="text-white/60 font-normal">PHY</span></div>
+                    </>
+                  ) : attributes.speed ? (
+                    <>
+                      <div className="flex justify-between"><span>{attributes.speed}</span> <span className="text-white/60 font-normal">SPD</span></div>
+                      <div className="flex justify-between"><span>{attributes.iqRating}</span> <span className="text-white/60 font-normal">IQ</span></div>
+                      <div className="flex justify-between"><span>{attributes.shooting3pt}</span> <span className="text-white/60 font-normal">3PT</span></div>
+                      <div className="flex justify-between"><span>{attributes.ballHandling}</span> <span className="text-white/60 font-normal">HND</span></div>
+                      <div className="flex justify-between"><span>{attributes.dunking}</span> <span className="text-white/60 font-normal">DNK</span></div>
+                    </>
+                  ) : (
+                    <div className="col-span-2 text-center text-white/40 font-normal">Дані атрибутів відсутні</div>
+                  )
+                ) : (
+                  <div className="col-span-2 text-center text-white/40 font-normal">Дані атрибутів відсутні</div>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Player info */}
-          <div className="flex-1">
-            {/* Position badge */}
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span
-                className="badge-live"
-                style={{
-                  background: `linear-gradient(135deg, ${position.color}, ${position.color}cc)`,
-                }}
-              >
+          <div className="flex-1 text-center md:text-left">
+            <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-4">
+              {player.name}
+            </h1>
+
+            {/* Meta chips */}
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-6">
+              <span className="stat-chip flex items-center gap-1 font-bold" style={{ backgroundColor: `${position.color}22`, color: position.color, borderColor: position.color }}>
                 {position.labelFull}
               </span>
               {player.team && (
@@ -125,400 +167,142 @@ export default async function PlayerProfilePage({ params }: Props) {
                   {player.team.name}
                 </Link>
               )}
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-              {player.name}
-            </h1>
-
-            {/* Meta chips */}
-            <div className="flex flex-wrap gap-2 mt-3">
               {player.nationality && (
-                <span className="stat-chip flex items-center gap-1">
-                  <MapPin className="h-3 w-3" />
-                  {player.nationality}
-                </span>
-              )}
-              {player.birthDate && (
-                <span className="stat-chip flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />
-                  {new Date(player.birthDate).toLocaleDateString("uk-UA", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </span>
+                <span className="stat-chip flex items-center gap-1"><MapPin className="h-3 w-3" /> {player.nationality}</span>
               )}
               {player.height && (
-                <span className="stat-chip flex items-center gap-1">
-                  <Ruler className="h-3 w-3" />
-                  {player.height} см
-                </span>
+                <span className="stat-chip flex items-center gap-1"><Ruler className="h-3 w-3" /> {player.height} см</span>
               )}
               {player.weight && (
-                <span className="stat-chip flex items-center gap-1">
-                  <Weight className="h-3 w-3" />
-                  {player.weight} кг
-                </span>
+                <span className="stat-chip flex items-center gap-1"><Weight className="h-3 w-3" /> {player.weight} кг</span>
               )}
-              {player.marketValue && (
-                <span
-                  className="stat-chip flex items-center gap-1 font-bold"
-                  style={{ color: "#10b981", borderColor: "#10b98133" }}
-                >
-                  <TrendingUp className="h-3 w-3" />€
-                  {player.marketValue >= 1000
-                    ? `${(player.marketValue / 1000).toFixed(1)}M`
-                    : `${player.marketValue}K`}
+              {player.marketValue ? (
+                <span className="stat-chip flex items-center gap-1 font-bold text-[#10b981] border-[#10b98133]">
+                  <TrendingUp className="h-3 w-3" />€{player.marketValue >= 1000 ? `${(player.marketValue / 1000).toFixed(1)}M` : `${player.marketValue}K`}
                 </span>
-              )}
+              ) : null}
             </div>
 
-            {/* Bio */}
-            {player.bio && (
-              <p className="text-white/40 text-sm mt-3 max-w-xl leading-relaxed">{player.bio}</p>
-            )}
-          </div>
-
-          {/* Shirt icon decoration */}
-          <div className="hidden lg:flex items-center justify-center opacity-5">
-            <Shirt className="w-32 h-32" style={{ color: position.color }} />
+            {/* Bio & Achievements */}
+            <div className="space-y-4">
+              {player.bio && (
+                <p className="text-white/60 text-sm max-w-xl leading-relaxed">{player.bio}</p>
+              )}
+              
+              {achievements.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {achievements.map((ach: string, i: number) => (
+                    <div key={i} className="flex items-center gap-1.5 bg-[#f59e0b]/10 border border-[#f59e0b]/20 text-[#f59e0b] px-2.5 py-1 rounded-md text-xs font-bold">
+                      <Award className="h-3 w-3" /> {ach}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ── Current season stats ────────────────────────────────────── */}
-      {currentStats && (
+      {/* ── Transfer History ────────────────────────────────────────── */}
+      {transferHistory.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#ee2e24]" />
-            <h2 className="text-white font-bold text-lg">
-              Статистика{" "}
-              <span className="text-white/40 text-sm font-normal">
-                — сезон {currentStats.seasonName}
-              </span>
-            </h2>
+            <ArrowRightLeft className="h-5 w-5 text-[#3b82f6]" />
+            <h2 className="text-white font-bold text-xl">Історія трансферів</h2>
           </div>
-
-          {/* Main stat cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <StatCard
-              icon={<Activity className="h-4 w-4" />}
-              label="Матчів"
-              value={currentStats.appearances}
-              color="#3b82f6"
-            />
-            <StatCard
-              icon={<Target className="h-4 w-4" />}
-              label="Голів"
-              value={currentStats.goals}
-              color="#ee2e24"
-              highlight
-            />
-            <StatCard
-              icon={<Zap className="h-4 w-4" />}
-              label="Асистів"
-              value={currentStats.assists}
-              color="#10b981"
-            />
-            <StatCard
-              icon={<Clock className="h-4 w-4" />}
-              label="Хвилин"
-              value={currentStats.minutesPlayed}
-              color="#8b5cf6"
-            />
-            <StatCard
-              icon={<Award className="h-4 w-4" />}
-              label="Жовтих"
-              value={currentStats.yellowCards}
-              color="#f59e0b"
-            />
-            <StatCard
-              icon={<Shield className="h-4 w-4" />}
-              label="Червоних"
-              value={currentStats.redCards}
-              color="#ef4444"
-            />
-          </div>
-
-          {/* Advanced stats panel */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Football metrics */}
-            {(currentStats.xG != null ||
-              currentStats.xA != null ||
-              currentStats.passAccuracy != null ||
-              currentStats.cleanSheets != null ||
-              currentStats.saves != null) && (
-              <div className="glass-card p-5 space-y-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <BarChart3 className="h-4 w-4 text-[#ee2e24]" />
-                  <h3 className="text-sm font-bold text-white/70 uppercase tracking-widest">
-                    Розширена статистика
-                  </h3>
-                </div>
-
-                <div className="space-y-3">
-                  {currentStats.xG != null && (
-                    <ProgressStat
-                      label="xG (очікувані голи)"
-                      value={currentStats.xG}
-                      max={10}
-                      color="#ee2e24"
-                      format={(v) => v.toFixed(2)}
-                    />
-                  )}
-                  {currentStats.xA != null && (
-                    <ProgressStat
-                      label="xA (очікувані асисти)"
-                      value={currentStats.xA}
-                      max={10}
-                      color="#10b981"
-                      format={(v) => v.toFixed(2)}
-                    />
-                  )}
-                  {currentStats.passAccuracy != null && (
-                    <ProgressStat
-                      label="Точність передач"
-                      value={currentStats.passAccuracy}
-                      max={100}
-                      color="#3b82f6"
-                      format={(v) => `${v.toFixed(1)}%`}
-                    />
-                  )}
-                  {currentStats.cleanSheets != null && (
-                    <ProgressStat
-                      label="Сухі матчі"
-                      value={currentStats.cleanSheets}
-                      max={38}
-                      color="#f59e0b"
-                      format={(v) => String(v)}
-                    />
-                  )}
-                  {currentStats.saves != null && (
-                    <ProgressStat
-                      label="Сейви"
-                      value={currentStats.saves}
-                      max={120}
-                      color="#8b5cf6"
-                      format={(v) => String(v)}
-                    />
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Goal contribution */}
-            <div className="glass-card p-5 space-y-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Star className="h-4 w-4 text-[#f59e0b]" />
-                <h3 className="text-sm font-bold text-white/70 uppercase tracking-widest">
-                  Внесок у гру
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                {/* G+A donut-style display */}
-                <div className="flex items-center justify-between">
-                  <div className="text-center">
-                    <div className="text-3xl font-black" style={{ color: "#ee2e24" }}>
-                      {currentStats.goals}
-                    </div>
-                    <div className="text-xs text-white/40 mt-0.5">Голів</div>
-                  </div>
-                  <div className="text-2xl font-black text-white/20">+</div>
-                  <div className="text-center">
-                    <div className="text-3xl font-black" style={{ color: "#10b981" }}>
-                      {currentStats.assists}
-                    </div>
-                    <div className="text-xs text-white/40 mt-0.5">Асистів</div>
-                  </div>
-                  <div className="text-2xl font-black text-white/20">=</div>
-                  <div className="text-center">
-                    <div className="text-3xl font-black text-white">
-                      {currentStats.goals + currentStats.assists}
-                    </div>
-                    <div className="text-xs text-white/40 mt-0.5">G+A</div>
-                  </div>
-                </div>
-
-                {/* Per 90 minutes */}
-                {currentStats.minutesPlayed > 0 && (
-                  <div className="pt-3 border-t border-white/5 grid grid-cols-3 gap-2">
-                    {[
-                      {
-                        label: "Голів / 90",
-                        value:
-                          ((currentStats.goals / currentStats.minutesPlayed) * 90).toFixed(2),
-                        color: "#ee2e24",
-                      },
-                      {
-                        label: "Асистів / 90",
-                        value:
-                          ((currentStats.assists / currentStats.minutesPlayed) * 90).toFixed(2),
-                        color: "#10b981",
-                      },
-                      {
-                        label: "G+A / 90",
-                        value:
-                          (
-                            ((currentStats.goals + currentStats.assists) /
-                              currentStats.minutesPlayed) *
-                            90
-                          ).toFixed(2),
-                        color: "#8b5cf6",
-                      },
-                    ].map(({ label, value, color }) => (
-                      <div
-                        key={label}
-                        className="rounded-xl p-2.5 text-center"
-                        style={{ background: `${color}11`, border: `1px solid ${color}22` }}
-                      >
-                        <div className="text-base font-black" style={{ color }}>
-                          {value}
-                        </div>
-                        <div className="text-xs text-white/35 mt-0.5 leading-tight">{label}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── Season history table ────────────────────────────────────── */}
-      {allStats.length > 1 && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-white/40" />
-            <h2 className="text-white font-bold text-lg">Статистика по сезонах</h2>
-          </div>
-
+          
           <div className="glass-card overflow-hidden">
-            {/* Header */}
-            <div className="grid grid-cols-[4rem_repeat(6,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 text-xs font-bold text-white/30 uppercase tracking-wider">
-              <span>Сезон</span>
-              <span className="text-center">Матчі</span>
-              <span className="text-center">Голи</span>
-              <span className="text-center">Асисти</span>
-              <span className="text-center">G+A</span>
-              <span className="text-center">Хв</span>
-              <span className="text-center">ЖК/ЧК</span>
+            <div className="grid grid-cols-4 px-5 py-3 border-b border-white/5 text-xs font-bold text-white/30 uppercase tracking-wider">
+              <span>Сезон / Дата</span>
+              <span>Звідки</span>
+              <span>Куди</span>
+              <span className="text-right">Сума</span>
             </div>
-
-            {allStats.map((s, idx) => (
-              <div
-                key={s.id}
-                className={`grid grid-cols-[4rem_repeat(6,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 last:border-0 text-sm items-center transition-colors hover:bg-white/5 ${
-                  idx === 0 ? "bg-white/[0.02]" : ""
-                }`}
-              >
-                <span className={`font-bold ${idx === 0 ? "text-white" : "text-white/50"}`}>
-                  {s.seasonName}
-                </span>
-                <span className="text-center text-white/60">{s.appearances}</span>
-                <span className="text-center font-semibold" style={{ color: s.goals > 0 ? "#ee2e24" : undefined }}>
-                  {s.goals}
-                </span>
-                <span className="text-center font-semibold" style={{ color: s.assists > 0 ? "#10b981" : undefined }}>
-                  {s.assists}
-                </span>
-                <span className="text-center font-bold text-white">
-                  {s.goals + s.assists}
-                </span>
-                <span className="text-center text-white/40">{s.minutesPlayed}</span>
-                <span className="text-center text-white/50">
-                  <span style={{ color: s.yellowCards > 0 ? "#f59e0b" : undefined }}>
-                    {s.yellowCards}
-                  </span>
-                  /
-                  <span style={{ color: s.redCards > 0 ? "#ef4444" : undefined }}>
-                    {s.redCards}
-                  </span>
-                </span>
+            {transferHistory.map((tr: any, i: number) => (
+              <div key={i} className="grid grid-cols-4 px-5 py-4 border-b border-white/5 last:border-0 text-sm items-center hover:bg-white/5 transition-colors">
+                <div>
+                  <div className="font-bold text-white">{tr.season}</div>
+                  <div className="text-xs text-white/40">{tr.date}</div>
+                </div>
+                <div className="text-white/80 font-medium">{tr.from}</div>
+                <div className="text-white font-bold">{tr.to}</div>
+                <div className="text-right font-black text-[#10b981]">{tr.fee}</div>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* ── No stats fallback ───────────────────────────────────────── */}
-      {allStats.length === 0 && (
-        <div className="glass-card p-10 flex flex-col items-center gap-3 text-center">
-          <BarChart3 className="h-10 w-10 text-white/10" />
-          <p className="text-white/30 text-sm">Статистика для цього гравця поки не доступна</p>
-        </div>
+      {/* ── Career Stats (Transfermarkt style) ─────────────────────── */}
+      {careerStats.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <History className="h-5 w-5 text-white/40" />
+            <h2 className="text-white font-bold text-xl">Статистика за кар'єру</h2>
+          </div>
+
+          <div className="glass-card overflow-hidden">
+            <div className="grid grid-cols-[5rem_1.5fr_1.5fr_repeat(3,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 text-xs font-bold text-white/30 uppercase tracking-wider">
+              <span>Сезон</span>
+              <span>Клуб</span>
+              <span>Турнір</span>
+              <span className="text-center">Матчі</span>
+              <span className="text-center">Голи / Очки</span>
+              <span className="text-center">Асисти / Підб.</span>
+            </div>
+
+            {careerStats.map((s: any, idx: number) => (
+              <div key={idx} className="grid grid-cols-[5rem_1.5fr_1.5fr_repeat(3,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 last:border-0 text-sm items-center hover:bg-white/5 transition-colors">
+                <span className="font-bold text-white/70">{s.season}</span>
+                <span className="text-white font-medium">{s.club}</span>
+                <span className="text-white/50 text-xs">{s.competition}</span>
+                <span className="text-center text-white/80">{s.apps}</span>
+                <span className="text-center font-bold text-[#ee2e24]">{s.goals ?? s.points ?? 0}</span>
+                <span className="text-center font-bold text-[#10b981]">{s.assists ?? s.rebounds ?? 0}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── Current Season Current DB Stats ─────────────────────────── */}
+      {currentStats && (
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Activity className="h-5 w-5 text-[#ee2e24]" />
+            <h2 className="text-white font-bold text-xl">
+              Поточна форма <span className="text-white/40 text-sm font-normal">— сезон {currentStats.seasonName}</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <StatCard icon={<Activity className="h-4 w-4" />} label="Матчів" value={currentStats.appearances} color="#3b82f6" />
+            <StatCard icon={<Target className="h-4 w-4" />} label="Голів/Очок" value={currentStats.goals} color="#ee2e24" highlight />
+            <StatCard icon={<Zap className="h-4 w-4" />} label="Асистів" value={currentStats.assists} color="#10b981" />
+            <StatCard icon={<Clock className="h-4 w-4" />} label="Хвилин" value={currentStats.minutesPlayed} color="#8b5cf6" />
+            <StatCard icon={<Award className="h-4 w-4" />} label="Жовтих" value={currentStats.yellowCards} color="#f59e0b" />
+            <StatCard icon={<Shield className="h-4 w-4" />} label="Червоних" value={currentStats.redCards} color="#ef4444" />
+          </div>
+        </section>
       )}
     </div>
   );
 }
 
-// ─── Stat Card ────────────────────────────────────────────────────────────────
-function StatCard({
-  icon,
-  label,
-  value,
-  color,
-  highlight = false,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  color: string;
-  highlight?: boolean;
-}) {
+function StatCard({ icon, label, value, color, highlight = false }: { icon: React.ReactNode; label: string; value: number; color: string; highlight?: boolean }) {
   return (
     <div
       className="rounded-2xl p-4 flex flex-col gap-2 transition-transform hover:-translate-y-0.5"
       style={{
-        background: highlight
-          ? `linear-gradient(135deg, ${color}22 0%, ${color}0a 100%)`
-          : "rgba(255,255,255,0.04)",
+        background: highlight ? `linear-gradient(135deg, ${color}22 0%, ${color}0a 100%)` : "rgba(255,255,255,0.04)",
         border: `1px solid ${highlight ? color + "44" : "rgba(255,255,255,0.08)"}`,
       }}
     >
       <div className="flex items-center justify-between">
         <div style={{ color: highlight ? color : "rgba(255,255,255,0.3)" }}>{icon}</div>
       </div>
-      <div className="text-2xl font-black" style={{ color: highlight ? color : "white" }}>
-        {value}
-      </div>
+      <div className="text-2xl font-black" style={{ color: highlight ? color : "white" }}>{value}</div>
       <div className="text-xs text-white/40 font-medium leading-tight">{label}</div>
-    </div>
-  );
-}
-
-// ─── Progress Stat ────────────────────────────────────────────────────────────
-function ProgressStat({
-  label,
-  value,
-  max,
-  color,
-  format,
-}: {
-  label: string;
-  value: number;
-  max: number;
-  color: string;
-  format: (v: number) => string;
-}) {
-  const pct = Math.min(100, (value / max) * 100);
-
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-white/50">{label}</span>
-        <span className="text-sm font-bold" style={{ color }}>
-          {format(value)}
-        </span>
-      </div>
-      <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${pct}%`, background: color }}
-        />
-      </div>
     </div>
   );
 }
