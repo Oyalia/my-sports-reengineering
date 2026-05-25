@@ -44,8 +44,9 @@ export default async function PlayerProfilePage({ params }: Props) {
 
   // Extended Data (from JSON)
   const ext = player.extendedData as any;
-  const attributes = ext?.attributes;
-  const transferHistory = ext?.transferHistory ?? [];
+  const detailedAttributes = ext?.detailedAttributes;
+  const positionSuitability = ext?.positionSuitability;
+  const transferHistory = ext?.careerStats?.length ? [] : []; // We generate career stats in fake data
   const careerStats = ext?.careerStats ?? [];
   const achievements = ext?.achievements ?? [];
   const rating = ext?.overallRating ?? 85; // Default rating if none
@@ -117,25 +118,26 @@ export default async function PlayerProfilePage({ params }: Props) {
                 {player.name.split(' ').pop()}
               </div>
               
-              {/* Attributes Grid (FUT Style) */}
+              {/* Attributes Grid (FUT Style Header) */}
               <div className="w-full grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-bold text-white">
-                {attributes ? (
-                  attributes.pace ? (
+                {detailedAttributes ? (
+                  detailedAttributes.PAC ? (
                     <>
-                      <div className="flex justify-between"><span>{attributes.pace}</span> <span className="text-white/60 font-normal">PAC</span></div>
-                      <div className="flex justify-between"><span>{attributes.dribbling}</span> <span className="text-white/60 font-normal">DRI</span></div>
-                      <div className="flex justify-between"><span>{attributes.shooting}</span> <span className="text-white/60 font-normal">SHO</span></div>
-                      <div className="flex justify-between"><span>{attributes.defending}</span> <span className="text-white/60 font-normal">DEF</span></div>
-                      <div className="flex justify-between"><span>{attributes.passing}</span> <span className="text-white/60 font-normal">PAS</span></div>
-                      <div className="flex justify-between"><span>{attributes.physical}</span> <span className="text-white/60 font-normal">PHY</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.PAC.overall}</span> <span className="text-white/60 font-normal">PAC</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.DRI.overall}</span> <span className="text-white/60 font-normal">DRI</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.SHO.overall}</span> <span className="text-white/60 font-normal">SHO</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.DEF.overall}</span> <span className="text-white/60 font-normal">DEF</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.PAS.overall}</span> <span className="text-white/60 font-normal">PAS</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.PHY.overall}</span> <span className="text-white/60 font-normal">PHY</span></div>
                     </>
-                  ) : attributes.speed ? (
+                  ) : detailedAttributes.SHT ? (
                     <>
-                      <div className="flex justify-between"><span>{attributes.speed}</span> <span className="text-white/60 font-normal">SPD</span></div>
-                      <div className="flex justify-between"><span>{attributes.iqRating}</span> <span className="text-white/60 font-normal">IQ</span></div>
-                      <div className="flex justify-between"><span>{attributes.shooting3pt}</span> <span className="text-white/60 font-normal">3PT</span></div>
-                      <div className="flex justify-between"><span>{attributes.ballHandling}</span> <span className="text-white/60 font-normal">HND</span></div>
-                      <div className="flex justify-between"><span>{attributes.dunking}</span> <span className="text-white/60 font-normal">DNK</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.ATH.overall}</span> <span className="text-white/60 font-normal">ATH</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.PLY.overall}</span> <span className="text-white/60 font-normal">PLY</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.SHT.overall}</span> <span className="text-white/60 font-normal">SHT</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.DEF.overall}</span> <span className="text-white/60 font-normal">DEF</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.FIN.overall}</span> <span className="text-white/60 font-normal">FIN</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.REB.overall}</span> <span className="text-white/60 font-normal">REB</span></div>
                     </>
                   ) : (
                     <div className="col-span-2 text-center text-white/40 font-normal">Дані атрибутів відсутні</div>
@@ -202,6 +204,63 @@ export default async function PlayerProfilePage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {/* ── Detailed Attributes & Suitability ──────────────────────── */}
+      {(detailedAttributes || positionSuitability) && (
+        <section className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          {/* Detailed Attributes */}
+          {detailedAttributes && (
+            <div className="xl:col-span-2 space-y-4">
+              <h2 className="text-white font-bold text-xl flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-[#f59e0b]" /> Детальні характеристики
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {Object.entries(detailedAttributes).map(([catKey, catVal]: [string, any]) => {
+                  if (typeof catVal !== 'object' || !catVal.overall) return null;
+                  return (
+                    <div key={catKey} className="glass-card p-4 space-y-3 border-t-2" style={{ borderTopColor: position.color }}>
+                      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span className="font-black text-lg text-white">{catKey}</span>
+                        <span className="text-xl font-black" style={{ color: position.color }}>{catVal.overall}</span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {Object.entries(catVal).filter(([k]) => k !== 'overall').map(([attrKey, attrVal]: [string, any]) => (
+                          <div key={attrKey} className="flex justify-between items-center text-sm">
+                            <span className="text-white/60 capitalize">{attrKey.replace(/([A-Z])/g, ' $1').trim()}</span>
+                            <span className="font-bold text-white">{attrVal}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Position Suitability */}
+          {positionSuitability && (
+            <div className="space-y-4">
+              <h2 className="text-white font-bold text-xl flex items-center gap-2">
+                <Target className="h-5 w-5 text-[#ee2e24]" /> Найкращі позиції
+              </h2>
+              <div className="glass-card p-5 grid grid-cols-3 gap-3">
+                {Object.entries(positionSuitability)
+                  .sort(([, a], [, b]) => (b as number) - (a as number))
+                  .map(([pos, score]) => {
+                    const ratingColor = (score as number) >= 85 ? "#10b981" : (score as number) >= 70 ? "#f59e0b" : "#ef4444";
+                    return (
+                      <div key={pos} className="flex flex-col items-center justify-center p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
+                        <span className="text-xl font-black" style={{ color: ratingColor }}>{score as number}</span>
+                        <span className="text-xs font-bold text-white/50">{pos}</span>
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* ── Transfer History ────────────────────────────────────────── */}
       {transferHistory.length > 0 && (
