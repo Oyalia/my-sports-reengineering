@@ -170,8 +170,13 @@ export async function getTeamById(id: string) {
   if (!id) return { success: false, error: "Team ID is required" };
 
   try {
-    const team = await prisma.team.findUnique({
-      where: { id },
+    const team = await prisma.team.findFirst({
+      where: {
+        OR: [
+          { id: id },
+          { slug: id }
+        ]
+      },
       include: {
         coaches: true,
         players: {
@@ -303,8 +308,13 @@ export async function getPlayerById(id: string) {
   if (!id) return { success: false, error: "Player ID is required" };
 
   try {
-    const player = await prisma.player.findUnique({
-      where: { id },
+    const player = await prisma.player.findFirst({
+      where: {
+        OR: [
+          { id: id },
+          { slug: id }
+        ]
+      },
       include: {
         team: {
           select: {
