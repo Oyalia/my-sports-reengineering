@@ -5,6 +5,7 @@ interface SportImageProps {
   alt: string;
   fallback?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -16,9 +17,10 @@ export function SportImage({
   alt,
   fallback = "🏅",
   className = "w-8 h-8 object-contain",
+  style,
 }: SportImageProps) {
   if (!src) {
-    return <span className="select-none" aria-hidden>{fallback}</span>;
+    return <span className="select-none" style={style} aria-hidden>{fallback}</span>;
   }
 
   return (
@@ -27,6 +29,7 @@ export function SportImage({
       src={src}
       alt={alt}
       className={className}
+      style={style}
       onError={(e) => {
         const parent = (e.currentTarget as HTMLImageElement).parentElement;
         if (parent) {
