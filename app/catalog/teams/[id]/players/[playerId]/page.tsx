@@ -50,6 +50,29 @@ export default async function PlayerProfilePage({ params }: Props) {
   const careerStats = ext?.careerStats ?? [];
   const achievements = ext?.achievements ?? [];
   const rating = ext?.overallRating ?? 85; // Default rating if none
+  const marketValueHistory = ext?.marketValueHistory ?? [];
+  
+  // Chart calculation
+  let chartPath = "";
+  let areaPath = "";
+  let points: {x: number, y: number, value: number, date: string}[] = [];
+  const maxValue = marketValueHistory.length ? Math.max(...marketValueHistory.map((h: any) => h.value)) : 0;
+  
+  if (marketValueHistory.length > 0 && maxValue > 0) {
+    const width = 318;
+    const xStep = marketValueHistory.length > 1 ? width / (marketValueHistory.length - 1) : 0;
+    
+    points = marketValueHistory.map((h: any, i: number) => {
+      const x = 10 + (i * xStep);
+      // y=125 is bottom, y=10 is top (max value)
+      const y = 125 - ((h.value / maxValue) * 115);
+      return { x, y, value: h.value, date: h.date };
+    });
+    
+    const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    chartPath = pathD;
+    areaPath = `${pathD} L${points[points.length-1].x.toFixed(1)},125 L10,125 Z`;
+  }
 
   return (
     <div className="space-y-8">
@@ -100,16 +123,27 @@ export default async function PlayerProfilePage({ params }: Props) {
 
             {/* Avatar */}
             <div className="absolute top-10 w-44 h-44 left-1/2 -translate-x-1/2 z-0">
-               <SportImage
-                src={player.image}
-                alt={player.name}
-                fallback={position.emoji}
-                className="w-full h-full object-cover rounded-full"
-                style={{
-                  WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
-                  maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
-                }}
-              />
+               {player.image?.includes('ui-avatars.com') ? (
+                  <div className="w-full h-full rounded-full bg-gradient-to-br from-white/10 to-transparent border border-white/5 flex items-center justify-center relative overflow-hidden" style={{
+                    WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
+                    maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
+                  }}>
+                    <span className="text-7xl font-black text-white/50 tracking-tighter drop-shadow-2xl">
+                      {player.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
+                    </span>
+                  </div>
+               ) : (
+                 <SportImage
+                  src={player.image}
+                  alt={player.name}
+                  fallback={position.emoji}
+                  className="w-full h-full object-cover rounded-full"
+                  style={{
+                    WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
+                    maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
+                  }}
+                />
+               )}
             </div>
 
             {/* Bottom Info / Attributes */}
@@ -130,6 +164,15 @@ export default async function PlayerProfilePage({ params }: Props) {
                       <div className="flex justify-between"><span>{detailedAttributes.PAS.overall}</span> <span className="text-white/60 font-normal">PAS</span></div>
                       <div className="flex justify-between"><span>{detailedAttributes.PHY.overall}</span> <span className="text-white/60 font-normal">PHY</span></div>
                     </>
+                  ) : detailedAttributes.DIV ? (
+                    <>
+                      <div className="flex justify-between"><span>{detailedAttributes.DIV.overall}</span> <span className="text-white/60 font-normal">DIV</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.REF.overall}</span> <span className="text-white/60 font-normal">REF</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.HAN.overall}</span> <span className="text-white/60 font-normal">HAN</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.SPD.overall}</span> <span className="text-white/60 font-normal">SPD</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.KIC.overall}</span> <span className="text-white/60 font-normal">KIC</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.POS.overall}</span> <span className="text-white/60 font-normal">POS</span></div>
+                    </>
                   ) : detailedAttributes.SHT ? (
                     <>
                       <div className="flex justify-between"><span>{detailedAttributes.ATH.overall}</span> <span className="text-white/60 font-normal">ATH</span></div>
@@ -138,6 +181,23 @@ export default async function PlayerProfilePage({ params }: Props) {
                       <div className="flex justify-between"><span>{detailedAttributes.DEF.overall}</span> <span className="text-white/60 font-normal">DEF</span></div>
                       <div className="flex justify-between"><span>{detailedAttributes.FIN.overall}</span> <span className="text-white/60 font-normal">FIN</span></div>
                       <div className="flex justify-between"><span>{detailedAttributes.REB.overall}</span> <span className="text-white/60 font-normal">REB</span></div>
+                    </>
+                  ) : detailedAttributes.SKA ? (
+                    <>
+                      <div className="flex justify-between"><span>{detailedAttributes.SKA.overall}</span> <span className="text-white/60 font-normal">SKA</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.SHO.overall}</span> <span className="text-white/60 font-normal">SHO</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.PUC.overall}</span> <span className="text-white/60 font-normal">PUC</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.DEF.overall}</span> <span className="text-white/60 font-normal">DEF</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.PHY.overall}</span> <span className="text-white/60 font-normal">PHY</span></div>
+                    </>
+                  ) : detailedAttributes.SRV ? (
+                    <>
+                      <div className="flex justify-between"><span>{detailedAttributes.SRV.overall}</span> <span className="text-white/60 font-normal">SRV</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.FOR.overall}</span> <span className="text-white/60 font-normal">FOR</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.BCK.overall}</span> <span className="text-white/60 font-normal">BCK</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.VOL.overall}</span> <span className="text-white/60 font-normal">VOL</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.MOV.overall}</span> <span className="text-white/60 font-normal">MOV</span></div>
+                      <div className="flex justify-between"><span>{detailedAttributes.MEN.overall}</span> <span className="text-white/60 font-normal">MEN</span></div>
                     </>
                   ) : (
                     <div className="col-span-2 text-center text-white/40 font-normal">Дані атрибутів відсутні</div>
@@ -217,10 +277,25 @@ export default async function PlayerProfilePage({ params }: Props) {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {Object.entries(detailedAttributes).map(([catKey, catVal]: [string, any]) => {
                   if (typeof catVal !== 'object' || !catVal.overall) return null;
+                  
+                  let label = catKey;
+                  const isGK = player.position === "GOALKEEPER";
+                  const isFootball = detailedAttributes.PAC !== undefined || detailedAttributes.DIV !== undefined;
+                  
+                  if (isFootball) {
+                    if (isGK) {
+                      const gkMap: any = { DIV: "Пірнання", HAN: "Гра руками", KIC: "Вибивання", REF: "Рефлекси", SPD: "Швидкість", POS: "Позиція" };
+                      label = gkMap[catKey] || catKey;
+                    } else {
+                      const outMap: any = { PAC: "Швидкість", SHO: "Удари", PAS: "Паси", DRI: "Дриблінг", DEF: "Захист", PHY: "Фізика" };
+                      label = outMap[catKey] || catKey;
+                    }
+                  }
+
                   return (
                     <div key={catKey} className="glass-card p-4 space-y-3 border-t-2" style={{ borderTopColor: position.color }}>
                       <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                        <span className="font-black text-lg text-white">{catKey}</span>
+                        <span className="font-black text-lg text-white">{label}</span>
                         <span className="text-xl font-black" style={{ color: position.color }}>{catVal.overall}</span>
                       </div>
                       <div className="space-y-1.5">
@@ -259,6 +334,65 @@ export default async function PlayerProfilePage({ params }: Props) {
               </div>
             </div>
           )}
+        </section>
+      )}
+
+      {/* ── Market Value History (Transfermarkt Style) ──────────────── */}
+      {marketValueHistory.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-[#10b981]" />
+            <h2 className="text-white font-bold text-xl">Історія вартості</h2>
+          </div>
+          <div className="glass-card p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="flex flex-col justify-center space-y-4">
+              <div>
+                <div className="text-white/40 text-sm mb-1">Поточна вартість:</div>
+                <div className="text-3xl font-black text-[#10b981]">
+                  €{(marketValueHistory[marketValueHistory.length - 1].value / 1000).toFixed(1)}M
+                </div>
+              </div>
+              <div>
+                <div className="text-white/40 text-sm mb-1">Максимальна вартість:</div>
+                <div className="text-xl font-bold text-white">
+                  €{(maxValue / 1000).toFixed(1)}M
+                </div>
+                <div className="text-xs text-white/30 mt-1">
+                  {marketValueHistory.find((h: any) => h.value === maxValue)?.date}
+                </div>
+              </div>
+            </div>
+            
+            <div className="lg:col-span-2 relative h-40 w-full overflow-hidden flex items-end">
+              <svg viewBox="0 0 338 135" className="w-full h-[135px] drop-shadow-xl overflow-visible">
+                {/* Area Background */}
+                <path d={areaPath} fill="url(#chart-gradient)" opacity="0.3" />
+                
+                {/* Line */}
+                <path d={chartPath} fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                
+                {/* Points */}
+                {points.map((p, i) => (
+                  <g key={i} className="group cursor-pointer">
+                    <circle cx={p.x} cy={p.y} r="4" fill="#00131a" stroke="#10b981" strokeWidth="2" className="transition-all duration-300 group-hover:r-6 group-hover:fill-[#10b981]" />
+                    <text x={p.x} y={p.y - 15} fill="white" fontSize="10" fontWeight="bold" textAnchor="middle" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      €{(p.value / 1000).toFixed(1)}M
+                    </text>
+                    <text x={p.x} y={p.y - 28} fill="rgba(255,255,255,0.4)" fontSize="8" textAnchor="middle" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      {p.date}
+                    </text>
+                  </g>
+                ))}
+
+                <defs>
+                  <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10b981" stopOpacity="0.8" />
+                    <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
         </section>
       )}
 
