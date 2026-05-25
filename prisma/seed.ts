@@ -83,7 +83,7 @@ async function main() {
     { name: "Хокей", type: SportType.HOCKEY, slug: "hockey", icon: "🏒" }
   ];
 
-  const sportEntities = {};
+  const sportEntities: Record<string, any> = {};
   for (const s of sports) {
     sportEntities[s.type] = await prisma.sportEntity.create({ data: s });
   }
