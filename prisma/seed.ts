@@ -91,6 +91,7 @@ const generateDetailedAttributes = (sport: SportType, position: PlayerPosition) 
       };
     }
     const isDef = position === PlayerPosition.DEFENDER;
+    const isFwd = position === PlayerPosition.FORWARD;
     return {
       SKA: { overall: r(75, 95), speed: r(75, 97), agility: r(70, 95), edgework: r(72, 94) },
       SHO: { overall: isFwd ? r(80, 95) : r(60, 80), wristShot: r(70, 97), slapShot: r(65, 95), accuracy: r(68, 95) },
@@ -98,7 +99,6 @@ const generateDetailedAttributes = (sport: SportType, position: PlayerPosition) 
       DEF: { overall: isDef ? r(80, 95) : r(55, 75), positioning: r(70, 96), checking: r(68, 95), gapControl: r(70, 94) },
       PHY: { overall: r(75, 95), strength: r(70, 96), toughness: r(72, 95), stamina: r(70, 97) },
     };
-    function isFwd() { return position === PlayerPosition.FORWARD; }
   }
   if (sport === SportType.TENNIS) {
     return {
