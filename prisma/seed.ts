@@ -1,4 +1,4 @@
-import { PrismaClient, SportType, PlayerPosition } from "@prisma/client";
+import { PrismaClient, SportType, PlayerPosition, MatchStatus } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { faker } from "@faker-js/faker";
 
@@ -371,7 +371,7 @@ async function main() {
           matchesBatch.push({
             id: faker.string.uuid(),
             sportType: sportType,
-            status: "FINISHED",
+            status: MatchStatus.FINISHED,
             leagueId: league.id,
             seasonId: season.id,
             homeTeamId: t1,
