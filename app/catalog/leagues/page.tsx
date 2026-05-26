@@ -8,23 +8,52 @@ export const metadata = {
   description: "Перегляд усіх ліг: Прем'єр-ліга, Ла Ліга, Ліга чемпіонів та інших",
 };
 
-const SPORT_LABELS: Record<string, string> = {
-  FOOTBALL: "⚽ Футбол",
-  BASKETBALL: "🏀 Баскетбол",
-  TENNIS: "🎾 Теніс",
-  HOCKEY: "🏒 Хокей",
-  VOLLEYBALL: "🏐 Волейбол",
-  HANDBALL: "🤾 Гандбол",
-  SNOOKER: "🎱 Снукер",
-  FORMULA1: "🏎️ Формула 1",
+const SPORT_LABELS: Record<string, { label: string; emoji: string; color: string }> = {
+  FOOTBALL:   { label: "Футбол",    emoji: "⚽", color: "#22c55e" },
+  BASKETBALL: { label: "Баскетбол", emoji: "🏀", color: "#3b82f6" },
+  HOCKEY:     { label: "Хокей",     emoji: "🏒", color: "#06b6d4" },
+  TENNIS:     { label: "Теніс",     emoji: "🎾", color: "#f59e0b" },
+  VOLLEYBALL: { label: "Волейбол",  emoji: "🏐", color: "#ec4899" },
+  HANDBALL:   { label: "Гандбол",   emoji: "🤾", color: "#8b5cf6" },
+  FORMULA1:   { label: "Формула 1", emoji: "🏎️", color: "#ee2e24" },
 };
 
-export default async function LeaguesPage() {
-  const result = await getLeagues();
+const SPORT_FILTERS = [
+  { key: "",           label: "Всі", emoji: "🌐" },
+  { key: "FOOTBALL",   label: "Футбол",    emoji: "⚽" },
+  { key: "BASKETBALL", label: "Баскетбол", emoji: "🏀" },
+  { key: "HOCKEY",     label: "Хокей",     emoji: "🏒" },
+  { key: "TENNIS",     label: "Теніс",     emoji: "🎾" },
+];
 
-  const leagues = result.success ? result.data ?? [] : [];
+interface PageProps {
+  searchParams: Promise<{ sport?: string; name?: string }>;
+}
+
+export default async function LeaguesPage({ searchParams }: PageProps) {
+  const { sport, name } = await searchParams;
+
+  const result = await getLeagues(sport ? { sportType: sport as any } : undefined);
+  let leagues = result.success ? result.data ?? [] : [];
+
+  // Filter by name if provided
+  if (name) {
+    const nameLower = name.toLowerCase();
+    leagues = leagues.filter((l) => l.name.toLowerCase().includes(nameLower));
+  }
+
   const pinnedLeagues = leagues.filter((l) => l.isPinned);
-  const otherLeagues = leagues.filter((l) => !l.isPinned);
+  const otherLeagues  = leagues.filter((l) => !l.isPinned);
+
+  // Group all leagues by sport
+  const bySport: Record<string, typeof leagues> = {};
+  for (const l of leagues) {
+    const s = l.sportType ?? "OTHER";
+    if (!bySport[s]) bySport[s] = [];
+    bySport[s].push(l);
+  }
+
+  const currentSportInfo = sport ? SPORT_LABELS[sport] : null;
 
   return (
     <div className="space-y-8">
@@ -37,48 +66,104 @@ export default async function LeaguesPage() {
               Каталог
             </span>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">Ліги</h1>
+          <h1 className="text-3xl font-black text-white tracking-tight">
+            {currentSportInfo ? `${currentSportInfo.emoji} ${currentSportInfo.label}` : "Ліги"}
+          </h1>
           <p className="text-white/40 text-sm mt-1">
-            {leagues.length} ліг у базі даних
+            {leagues.length} {leagues.length === 1 ? "ліга" : "ліг"} знайдено
           </p>
         </div>
       </div>
 
-      {/* Pinned leagues */}
-      {pinnedLeagues.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Pin className="h-4 w-4 text-[#ee2e24]" />
-            <h2 className="text-sm font-bold text-white/70 uppercase tracking-widest">
-              Закріплені ліги
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {pinnedLeagues.map((league) => (
-              <LeagueCard key={league.id} league={league} pinned />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Sport filter tabs */}
+      <div className="flex flex-wrap gap-2">
+        {SPORT_FILTERS.map((f) => {
+          const isActive = (sport ?? "") === f.key;
+          const href = f.key ? `/catalog/leagues?sport=${f.key}` : "/catalog/leagues";
+          return (
+            <Link
+              key={f.key}
+              href={href}
+              className={`
+                inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium border no-underline transition-all duration-150
+                ${isActive
+                  ? "bg-[#ee2e24]/15 border-[#ee2e24]/40 text-white"
+                  : "bg-white/4 border-white/8 text-white/50 hover:bg-white/8 hover:text-white hover:border-white/20"
+                }
+              `}
+            >
+              <span>{f.emoji}</span>
+              {f.label}
+            </Link>
+          );
+        })}
+      </div>
 
-      {/* All other leagues */}
-      {otherLeagues.length > 0 && (
+      {/* If no sport filter: show pinned + grouped by sport */}
+      {!sport && !name ? (
+        <>
+          {pinnedLeagues.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Pin className="h-4 w-4 text-[#ee2e24]" />
+                <h2 className="text-sm font-bold text-white/70 uppercase tracking-widest">
+                  Закріплені ліги
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                {pinnedLeagues.map((league) => (
+                  <LeagueCard key={league.id} league={league} pinned />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {Object.entries(bySport).map(([sportKey, sportLeagues]) => {
+            const meta = SPORT_LABELS[sportKey] ?? { label: sportKey, emoji: "🏆", color: "#6b7280" };
+            return (
+              <section key={sportKey} className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">{meta.emoji}</span>
+                    <h2 className="text-lg font-black text-white">{meta.label}</h2>
+                    <span className="text-white/30 text-sm">({sportLeagues.length} ліг)</span>
+                  </div>
+                  <Link
+                    href={`/catalog/leagues?sport=${sportKey}`}
+                    className="no-underline text-xs text-white/40 hover:text-white/70 transition-colors flex items-center gap-1"
+                  >
+                    Всі <ChevronRight className="h-3 w-3" />
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {sportLeagues.slice(0, 6).map((league) => (
+                    <LeagueCard key={league.id} league={league} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </>
+      ) : (
+        /* Filtered view: flat grid */
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Globe2 className="h-4 w-4 text-white/40" />
             <h2 className="text-sm font-bold text-white/70 uppercase tracking-widest">
-              Всі ліги
+              {currentSportInfo ? `Ліги — ${currentSportInfo.label}` : "Результати пошуку"}
             </h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {otherLeagues.map((league) => (
-              <LeagueCard key={league.id} league={league} />
-            ))}
-          </div>
+          {leagues.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {leagues.map((league) => (
+                <LeagueCard key={league.id} league={league} />
+              ))}
+            </div>
+          )}
         </section>
       )}
-
-      {leagues.length === 0 && <EmptyState />}
     </div>
   );
 }
@@ -98,12 +183,11 @@ function LeagueCard({
   };
   pinned?: boolean;
 }) {
-  const sportLabel = SPORT_LABELS[league.sportType] ?? league.sportType;
+  const sportMeta = SPORT_LABELS[league.sportType] ?? { label: league.sportType, emoji: "🏆", color: "#6b7280" };
 
   return (
     <Link href={`/catalog/leagues/${league.id}`} className="block group no-underline">
       <article className="glass-card p-4 h-full flex flex-col gap-3 relative overflow-hidden">
-        {/* Pinned accent top border */}
         {pinned && (
           <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#ee2e24] to-transparent" />
         )}
@@ -111,10 +195,13 @@ function LeagueCard({
         {/* Logo & sport badge */}
         <div className="flex items-start justify-between">
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl flex-shrink-0">
-            <SportImage src={league.logo} alt={league.name} fallback="🏆" className="w-8 h-8 object-contain" />
+            <SportImage src={league.logo} alt={league.name} fallback={sportMeta.emoji} className="w-8 h-8 object-contain" />
           </div>
-          <span className="text-xs text-white/40 font-medium">
-            {sportLabel.split(" ")[0]}
+          <span
+            className="text-xs font-bold px-2 py-0.5 rounded-full"
+            style={{ background: `${sportMeta.color}18`, color: sportMeta.color }}
+          >
+            {sportMeta.emoji} {sportMeta.label}
           </span>
         </div>
 
@@ -130,9 +217,7 @@ function LeagueCard({
         <div className="flex items-center justify-between pt-1 border-t border-white/5">
           <div className="flex gap-2">
             {league._count && (
-              <>
-                <span className="stat-chip">{league._count.teams} команд</span>
-              </>
+              <span className="stat-chip">{league._count.teams} команд</span>
             )}
           </div>
           <ChevronRight className="h-4 w-4 text-white/20 group-hover:text-[#ee2e24] transition-colors" />
@@ -142,7 +227,6 @@ function LeagueCard({
   );
 }
 
-// ─── Empty state ──────────────────────────────────────────────────────────────
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-4">

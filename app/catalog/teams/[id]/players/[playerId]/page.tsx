@@ -123,13 +123,26 @@ export default async function PlayerProfilePage({ params }: Props) {
 
             {/* Avatar */}
             <div className="absolute top-10 w-44 h-44 left-1/2 -translate-x-1/2 z-0">
-               {player.image?.includes('ui-avatars.com') ? (
-                  <div className="w-full h-full rounded-full bg-gradient-to-br from-white/10 to-transparent border border-white/5 flex items-center justify-center relative overflow-hidden" style={{
-                    WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
-                    maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
-                  }}>
-                    <span className="text-7xl font-black text-white/50 tracking-tighter drop-shadow-2xl">
-                      {player.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
+               {!player.image ? (
+                  <div
+                    className="w-full h-full rounded-full flex items-center justify-center relative overflow-hidden"
+                    style={{
+                      background: `radial-gradient(circle at 30% 30%, ${position.color}30, ${position.color}08)`,
+                      border: `1px solid ${position.color}20`,
+                      WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
+                      maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
+                    }}
+                  >
+                    {/* Subtle grid pattern */}
+                    <div className="absolute inset-0 opacity-10" style={{
+                      backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px)",
+                      backgroundSize: "12px 12px",
+                    }} />
+                    <span
+                      className="text-7xl font-black tracking-tighter drop-shadow-2xl relative z-10"
+                      style={{ color: `${position.color}CC` }}
+                    >
+                      {player.name.split(" ").map((n: string) => n[0]).join("").substring(0, 2).toUpperCase()}
                     </span>
                   </div>
                ) : (
