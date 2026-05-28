@@ -39,11 +39,11 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     color: "#22c55e",
     items: [
       { href: "/catalog/leagues?sport=FOOTBALL",                           label: "Всі футбольні ліги", exact: true },
-      { href: "/catalog/leagues?sport=FOOTBALL&name=Premier+League",       label: "Premier League",   badge: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", exact: true },
-      { href: "/catalog/leagues?sport=FOOTBALL&name=La+Liga",              label: "La Liga",          badge: "🇪🇸", exact: true },
-      { href: "/catalog/leagues?sport=FOOTBALL&name=Serie+A",              label: "Serie A",          badge: "🇮🇹", exact: true },
-      { href: "/catalog/leagues?sport=FOOTBALL&name=Bundesliga",           label: "Bundesliga",       badge: "🇩🇪", exact: true },
-      { href: "/catalog/leagues?sport=FOOTBALL&name=Ligue+1",              label: "Ligue 1",          badge: "🇫🇷", exact: true },
+      { href: "/catalog/leagues/Premier%20League",       label: "Premier League",   badge: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", exact: true },
+      { href: "/catalog/leagues/La%20Liga",              label: "La Liga",          badge: "🇪🇸", exact: true },
+      { href: "/catalog/leagues/Serie%20A",              label: "Serie A",          badge: "🇮🇹", exact: true },
+      { href: "/catalog/leagues/Bundesliga",           label: "Bundesliga",       badge: "🇩🇪", exact: true },
+      { href: "/catalog/leagues/Ligue%201",              label: "Ligue 1",          badge: "🇫🇷", exact: true },
     ],
   },
   {
@@ -52,8 +52,8 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     color: "#3b82f6",
     items: [
       { href: "/catalog/leagues?sport=BASKETBALL",                         label: "Всі баскетбольні ліги", exact: true },
-      { href: "/catalog/leagues?sport=BASKETBALL&name=NBA",                label: "NBA",         badge: "🇺🇸", exact: true },
-      { href: "/catalog/leagues?sport=BASKETBALL&name=EuroLeague",         label: "EuroLeague",  badge: "🇪🇺", exact: true },
+      { href: "/catalog/leagues/NBA",                label: "NBA",         badge: "🇺🇸", exact: true },
+      { href: "/catalog/leagues/EuroLeague",         label: "EuroLeague",  badge: "🇪🇺", exact: true },
     ],
   },
   {
@@ -62,9 +62,9 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     color: "#06b6d4",
     items: [
       { href: "/catalog/leagues?sport=HOCKEY",                             label: "Всі хокейні ліги", exact: true },
-      { href: "/catalog/leagues?sport=HOCKEY&name=NHL",                    label: "NHL", badge: "🇺🇸", exact: true },
-      { href: "/catalog/leagues?sport=HOCKEY&name=SHL",                    label: "SHL", badge: "🇸🇪", exact: true },
-      { href: "/catalog/leagues?sport=HOCKEY&name=Liiga",                  label: "Liiga", badge: "🇫🇮", exact: true },
+      { href: "/catalog/leagues/NHL",                    label: "NHL", badge: "🇺🇸", exact: true },
+      { href: "/catalog/leagues/SHL",                    label: "SHL", badge: "🇸🇪", exact: true },
+      { href: "/catalog/leagues/Liiga",                  label: "Liiga", badge: "🇫🇮", exact: true },
     ],
   },
   {
@@ -73,8 +73,8 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     color: "#f59e0b",
     items: [
       { href: "/catalog/leagues?sport=TENNIS",                             label: "Всі тенісні тури", exact: true },
-      { href: "/catalog/leagues?sport=TENNIS&name=ATP+Masters+1000",       label: "ATP Masters", badge: "🏆", exact: true },
-      { href: "/catalog/leagues?sport=TENNIS&name=Grand+Slam",             label: "Grand Slam",  badge: "⭐", exact: true },
+      { href: "/catalog/leagues/ATP%20Masters%201000",       label: "ATP Masters", badge: "🏆", exact: true },
+      { href: "/catalog/leagues/Grand%20Slam",             label: "Grand Slam",  badge: "⭐", exact: true },
     ],
   },
 ];

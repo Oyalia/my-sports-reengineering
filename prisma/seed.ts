@@ -1,6 +1,14 @@
 import { PrismaClient, SportType, PlayerPosition, MatchStatus } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { faker } from "@faker-js/faker";
+import fs from "fs";
+import path from "path";
+
+let staticData: { team: string; players: { name: string; position: string; image: string }[] }[] = [];
+try {
+  const staticPath = path.join(__dirname, 'static-data.json');
+  staticData = JSON.parse(fs.readFileSync(staticPath, 'utf8'));
+} catch (e) {}
 
 const prisma = new PrismaClient({
   adapter: process.env.DATABASE_URL
@@ -24,6 +32,35 @@ const generateMarketValueHistory = (currentValue: number, age: number) => {
     yr++;
   }
   return history;
+};
+
+// ─── Fake Transfers & Injuries Generators ──────────────────────────────────────
+const generateInjuries = () => {
+  const injuries = [];
+  const count = r(0, 3);
+  const types = ["Розтягнення зв'язок", "Травма коліна", "Забій", "Застуда", "М'язовий спазм", "Перелом"];
+  for (let i = 0; i < count; i++) {
+    injuries.push({
+      type: faker.helpers.arrayElement(types),
+      durationDays: r(3, 40),
+      date: `${faker.helpers.arrayElement(["01", "12", "23", "15"])}.${faker.helpers.arrayElement(["03", "05", "08", "11"])}.202${r(1, 4)}`
+    });
+  }
+  return injuries;
+};
+
+const generateTransfers = (teamName: string) => {
+  const transfers = [];
+  const count = r(1, 3);
+  for (let i = 0; i < count; i++) {
+    transfers.push({
+      from: faker.helpers.arrayElement(["ФК Юність", "Спортінг", "Динамо", "Шахтар", "Академія", "Вільний агент"]),
+      to: teamName,
+      fee: r(1, 5) === 1 ? "Безкоштовно" : `€${r(1, 50)}M`,
+      date: `${faker.helpers.arrayElement(["01", "15", "31"])}.0${faker.helpers.arrayElement(["7", "8", "1"])}.202${r(0, 4)}`
+    });
+  }
+  return transfers;
 };
 
 // ─── Sport-specific attributes ─────────────────────────────────────────────────
@@ -451,24 +488,32 @@ async function main() {
           // Use curated real names + faker fallback
           const namePool = PLAYER_NAMES[sport as keyof typeof PLAYER_NAMES] ?? [];
           const usedIdx = (ti * playerCount + pi) % (namePool.length || 1);
-          // Inter Milan Special Case
+          // Static Data Special Case
+          const staticTeam = staticData.find(st => st.team === teamName);
           const isInter = teamName === "Inter Milan";
-          if (isInter && pi >= INTER_PLAYERS.length) break;
-          const interPlayer = isInter ? INTER_PLAYERS[pi] : null;
+          
+          let staticPlayer = null;
+          if (staticTeam) {
+            if (pi >= staticTeam.players.length) break;
+            staticPlayer = staticTeam.players[pi];
+          } else if (isInter) {
+            if (pi >= INTER_PLAYERS.length) break;
+            staticPlayer = INTER_PLAYERS[pi];
+          }
 
-          const fullName = isInter ? interPlayer!.name : (namePool.length > 0 && pi < 4
+          const fullName = staticPlayer ? staticPlayer.name : (namePool.length > 0 && pi < 4
             ? `${namePool[usedIdx]} ${faker.helpers.arrayElement(["Jr.", "", "", ""])}`
               .trim().replace(/  +/g, " ")
             : faker.person.fullName());
           
-          const position = isInter ? interPlayer!.position as PlayerPosition : assignPosition(sport, pi, playerCount);
+          const position = staticPlayer ? staticPlayer.position as PlayerPosition : assignPosition(sport, pi, playerCount);
           const age = r(17, 40);
           const currentValue = r(100, 200000);
 
           // Default placeholder (bust silhouette) for all other teams
           let avatarUrl = "";
-          if (isInter) {
-            avatarUrl = interPlayer!.image;
+          if (staticPlayer) {
+            avatarUrl = staticPlayer.image;
           } else {
             avatarUrl = "https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png";
           }
@@ -490,6 +535,8 @@ async function main() {
               overallRating: r(60, 97),
               detailedAttributes: generateDetailedAttributes(sportType, position),
               marketValueHistory: generateMarketValueHistory(currentValue, age),
+              injuries: generateInjuries(),
+              transfers: generateTransfers(teamName),
             },
           });
 

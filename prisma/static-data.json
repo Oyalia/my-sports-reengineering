@@ -1,0 +1,267 @@
+[
+  {
+    "team": "Arsenal",
+    "players": [
+      {
+        "name": "Albert Stuivenberg",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/1aq3m51767708263.png"
+      },
+      {
+        "name": "Ben White",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/78nyo71769331924.png"
+      },
+      {
+        "name": "Bukayo Saka",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/xfwok41769331816.png"
+      },
+      {
+        "name": "Christian Nørgaard",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/ia9o8w1769331494.png"
+      },
+      {
+        "name": "Cristhian Mosquera",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/mzik4g1769331540.png"
+      },
+      {
+        "name": "David Raya",
+        "position": "GOALKEEPER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/21rp2q1769331784.png"
+      },
+      {
+        "name": "Declan Rice",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/do2pew1694204464.png"
+      },
+      {
+        "name": "Eberechi Eze",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/jcabmd1769330240.png"
+      },
+      {
+        "name": "Gabriel Heinze",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/x9fe3s1767708544.png"
+      },
+      {
+        "name": "Gabriel Jesus",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/rwsqi51769330458.png"
+      }
+    ]
+  },
+  {
+    "team": "Real Madrid",
+    "players": [
+      {
+        "name": "Alejandro Balde",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/ix83yt1768321088.png"
+      },
+      {
+        "name": "Andreas Christensen",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/ynkck21768321682.png"
+      },
+      {
+        "name": "Dani Olmo",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/s9hzoh1725611346.png"
+      },
+      {
+        "name": "Eric García",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/agfrk61726510225.png"
+      },
+      {
+        "name": "Fermín López",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/4skahz1761512602.png"
+      },
+      {
+        "name": "Ferran Torres",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/feey201726510461.png"
+      },
+      {
+        "name": "Frenkie de Jong",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/b8k6611726510284.png"
+      },
+      {
+        "name": "Gavi",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/amm91q1726510077.png"
+      },
+      {
+        "name": "Gerard Martín",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/ktmbzp1727027878.png"
+      }
+    ]
+  },
+  {
+    "team": "Manchester City",
+    "players": [
+      {
+        "name": "Abduqodir Khusanov",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/da8tg41769182137.png"
+      },
+      {
+        "name": "Antoine Semenyo",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/9y2ge41768393433.png"
+      },
+      {
+        "name": "Bernardo Silva",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/13ajsp1769182879.png"
+      },
+      {
+        "name": "Erling Haaland",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/un3jr11769182465.png"
+      },
+      {
+        "name": "Ferran Soriano",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/6xeg5l1767953116.png"
+      },
+      {
+        "name": "Gianluigi Donnarumma",
+        "position": "GOALKEEPER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/jyx9bq1769182577.png"
+      },
+      {
+        "name": "Hugo Viana",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/zeylzz1767953235.png"
+      },
+      {
+        "name": "James Trafford",
+        "position": "GOALKEEPER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/bzm62v1769183340.png"
+      },
+      {
+        "name": "Jérémy Doku",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/tehbsx1769183074.png"
+      },
+      {
+        "name": "John Stones",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/dkq8d41763068509.png"
+      }
+    ]
+  },
+  {
+    "team": "Barcelona",
+    "players": [
+      {
+        "name": "Álvaro Carreras",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/da827m1761512048.png"
+      },
+      {
+        "name": "Andriy Lunin",
+        "position": "GOALKEEPER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/1gwc7n1733653560.png"
+      },
+      {
+        "name": "Antonio Rüdiger",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/ftp1ci1733653186.png"
+      },
+      {
+        "name": "Arda Güler",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/lwnog21768499165.png"
+      },
+      {
+        "name": "Aurélien Tchouaméni",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/4o417k1733653668.png"
+      },
+      {
+        "name": "Brahim Díaz",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/civrzg1733653256.png"
+      },
+      {
+        "name": "Daniel Carvajal",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/k510z81733653425.png"
+      },
+      {
+        "name": "Daniel Ceballos",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/3sfut21733653448.png"
+      },
+      {
+        "name": "David Alaba",
+        "position": "DEFENDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/zxblp31733653341.png"
+      }
+    ]
+  },
+  {
+    "team": "Los Angeles Lakers",
+    "players": [
+      {
+        "name": "Amari Williams",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/7rpukv1759582454.png"
+      },
+      {
+        "name": "Amile Jefferson",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/63edpc1606766734.png"
+      },
+      {
+        "name": "Anthony Dobbins",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/thumb/7xr1511759579786.jpg"
+      },
+      {
+        "name": "Baylor Scheierman",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/hbjqrg1727608631.png"
+      },
+      {
+        "name": "Brad Stevens",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/ll39sy1549814511.png"
+      },
+      {
+        "name": "Charles Bassey",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/isydmh1775324167.png"
+      },
+      {
+        "name": "D. J. MacLeay",
+        "position": "UNKNOWN",
+        "image": "https://r2.thesportsdb.com/images/media/player/thumb/z8me3s1759580022.jpg"
+      },
+      {
+        "name": "Derrick White",
+        "position": "MIDFIELDER",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/fyb4nk1759590840.png"
+      },
+      {
+        "name": "Hugo González",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/i7elz61759581255.png"
+      },
+      {
+        "name": "Jalen Bridges",
+        "position": "FORWARD",
+        "image": "https://r2.thesportsdb.com/images/media/player/cutout/x0clow1759580655.png"
+      }
+    ]
+  }
+]

@@ -46,12 +46,18 @@ export async function getLeagues(params?: {
 /**
  * Fetch detailed league info including standings for current season and member teams.
  */
-export async function getLeagueById(id: string) {
-  if (!id) return { success: false, error: "League ID is required" };
+export async function getLeagueById(idOrName: string) {
+  if (!idOrName) return { success: false, error: "League ID or Name is required" };
+  const decoded = decodeURIComponent(idOrName);
 
   try {
-    const league = await prisma.league.findUnique({
-      where: { id },
+    const league = await prisma.league.findFirst({
+      where: {
+        OR: [
+          { id: decoded },
+          { name: decoded }
+        ]
+      },
       include: {
         sport: true,
         seasons: {
