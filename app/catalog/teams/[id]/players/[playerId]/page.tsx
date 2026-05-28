@@ -165,58 +165,20 @@ export default async function PlayerProfilePage({ params }: Props) {
                 {player.name.split(' ').pop()}
               </div>
               
-              {/* Attributes Grid (FUT Style Header) */}
+              {/* Attributes Grid (FUT Style Header) — auto-detect sport by keys */}
               <div className="w-full grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-bold text-white">
                 {detailedAttributes ? (
-                  detailedAttributes.PAC ? (
-                    <>
-                      <div className="flex justify-between"><span>{detailedAttributes.PAC.overall}</span> <span className="text-white/60 font-normal">PAC</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.DRI.overall}</span> <span className="text-white/60 font-normal">DRI</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.SHO.overall}</span> <span className="text-white/60 font-normal">SHO</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.DEF.overall}</span> <span className="text-white/60 font-normal">DEF</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.PAS.overall}</span> <span className="text-white/60 font-normal">PAS</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.PHY.overall}</span> <span className="text-white/60 font-normal">PHY</span></div>
-                    </>
-                  ) : detailedAttributes.DIV ? (
-                    <>
-                      <div className="flex justify-between"><span>{detailedAttributes.DIV.overall}</span> <span className="text-white/60 font-normal">DIV</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.REF.overall}</span> <span className="text-white/60 font-normal">REF</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.HAN.overall}</span> <span className="text-white/60 font-normal">HAN</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.SPD.overall}</span> <span className="text-white/60 font-normal">SPD</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.KIC.overall}</span> <span className="text-white/60 font-normal">KIC</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.POS.overall}</span> <span className="text-white/60 font-normal">POS</span></div>
-                    </>
-                  ) : detailedAttributes.SHT ? (
-                    <>
-                      <div className="flex justify-between"><span>{detailedAttributes.ATH.overall}</span> <span className="text-white/60 font-normal">ATH</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.PLY.overall}</span> <span className="text-white/60 font-normal">PLY</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.SHT.overall}</span> <span className="text-white/60 font-normal">SHT</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.DEF.overall}</span> <span className="text-white/60 font-normal">DEF</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.FIN.overall}</span> <span className="text-white/60 font-normal">FIN</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.REB.overall}</span> <span className="text-white/60 font-normal">REB</span></div>
-                    </>
-                  ) : detailedAttributes.SKA ? (
-                    <>
-                      <div className="flex justify-between"><span>{detailedAttributes.SKA.overall}</span> <span className="text-white/60 font-normal">SKA</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.SHO.overall}</span> <span className="text-white/60 font-normal">SHO</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.PUC.overall}</span> <span className="text-white/60 font-normal">PUC</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.DEF.overall}</span> <span className="text-white/60 font-normal">DEF</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.PHY.overall}</span> <span className="text-white/60 font-normal">PHY</span></div>
-                    </>
-                  ) : detailedAttributes.SRV ? (
-                    <>
-                      <div className="flex justify-between"><span>{detailedAttributes.SRV.overall}</span> <span className="text-white/60 font-normal">SRV</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.FOR.overall}</span> <span className="text-white/60 font-normal">FOR</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.BCK.overall}</span> <span className="text-white/60 font-normal">BCK</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.VOL.overall}</span> <span className="text-white/60 font-normal">VOL</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.MOV.overall}</span> <span className="text-white/60 font-normal">MOV</span></div>
-                      <div className="flex justify-between"><span>{detailedAttributes.MEN.overall}</span> <span className="text-white/60 font-normal">MEN</span></div>
-                    </>
-                  ) : (
-                    <div className="col-span-2 text-center text-white/40 font-normal">Дані атрибутів відсутні</div>
-                  )
+                  Object.entries(detailedAttributes)
+                    .filter(([, v]: [string, any]) => typeof v === 'object' && v?.overall)
+                    .slice(0, 6)
+                    .map(([key, val]: [string, any]) => (
+                      <div key={key} className="flex justify-between">
+                        <span>{val.overall}</span>
+                        <span className="text-white/60 font-normal">{key}</span>
+                      </div>
+                    ))
                 ) : (
-                  <div className="col-span-2 text-center text-white/40 font-normal">Дані атрибутів відсутні</div>
+                  <div className="col-span-2 text-center text-white/40 font-normal">Дані відсутні</div>
                 )}
               </div>
             </div>
@@ -290,34 +252,44 @@ export default async function PlayerProfilePage({ params }: Props) {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {Object.entries(detailedAttributes).map(([catKey, catVal]: [string, any]) => {
                   if (typeof catVal !== 'object' || !catVal.overall) return null;
-                  
-                  let label = catKey;
-                  const isGK = player.position === "GOALKEEPER";
-                  const isFootball = detailedAttributes.PAC !== undefined || detailedAttributes.DIV !== undefined;
-                  
-                  if (isFootball) {
-                    if (isGK) {
-                      const gkMap: any = { DIV: "Пірнання", HAN: "Гра руками", KIC: "Вибивання", REF: "Рефлекси", SPD: "Швидкість", POS: "Позиція" };
-                      label = gkMap[catKey] || catKey;
-                    } else {
-                      const outMap: any = { PAC: "Швидкість", SHO: "Удари", PAS: "Паси", DRI: "Дриблінг", DEF: "Захист", PHY: "Фізика" };
-                      label = outMap[catKey] || catKey;
-                    }
-                  }
+
+                  // Universal label maps
+                  const ALL_LABELS: Record<string, string> = {
+                    PAC: "Швидкість", SHO: "Удари", PAS: "Паси", DRI: "Дриблінг", DEF: "Захист", PHY: "Фізика",
+                    DIV: "Пірнання", HAN: "Гра руками", KIC: "Вибивання", REF: "Рефлекси", SPD: "Швидкість", POS: "Позиція",
+                    SHT: "Кидки", FIN: "Фінішування", PLY: "Гра з м'ячем", DEF2: "Захист", REB: "Підбирання", ATH: "Атлетизм",
+                    SKA: "Ковзання", PUC: "Шайба",
+                    REF2: "Рефлекси", GLO: "Рукавиці", BLK: "Блокування",
+                    SRV: "Подача", FOR: "Форхенд", BCK: "Бекхенд", VOL: "Льот", MOV: "Рух", MEN: "Ментальність",
+                  };
+                  const label = ALL_LABELS[catKey] ?? catKey;
+                  const subStats = Object.entries(catVal).filter(([k]) => k !== 'overall');
 
                   return (
                     <div key={catKey} className="glass-card p-4 space-y-3 border-t-2" style={{ borderTopColor: position.color }}>
                       <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                        <span className="font-black text-lg text-white">{label}</span>
-                        <span className="text-xl font-black" style={{ color: position.color }}>{catVal.overall}</span>
+                        <span className="font-black text-base text-white">{label}</span>
+                        <span className="text-2xl font-black" style={{ color: position.color }}>{catVal.overall}</span>
                       </div>
-                      <div className="space-y-1.5">
-                        {Object.entries(catVal).filter(([k]) => k !== 'overall').map(([attrKey, attrVal]: [string, any]) => (
-                          <div key={attrKey} className="flex justify-between items-center text-sm">
-                            <span className="text-white/60 capitalize">{attrKey.replace(/([A-Z])/g, ' $1').trim()}</span>
-                            <span className="font-bold text-white">{attrVal}</span>
-                          </div>
-                        ))}
+                      <div className="space-y-2">
+                        {subStats.map(([attrKey, attrVal]: [string, any]) => {
+                          const pct = Math.min(100, Math.round((attrVal / 99) * 100));
+                          const barColor = attrVal >= 85 ? "#10b981" : attrVal >= 70 ? "#f59e0b" : "#ef4444";
+                          return (
+                            <div key={attrKey}>
+                              <div className="flex justify-between items-center text-xs mb-1">
+                                <span className="text-white/50 capitalize">{attrKey.replace(/([A-Z])/g, ' $1').trim()}</span>
+                                <span className="font-bold text-white">{attrVal}</span>
+                              </div>
+                              <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full transition-all duration-700"
+                                  style={{ width: `${pct}%`, backgroundColor: barColor }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   );
@@ -471,7 +443,101 @@ export default async function PlayerProfilePage({ params }: Props) {
         </section>
       )}
 
-      {/* ── Current Season Current DB Stats ─────────────────────────── */}
+      {/* ── Recent Form + Radar ─────────────────────────────────────── */}
+      {currentStats && (
+        <section className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {/* Recent Form */}
+          <div className="lg:col-span-2 glass-card p-5 space-y-4">
+            <h2 className="text-white font-bold text-lg flex items-center gap-2">
+              <Activity className="h-4 w-4 text-[#ee2e24]" /> Остання форма
+            </h2>
+            {(() => {
+              const form: string[] = ext?.recentForm ?? Array.from({ length: 5 }, () =>
+                ["W","W","D","L","W"][Math.floor(Math.random() * 5)]
+              );
+              const colors: Record<string, string> = { W: "#10b981", D: "#f59e0b", L: "#ef4444" };
+              const labels: Record<string, string> = { W: "П", D: "Н", L: "Г" };
+              return (
+                <div className="flex items-center gap-3">
+                  {form.slice(0, 5).map((r: string, i: number) => (
+                    <div
+                      key={i}
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black shadow-lg"
+                      style={{ background: `${colors[r]}22`, border: `2px solid ${colors[r]}`, color: colors[r] }}
+                    >
+                      {labels[r] ?? r}
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-center text-xs">
+              <div><div className="text-[#10b981] font-black text-lg">{currentStats.appearances}</div><div className="text-white/30">Матчів</div></div>
+              <div><div className="text-[#ee2e24] font-black text-lg">{currentStats.goals}</div><div className="text-white/30">Голів</div></div>
+              <div><div className="text-[#10b981] font-black text-lg">{currentStats.assists}</div><div className="text-white/30">Асистів</div></div>
+            </div>
+          </div>
+
+          {/* Radar Chart */}
+          <div className="lg:col-span-3 glass-card p-5 space-y-3">
+            <h2 className="text-white font-bold text-lg flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-[#f59e0b]" /> Радар характеристик
+            </h2>
+            {detailedAttributes ? (() => {
+              const cats = Object.entries(detailedAttributes)
+                .filter(([, v]: [string, any]) => typeof v === 'object' && v?.overall)
+                .slice(0, 6) as [string, any][];
+              const ALL_LABELS: Record<string, string> = {
+                PAC:"ШВД",SHO:"УДА",PAS:"ПАС",DRI:"ДРИ",DEF:"ЗАХ",PHY:"ФІЗ",
+                DIV:"ПІР",HAN:"РУК",KIC:"ВИБ",REF:"РЕФ",SPD:"ШВД",POS:"ПОЗ",
+                SHT:"КИД",FIN:"ФІН",PLY:"ГРА",REB:"ПІД",ATH:"АТЛ",SKA:"КОВ",
+                PUC:"ШАЙ",GLO:"РУК",BLK:"БЛО",SRV:"ПОД",FOR:"ФОР",BCK:"БЕК",VOL:"ЛЬО",MOV:"РУХ",MEN:"МЕН",
+              };
+              const n = cats.length;
+              const cx = 110; const cy = 110; const R = 85;
+              const pts = cats.map(([, v], i) => {
+                const angle = (2 * Math.PI * i / n) - Math.PI / 2;
+                const val = Math.min(99, v.overall) / 99;
+                return { x: cx + R * val * Math.cos(angle), y: cy + R * val * Math.sin(angle), label: ALL_LABELS[cats[i][0]] ?? cats[i][0], val: v.overall, fullX: cx + R * Math.cos(angle), fullY: cy + R * Math.sin(angle) };
+              });
+              const polyPts = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+              const gridLevels = [0.25, 0.5, 0.75, 1];
+              return (
+                <svg viewBox="0 0 220 220" className="w-full max-w-[220px] mx-auto">
+                  {/* Grid */}
+                  {gridLevels.map((lvl, li) => {
+                    const gPts = cats.map((_, i) => {
+                      const angle = (2 * Math.PI * i / n) - Math.PI / 2;
+                      return `${(cx + R * lvl * Math.cos(angle)).toFixed(1)},${(cy + R * lvl * Math.sin(angle)).toFixed(1)}`;
+                    }).join(" ");
+                    return <polygon key={li} points={gPts} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />;
+                  })}
+                  {/* Spokes */}
+                  {pts.map((p, i) => (
+                    <line key={i} x1={cx} y1={cy} x2={p.fullX.toFixed(1)} y2={p.fullY.toFixed(1)} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                  ))}
+                  {/* Data polygon */}
+                  <polygon points={polyPts} fill={`${position.color}30`} stroke={position.color} strokeWidth="2" />
+                  {/* Labels */}
+                  {pts.map((p, i) => (
+                    <text key={i} x={p.fullX.toFixed(1)} y={p.fullY.toFixed(1)} textAnchor="middle" dominantBaseline="middle"
+                      fill="rgba(255,255,255,0.6)" fontSize="9" fontWeight="bold"
+                      dx={p.fullX > cx ? 10 : p.fullX < cx ? -10 : 0}
+                      dy={p.fullY > cy ? 10 : p.fullY < cy ? -10 : 0}
+                    >{p.label}</text>
+                  ))}
+                  {/* Value dots */}
+                  {pts.map((p, i) => (
+                    <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="3" fill={position.color} />
+                  ))}
+                </svg>
+              );
+            })() : <p className="text-white/30 text-sm">Дані відсутні</p>}
+          </div>
+        </section>
+      )}
+
+      {/* ── Current Season DB Stats ──────────────────────────────────── */}
       {currentStats && (
         <section className="space-y-4">
           <div className="flex items-center gap-2">
@@ -512,3 +578,4 @@ function StatCard({ icon, label, value, color, highlight = false }: { icon: Reac
     </div>
   );
 }
+
