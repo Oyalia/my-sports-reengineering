@@ -1,18 +1,22 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /**
-   * Standalone output — необхідно для оптимізованого Docker образу.
-   * 
-   * Що це робить:
-   *   Замість копіювання всього node_modules (500MB+) Next.js аналізує
-   *   граф залежностей і копіює тільки необхідні файли.
-   *   Результат: .next/standalone/ — мінімальний серверний bundle (~50MB).
-   * 
-   * Використовується у Dockerfile (STAGE 3: runner):
-   *   COPY --from=builder /app/.next/standalone ./
-   */
   output: "standalone",
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "api.dicebear.com" },
+      { protocol: "https", hostname: "upload.wikimedia.org" },
+      { protocol: "https", hostname: "ui-avatars.com" },
+      { protocol: "https", hostname: "randomuser.me" },
+      { protocol: "https", hostname: "i.pravatar.cc" },
+      { protocol: "https", hostname: "www.thesportsdb.com" },
+      { protocol: "https", hostname: "thesportsdb.com" },
+      { protocol: "https", hostname: "static.flashscore.com" },
+    ],
+    // Allow SVG from trusted sources
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
 };
 
 export default nextConfig;

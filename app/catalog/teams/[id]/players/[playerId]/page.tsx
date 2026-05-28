@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   ChevronLeft, Shirt, MapPin, Calendar, Ruler, Weight, TrendingUp, Target,
-  Star, Activity, Shield, Zap, Clock, Award, BarChart3, History, ArrowRightLeft,
+  Star, Activity, Shield, Zap, Clock, Award, BarChart3, History, ArrowRightLeft, Newspaper, Stethoscope
 } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 
 interface Props {
   params: Promise<{ id: string; playerId: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -32,8 +33,11 @@ const POSITION_META: Record<
   UNKNOWN: { label: "???", labelFull: "Універсал", color: "#6b7280", emoji: "⭐" },
 };
 
-export default async function PlayerProfilePage({ params }: Props) {
+export default async function PlayerProfilePage({ params, searchParams }: Props) {
   const { id: teamId, playerId } = await params;
+  const sp = await searchParams;
+  const currentTab = sp?.tab || "profile";
+
   const result = await getPlayerById(playerId);
 
   if (!result.success || !result.data) notFound();
@@ -171,12 +175,20 @@ export default async function PlayerProfilePage({ params }: Props) {
                   Object.entries(detailedAttributes)
                     .filter(([, v]: [string, any]) => typeof v === 'object' && v?.overall)
                     .slice(0, 6)
-                    .map(([key, val]: [string, any]) => (
-                      <div key={key} className="flex justify-between">
-                        <span>{val.overall}</span>
-                        <span className="text-white/60 font-normal">{key}</span>
-                      </div>
-                    ))
+                    .map(([key, val]: [string, any]) => {
+                      const ALL_LABELS: Record<string, string> = {
+                        PAC: "ШВД", SHO: "УДР", PAS: "ПАС", DRI: "ДРИ", DEF: "ЗАХ", PHY: "ФІЗ",
+                        DIV: "ПІР", HAN: "РУК", KIC: "ВИБ", REF: "РЕФ", SPD: "ШВД", POS: "ПОЗ",
+                        SHT: "КИД", FIN: "ФІН", PLY: "ПАС", DEF2: "ЗАХ", REB: "ПІД", ATH: "АТЛ",
+                        SKA: "КОВ", PUC: "ШАЙ", GLO: "ПАС", BLK: "БЛО",
+                      };
+                      return (
+                        <div key={key} className="flex justify-between">
+                          <span>{val.overall}</span>
+                          <span className="text-white/60 font-normal">{ALL_LABELS[key] ?? key}</span>
+                        </div>
+                      );
+                    })
                 ) : (
                   <div className="col-span-2 text-center text-white/40 font-normal">Дані відсутні</div>
                 )}
@@ -240,7 +252,33 @@ export default async function PlayerProfilePage({ params }: Props) {
         </div>
       </div>
 
-      {/* ── Detailed Attributes & Suitability ──────────────────────── */}
+      {/* Tabs Navigation */}
+      <div className="flex items-center gap-6 border-b border-white/10 overflow-x-auto scrollbar-none">
+        {[
+          { id: "profile", label: "Профіль" },
+          { id: "news", label: "Новини" },
+          { id: "transfers", label: "Трансфери" },
+          { id: "injuries", label: "Історія травм" },
+        ].map((t) => (
+          <Link
+            key={t.id}
+            href={`/catalog/teams/${teamId}/players/${playerId}?tab=${t.id}`}
+            className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors no-underline ${
+              currentTab === t.id
+                ? "text-white border-b-2 border-[${position.color}]"
+                : "text-white/40 hover:text-white/80 border-b-2 border-transparent"
+            }`}
+            style={{ borderBottomColor: currentTab === t.id ? position.color : "transparent" }}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-6">
+        {/* PROFILE TAB */}
+        {currentTab === "profile" && (
+          <div className="space-y-8">      {/* ── Detailed Attributes & Suitability ──────────────────────── */}
       {(detailedAttributes || positionSuitability) && (
         <section className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Detailed Attributes */}
@@ -275,10 +313,29 @@ export default async function PlayerProfilePage({ params }: Props) {
                         {subStats.map(([attrKey, attrVal]: [string, any]) => {
                           const pct = Math.min(100, Math.round((attrVal / 99) * 100));
                           const barColor = attrVal >= 85 ? "#10b981" : attrVal >= 70 ? "#f59e0b" : "#ef4444";
+                          
+                          const SUBSTAT_LABELS: Record<string, string> = {
+                            acceleration: "Прискорення", sprintSpeed: "Ривок", positioning: "Вибір позиції", finishing: "Фінішинг", 
+                            shotPower: "Сила удару", longShots: "Дальні удари", volleys: "З лету", penalties: "Пенальті",
+                            vision: "Бачення поля", crossing: "Навіси", fkAcc: "Штрафні", shortPass: "Короткий пас", longPass: "Довгий пас", curve: "Підкрутка",
+                            agility: "Спритність", balance: "Баланс", reactions: "Реакція", ballControl: "Контроль м'яча", dribbling: "Дриблінг", composure: "Спокій",
+                            interceptions: "Перехоплення", headingAcc: "Гра головою", defAwareness: "Обізнаність", standTackle: "Відбір", slideTackle: "Підкат",
+                            jumping: "Стрибки", stamina: "Витривалість", strength: "Сила", aggression: "Агресія",
+                            diving: "Пірнання", reflexes: "Рефлекси", handling: "Гра руками", oneOnOnes: "Один на один", goalKicks: "Удари від воріт", shortDist: "Короткий розіграш", aerialReach: "Гра на виході", positioningSkill: "Позиціонування", communication: "Комунікація",
+                            threePt: "Триочкові", midRange: "Середня дист.", freeThrow: "Штрафні кидки", layups: "Лейапи", dunks: "Данки", postMoves: "Гра в пості",
+                            ballHandle: "Володіння м'ячем", passing: "Паси", perimeter: "Периметр", interior: "Під кошиком", helpDef: "Допомога у зах.",
+                            offReb: "Підбирання в нап.", defReb: "Підбирання в зах.", speed: "Швидкість", vertical: "Стрибок",
+                            gloveHand: "Ловити", blocker: "Блокувати", gloveSave: "Сейв пасткою", pokeSave: "Вибивання", crease: "Площа", rebound: "Відскок", readingGame: "Читання гри",
+                            edgework: "Ковзани", wristShot: "Кистьовий", slapShot: "Щелчок", accuracy: "Точність", stickHandling: "Володіння ключкою", passingAcc: "Точність пасу", puckControl: "Контроль шайби",
+                            checking: "Сил. прийоми", gapControl: "Контроль дистанції", toughness: "Міцність"
+                          };
+                          
+                          const attrLabel = SUBSTAT_LABELS[attrKey] ?? attrKey.replace(/([A-Z])/g, ' $1').trim().toLowerCase();
+
                           return (
                             <div key={attrKey}>
                               <div className="flex justify-between items-center text-xs mb-1">
-                                <span className="text-white/50 capitalize">{attrKey.replace(/([A-Z])/g, ' $1').trim()}</span>
+                                <span className="text-white/50 capitalize">{attrLabel}</span>
                                 <span className="font-bold text-white">{attrVal}</span>
                               </div>
                               <div className="h-1 rounded-full bg-white/10 overflow-hidden">
@@ -557,6 +614,26 @@ export default async function PlayerProfilePage({ params }: Props) {
           </div>
         </section>
       )}
+      </div>
+      )}
+
+      {/* NEWS / TRANSFERS / INJURIES TABS */}
+      {["news", "transfers", "injuries"].includes(currentTab) && (
+        <div className="glass-card p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/5 min-h-[300px]">
+          {currentTab === "news" && <Newspaper className="h-12 w-12 text-white/20 mb-4" />}
+          {currentTab === "transfers" && <ArrowRightLeft className="h-12 w-12 text-white/20 mb-4" />}
+          {currentTab === "injuries" && <Stethoscope className="h-12 w-12 text-white/20 mb-4" />}
+          
+          <h3 className="text-white font-bold text-lg mb-2">
+            {currentTab === "news" ? "Останні новини про гравця" : 
+             currentTab === "transfers" ? "Історія трансферів" : "Історія травм"}
+          </h3>
+          <p className="text-white/40 text-sm max-w-sm">
+            Цей розділ наразі порожній. В майбутньому тут будуть автоматично з'являтися актуальні дані для гравця {player.name}.
+          </p>
+        </div>
+      )}
+      </div>
     </div>
   );
 }

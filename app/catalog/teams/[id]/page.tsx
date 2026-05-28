@@ -10,13 +10,18 @@ import {
   ChevronLeft,
   UserCircle2,
   Shirt,
-  ChevronRight,
   TrendingUp,
+  Newspaper,
+  ArrowRightLeft,
+  Medal,
+  Clock,
+  History
 } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 
 interface Props {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -34,8 +39,11 @@ const POSITION_LABELS: Record<string, { label: string; color: string }> = {
   UNKNOWN: { label: "???", color: "#6b7280" },
 };
 
-export default async function TeamDetailPage({ params }: Props) {
+export default async function TeamDetailPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const sp = await searchParams;
+  const currentTab = sp?.tab || "overview";
+  
   const result = await getTeamById(id);
 
   if (!result.success || !result.data) notFound();
@@ -55,7 +63,7 @@ export default async function TeamDetailPage({ params }: Props) {
   const positionOrder = ["GOALKEEPER", "DEFENDER", "MIDFIELDER", "FORWARD", "UNKNOWN"];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Back */}
       <Link
         href="/catalog/teams"
@@ -115,160 +123,249 @@ export default async function TeamDetailPage({ params }: Props) {
               </a>
             )}
           </div>
-
-          {team.description && (
-            <p className="text-white/40 text-sm mt-3 max-w-xl leading-relaxed">
-              {team.description}
-            </p>
-          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Players list */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex items-center gap-2">
-            <Shirt className="h-4 w-4 text-[#ee2e24]" />
-            <h2 className="text-white font-bold text-lg">Склад</h2>
-            <span className="text-white/30 text-sm">({players.length} гравців)</span>
-          </div>
+      {/* Tabs Navigation */}
+      <div className="flex items-center gap-6 border-b border-white/10 overflow-x-auto scrollbar-none">
+        {[
+          { id: "overview", label: "Огляд" },
+          { id: "news", label: "Новини" },
+          { id: "results", label: "Результати" },
+          { id: "fixtures", label: "Матчі" },
+          { id: "standings", label: "Таблиця" },
+          { id: "transfers", label: "Трансфери" },
+          { id: "squad", label: "Команда" },
+        ].map((t) => (
+          <Link
+            key={t.id}
+            href={`/catalog/teams/${team.id}?tab=${t.id}`}
+            className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors no-underline ${
+              currentTab === t.id
+                ? "text-white border-b-2 border-[#ee2e24]"
+                : "text-white/40 hover:text-white/80 border-b-2 border-transparent"
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </div>
 
-          {positionOrder.map((pos) => {
-            const group = grouped[pos];
-            if (!group || group.length === 0) return null;
-            const meta = POSITION_LABELS[pos] ?? { label: pos, color: "#6b7280" };
-
-            return (
-              <div key={pos} className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-1 h-4 rounded-full"
-                    style={{ background: meta.color }}
-                  />
-                  <span className="text-xs font-bold tracking-widest uppercase" style={{ color: meta.color }}>
-                    {pos === "GOALKEEPER" ? "Воротарі" :
-                      pos === "DEFENDER" ? "Захисники" :
-                      pos === "MIDFIELDER" ? "Півзахисники" :
-                      pos === "FORWARD" ? "Нападники" : "Інші"}
-                  </span>
+      {/* Content Area */}
+      <div className="mt-6">
+        
+        {/* OVERVIEW TAB */}
+        {currentTab === "overview" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              {team.description && (
+                <div className="glass-card p-6">
+                  <h3 className="text-white font-bold mb-3">Про команду</h3>
+                  <p className="text-white/60 text-sm leading-relaxed">{team.description}</p>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {group.map((player) => (
-                    <Link
-                      key={player.id}
-                      href={`/catalog/teams/${team.id}/players/${player.id}`}
-                      className="glass-card px-4 py-3 flex items-center gap-3 no-underline"
-                    >
-                      <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0"
-                        style={{ background: `${meta.color}22`, color: meta.color }}
-                      >
-                        {player.shirtNumber ?? "?"}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-white text-sm font-semibold truncate">{player.name}</p>
-                        {player.nationality && (
-                          <p className="text-white/30 text-xs">{player.nationality}</p>
-                        )}
-                      </div>
-                      {player.marketValue && (
-                        <span className="text-xs text-white/25 font-medium flex-shrink-0">
-                          €{(player.marketValue / 1000).toFixed(1)}M
-                        </span>
-                      )}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Right sidebar: coaches + standings */}
-        <div className="space-y-6">
-          {/* Coaches */}
-          {coaches.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <UserCircle2 className="h-4 w-4 text-white/40" />
-                <h2 className="text-white font-bold text-lg">Тренерський штаб</h2>
-              </div>
-              <div className="space-y-2">
-                {coaches.map((coach) => (
-                  <div key={coach.id} className="glass-card p-4 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lg flex-shrink-0">
-                      <SportImage src={coach.image} alt={coach.name} fallback="👔" className="w-8 h-8 rounded-lg object-cover" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-bold">{coach.name}</p>
-                      {coach.nationality && (
-                        <p className="text-white/35 text-xs">{coach.nationality}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
+              )}
+              
+              <div className="glass-card p-6 flex flex-col items-center justify-center min-h-[200px] text-center border-dashed border-2 border-white/5">
+                <History className="h-10 w-10 text-white/20 mb-3" />
+                <h3 className="text-white font-bold">Останні результати відсутні</h3>
+                <p className="text-white/40 text-sm mt-1">Система працює над інтеграцією live-результатів.</p>
               </div>
             </div>
-          )}
 
-          {/* Standings */}
-          {team.standings && team.standings.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-[#ee2e24]" />
-                <h2 className="text-white font-bold text-lg">Позиція в лізі</h2>
+            <div className="space-y-6">
+              <div className="glass-card p-6 border-l-4 border-l-[#ee2e24]">
+                <h3 className="text-white font-bold mb-1">Наступний матч</h3>
+                <p className="text-white/40 text-sm mb-4">Розклад оновлюється</p>
+                <div className="flex justify-between items-center opacity-50">
+                  <div className="flex flex-col items-center gap-2">
+                    <SportImage src={team.logo} alt="team" fallback="🛡️" className="w-10 h-10 object-contain" />
+                    <span className="text-xs font-bold">{team.shortName ?? "Команда 1"}</span>
+                  </div>
+                  <div className="text-xs font-black text-white/50 bg-white/5 px-3 py-1 rounded-full">VS</div>
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">?</div>
+                    <span className="text-xs font-bold text-white/50">Суперник</span>
+                  </div>
+                </div>
               </div>
-              <div className="space-y-2">
-                {team.standings.map((s) => (
-                  <div key={s.id} className="glass-card p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-white/50 text-xs">
-                        {s.season?.league?.name ?? "Ліга"} — {s.season?.name ?? ""}
-                      </span>
-                      <span className="text-2xl font-black text-white">
-                        #{s.position}
+
+              {team.standings && team.standings.length > 0 && (
+                <div className="glass-card p-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Medal className="h-4 w-4 text-[#f59e0b]" />
+                    <h2 className="text-white font-bold">Позиція в лізі</h2>
+                  </div>
+                  {team.standings.map((s) => (
+                    <div key={s.id} className="flex justify-between items-center mb-3 last:mb-0">
+                      <span className="text-white/60 text-sm">{s.season?.league?.name}</span>
+                      <span className="text-xl font-black text-white">#{s.position}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* SQUAD TAB */}
+        {currentTab === "squad" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="flex items-center gap-2">
+                <Shirt className="h-4 w-4 text-[#ee2e24]" />
+                <h2 className="text-white font-bold text-lg">Склад</h2>
+                <span className="text-white/30 text-sm">({players.length} гравців)</span>
+              </div>
+
+              {positionOrder.map((pos) => {
+                const group = grouped[pos];
+                if (!group || group.length === 0) return null;
+                const meta = POSITION_LABELS[pos] ?? { label: pos, color: "#6b7280" };
+
+                return (
+                  <div key={pos} className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-4 rounded-full" style={{ background: meta.color }} />
+                      <span className="text-xs font-bold tracking-widest uppercase" style={{ color: meta.color }}>
+                        {pos === "GOALKEEPER" ? "Воротарі" :
+                          pos === "DEFENDER" ? "Захисники" :
+                          pos === "MIDFIELDER" ? "Півзахисники" :
+                          pos === "FORWARD" ? "Нападники" : "Інші"}
                       </span>
                     </div>
-                    <div className="grid grid-cols-4 gap-1 text-center">
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {group.map((player) => (
+                        <Link
+                          key={player.id}
+                          href={`/catalog/teams/${team.id}/players/${player.id}`}
+                          className="glass-card px-3 py-2.5 flex items-center gap-3 no-underline hover:border-white/20 transition-all group"
+                        >
+                          {/* Player avatar */}
+                          <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 border border-white/10 bg-white/5 flex items-center justify-center">
+                            <SportImage
+                              src={player.image}
+                              alt={player.name}
+                              fallback={player.name.split(" ").map((w: string) => w[0]).join("").substring(0, 2).toUpperCase()}
+                              className="w-10 h-10 object-cover"
+                            />
+                          </div>
+                          {/* Shirt number */}
+                          <div
+                            className="w-6 h-6 rounded-md flex items-center justify-center text-xs font-black flex-shrink-0"
+                            style={{ background: `${meta.color}22`, color: meta.color }}
+                          >
+                            {player.shirtNumber ?? "?"}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-white text-sm font-semibold truncate group-hover:text-[#ee2e24] transition-colors">{player.name}</p>
+                            {player.nationality && (
+                              <p className="text-white/30 text-xs truncate">{player.nationality}</p>
+                            )}
+                          </div>
+                          {player.marketValue && (
+                            <span className="text-xs text-white/25 font-medium flex-shrink-0">
+                              €{(player.marketValue / 1000).toFixed(1)}M
+                            </span>
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="space-y-6">
+              {/* Coaches */}
+              {coaches.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <UserCircle2 className="h-4 w-4 text-white/40" />
+                    <h2 className="text-white font-bold text-lg">Тренерський штаб</h2>
+                  </div>
+                  <div className="space-y-2">
+                    {coaches.map((coach) => (
+                      <div key={coach.id} className="glass-card p-4 flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lg flex-shrink-0">
+                          {coach.name.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="text-white text-sm font-bold">{coach.name}</p>
+                          <p className="text-white/40 text-xs">Головний тренер</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* STANDINGS TAB */}
+        {currentTab === "standings" && (
+          <div className="space-y-6">
+            <h2 className="text-white font-bold text-lg flex items-center gap-2">
+              <Medal className="h-5 w-5 text-[#f59e0b]" /> Турнірне становище
+            </h2>
+            {team.standings && team.standings.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {team.standings.map((s) => (
+                  <div key={s.id} className="glass-card p-5">
+                    <div className="flex justify-between items-center mb-4 pb-4 border-b border-white/10">
+                      <div>
+                        <span className="text-white/50 text-xs font-bold uppercase tracking-wider block mb-1">
+                          {s.season?.league?.name ?? "Ліга"}
+                        </span>
+                        <span className="text-white text-sm">Сезон {s.season?.name}</span>
+                      </div>
+                      <div className="text-3xl font-black text-[#ee2e24]">#{s.position}</div>
+                    </div>
+                    
+                    <div className="grid grid-cols-4 gap-2 text-center">
                       {[
-                        { label: "І", value: s.played },
-                        { label: "В", value: s.won },
-                        { label: "Н", value: s.drawn },
-                        { label: "О", value: s.points },
+                        { label: "Ігри", value: s.played },
+                        { label: "Перем.", value: s.won },
+                        { label: "Нічиї", value: s.drawn },
+                        { label: "Очки", value: s.points },
                       ].map(({ label, value }) => (
-                        <div key={label} className="bg-white/5 rounded-lg py-1.5">
-                          <div className="text-white text-sm font-bold">{value}</div>
-                          <div className="text-white/30 text-xs">{label}</div>
+                        <div key={label} className="bg-white/5 rounded-xl py-2">
+                          <div className="text-white text-base font-black">{value}</div>
+                          <div className="text-white/30 text-[10px] uppercase font-bold tracking-widest mt-1">{label}</div>
                         </div>
                       ))}
                     </div>
-                    {s.form && (
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-white/30 text-xs">Форма:</span>
-                        {s.form.split("").map((char, i) => (
-                          <span
-                            key={i}
-                            className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold"
-                            style={{
-                              background:
-                                char === "W" ? "#10b981" :
-                                char === "D" ? "#f59e0b" :
-                                "#ee2e24",
-                              color: "white",
-                            }}
-                          >
-                            {char === "W" ? "В" : char === "D" ? "Н" : "П"}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-        </div>
+            ) : (
+               <div className="glass-card p-10 text-center border-dashed border-2 border-white/5">
+                 <p className="text-white/40 text-sm">Інформація про турнірну таблицю відсутня</p>
+               </div>
+            )}
+          </div>
+        )}
+
+        {/* NEWS / TRANSFERS / FIXTURES / RESULTS TABS */}
+        {["news", "transfers", "fixtures", "results"].includes(currentTab) && (
+          <div className="glass-card p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/5 min-h-[300px]">
+            {currentTab === "news" && <Newspaper className="h-12 w-12 text-white/20 mb-4" />}
+            {currentTab === "transfers" && <ArrowRightLeft className="h-12 w-12 text-white/20 mb-4" />}
+            {currentTab === "fixtures" && <Calendar className="h-12 w-12 text-white/20 mb-4" />}
+            {currentTab === "results" && <History className="h-12 w-12 text-white/20 mb-4" />}
+            
+            <h3 className="text-white font-bold text-lg mb-2">
+              {currentTab === "news" ? "Останні новини" : 
+               currentTab === "transfers" ? "Трансфери" : 
+               currentTab === "fixtures" ? "Розклад матчів" : "Результати"}
+            </h3>
+            <p className="text-white/40 text-sm max-w-sm">
+              Цей розділ наразі порожній. В майбутньому тут будуть автоматично з'являтися актуальні дані з Flashscore API.
+            </p>
+          </div>
+        )}
+
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 interface SportImageProps {
   src?: string | null;
   alt: string;
@@ -9,8 +11,8 @@ interface SportImageProps {
 }
 
 /**
- * A client-side image component with automatic emoji fallback on load error.
- * Required because onError cannot be used in Server Components.
+ * Universal image component with emoji/initials fallback.
+ * Uses <img> with crossOrigin="anonymous" to allow SVG from Wikipedia & DiceBear.
  */
 export function SportImage({
   src,
@@ -19,8 +21,27 @@ export function SportImage({
   className = "w-8 h-8 object-contain",
   style,
 }: SportImageProps) {
-  if (!src) {
-    return <span className="select-none" style={style} aria-hidden>{fallback}</span>;
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    // Try to show styled initials if fallback is text (not emoji)
+    const isEmoji = /\p{Emoji}/u.test(fallback);
+    if (!isEmoji && fallback.length <= 4) {
+      return (
+        <span
+          className={`${className} flex items-center justify-center font-black text-white/80 bg-white/10 rounded-lg select-none`}
+          style={style}
+          aria-hidden
+        >
+          {fallback}
+        </span>
+      );
+    }
+    return (
+      <span className="select-none" style={style} aria-hidden>
+        {fallback}
+      </span>
+    );
   }
 
   return (
@@ -30,17 +51,8 @@ export function SportImage({
       alt={alt}
       className={className}
       style={style}
-      onError={(e) => {
-        const parent = (e.currentTarget as HTMLImageElement).parentElement;
-        if (parent) {
-          (e.currentTarget as HTMLImageElement).remove();
-          const span = document.createElement("span");
-          span.textContent = fallback;
-          span.className = "select-none";
-          span.setAttribute("aria-hidden", "true");
-          parent.appendChild(span);
-        }
-      }}
+      loading="lazy"
+      onError={() => setFailed(true)}
     />
   );
 }

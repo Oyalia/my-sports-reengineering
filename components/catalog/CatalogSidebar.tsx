@@ -63,7 +63,8 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     items: [
       { href: "/catalog/leagues?sport=HOCKEY",                             label: "Всі хокейні ліги", exact: true },
       { href: "/catalog/leagues?sport=HOCKEY&name=NHL",                    label: "NHL", badge: "🇺🇸", exact: true },
-      { href: "/catalog/leagues?sport=HOCKEY&name=KHL",                    label: "KHL", badge: "🇷🇺", exact: true },
+      { href: "/catalog/leagues?sport=HOCKEY&name=SHL",                    label: "SHL", badge: "🇸🇪", exact: true },
+      { href: "/catalog/leagues?sport=HOCKEY&name=Liiga",                  label: "Liiga", badge: "🇫🇮", exact: true },
     ],
   },
   {

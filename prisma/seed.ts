@@ -123,15 +123,15 @@ const REAL_LEAGUES = {
   ],
   BASKETBALL: [
     "NBA", "EuroLeague", "Liga ACB", "LNB Pro A", "BBL",
-    "Lega Basket Serie A", "BSL", "A1 Ethniki", "VTB United League", "NBL Australia",
+    "Lega Basket Serie A", "BSL", "A1 Ethniki", "NBL Australia",
     "CBA", "B.League", "KBL", "PBA", "NBB Brazil",
-    "Liga Nacional", "BSN", "LNB Dominican", "NBL New Zealand", "BBL UK",
+    "Liga Nacional", "BSN", "Basketligaen", "Basket League", "Korisliiga", "Basketball Champions League",
   ],
   HOCKEY: [
-    "NHL", "AHL", "KHL", "SHL", "Liiga",
+    "NHL", "AHL", "SHL", "Liiga",
     "NL", "DEL", "Extraliga Czech", "Extraliga Slovak", "ICE Hockey League",
-    "MHL", "VHL", "HockeyAllsvenskan", "Mestis", "Ligue Magnus",
-    "Metal Ligaen", "Elite Ice Hockey League", "Asia League", "Fjordkraft-ligaen", "Polska Hokej Liga",
+    "HockeyAllsvenskan", "Mestis", "Ligue Magnus",
+    "Metal Ligaen", "Elite Ice Hockey League", "Asia League", "Fjordkraft-ligaen", "Polska Hokej Liga", "Bet-at-home Ice Hockey League", "Alps Hockey League", "ICEHL",
   ],
   TENNIS: [
     "ATP Masters 1000", "ATP 500", "ATP 250", "Grand Slam", "ATP Finals",
@@ -143,13 +143,140 @@ const REAL_LEAGUES = {
 
 // Real team names for select leagues
 const REAL_TEAMS: Record<string, string[]> = {
-  "La Liga": ["Real Madrid", "Barcelona", "Atletico Madrid", "Girona", "Athletic Club", "Real Sociedad", "Real Betis", "Villarreal", "Valencia", "Alaves", "Osasuna", "Getafe", "Celta Vigo", "Sevilla", "Mallorca", "Las Palmas", "Rayo Vallecano", "Leganes", "Valladolid", "Espanyol"],
-  "Premier League": ["Manchester City", "Arsenal", "Liverpool", "Aston Villa", "Tottenham", "Chelsea", "Newcastle", "Manchester United", "West Ham", "Brighton", "Wolves", "Fulham", "Bournemouth", "Crystal Palace", "Brentford", "Everton", "Nottm Forest", "Luton", "Burnley", "Sheffield United"],
-  "Serie A": ["Inter Milan", "Juventus", "AC Milan", "Atalanta", "Fiorentina", "Bologna", "Roma", "Lazio", "Torino", "Napoli", "Monza", "Lecce", "Genoa", "Cagliari", "Udinese", "Frosinone", "Empoli", "Hellas Verona", "Sassuolo", "Salernitana"],
-  "Bundesliga": ["Bayer Leverkusen", "Bayern Munich", "Stuttgart", "Borussia Dortmund", "RB Leipzig", "Hoffenheim", "Eintracht Frankfurt", "FC Heidenheim", "Freiburg", "Werder Bremen", "Augsburg", "Borussia Monchengladbach", "Union Berlin", "Bochum", "Wolfsburg", "Mainz", "Cologne", "Darmstadt"],
-  "NBA": ["Boston Celtics", "Oklahoma City Thunder", "Milwaukee Bucks", "Denver Nuggets", "Minnesota Timberwolves", "Cleveland Cavaliers", "New York Knicks", "LA Clippers", "Phoenix Suns", "Golden State Warriors", "LA Lakers", "Philadelphia 76ers", "Miami Heat", "Dallas Mavericks", "Sacramento Kings", "Indiana Pacers", "New Orleans Pelicans", "Orlando Magic", "Atlanta Hawks", "Chicago Bulls", "Brooklyn Nets", "Toronto Raptors", "Portland Trail Blazers", "San Antonio Spurs", "Detroit Pistons", "Washington Wizards", "Charlotte Hornets", "Utah Jazz", "Memphis Grizzlies", "Houston Rockets"],
-  "NHL": ["Vegas Golden Knights", "Edmonton Oilers", "Florida Panthers", "Colorado Avalanche", "Boston Bruins", "Carolina Hurricanes", "Toronto Maple Leafs", "New York Rangers", "Vancouver Canucks", "Dallas Stars", "Tampa Bay Lightning", "Pittsburgh Penguins", "Nashville Predators", "Winnipeg Jets", "St. Louis Blues", "Minnesota Wild", "New Jersey Devils", "Seattle Kraken", "Detroit Red Wings", "Ottawa Senators", "Philadelphia Flyers", "Calgary Flames", "New York Islanders", "Los Angeles Kings", "Anaheim Ducks", "San Jose Sharks", "Columbus Blue Jackets", "Buffalo Sabres", "Arizona Coyotes", "Montreal Canadiens"],
-  "KHL": ["CSKA Moscow", "SKA Saint Petersburg", "Ak Bars Kazan", "Avangard Omsk", "Metallurg Magnitogorsk", "Lokomotiv Yaroslavl", "Dynamo Moscow", "Traktor Chelyabinsk", "Salavat Yulaev Ufa", "Spartak Moscow", "Jokerit", "Torpedo Nizhny Novgorod", "Barys Nur-Sultan", "Neftekhimik", "CSKA Moscow 2", "HK Sochi", "Severstal", "Vityaz"],
+  "La Liga": ["Real Madrid","Barcelona","Atletico Madrid","Girona","Athletic Club","Real Sociedad","Real Betis","Villarreal","Valencia","Alaves","Osasuna","Getafe","Celta Vigo","Sevilla","Mallorca","Las Palmas","Rayo Vallecano","Leganes","Valladolid","Espanyol"],
+  "Premier League": ["Manchester City","Arsenal","Liverpool","Aston Villa","Tottenham","Chelsea","Newcastle","Manchester United","West Ham","Brighton","Wolves","Fulham","Bournemouth","Crystal Palace","Brentford","Everton","Nottm Forest","Luton","Burnley","Sheffield United"],
+  "Serie A": ["Inter Milan","Juventus","AC Milan","Atalanta","Fiorentina","Bologna","Roma","Lazio","Torino","Napoli","Monza","Lecce","Genoa","Cagliari","Udinese","Frosinone","Empoli","Hellas Verona","Sassuolo","Salernitana"],
+  "Bundesliga": ["Bayer Leverkusen","Bayern Munich","Stuttgart","Borussia Dortmund","RB Leipzig","Hoffenheim","Eintracht Frankfurt","FC Heidenheim","Freiburg","Werder Bremen","Augsburg","Borussia Monchengladbach","Union Berlin","Bochum","Wolfsburg","Mainz","Cologne","Darmstadt"],
+  "Ligue 1": ["Paris Saint-Germain","Monaco","Brest","Lille","Nice","Lyon","Marseille","Lens","Reims","Rennes","Montpellier","Toulouse","Strasbourg","Nantes","Metz","Lorient","Clermont","Le Havre"],
+  "NBA": ["Boston Celtics","Oklahoma City Thunder","Milwaukee Bucks","Denver Nuggets","Minnesota Timberwolves","Cleveland Cavaliers","New York Knicks","LA Clippers","Phoenix Suns","Golden State Warriors","LA Lakers","Philadelphia 76ers","Miami Heat","Dallas Mavericks","Sacramento Kings","Indiana Pacers","New Orleans Pelicans","Orlando Magic","Atlanta Hawks","Chicago Bulls","Brooklyn Nets","Toronto Raptors","Portland Trail Blazers","San Antonio Spurs","Detroit Pistons","Washington Wizards","Charlotte Hornets","Utah Jazz","Memphis Grizzlies","Houston Rockets"],
+  "NHL": ["Vegas Golden Knights","Edmonton Oilers","Florida Panthers","Colorado Avalanche","Boston Bruins","Carolina Hurricanes","Toronto Maple Leafs","New York Rangers","Vancouver Canucks","Dallas Stars","Tampa Bay Lightning","Pittsburgh Penguins","Nashville Predators","Winnipeg Jets","St. Louis Blues","Minnesota Wild","New Jersey Devils","Seattle Kraken","Detroit Red Wings","Ottawa Senators","Philadelphia Flyers","Calgary Flames","New York Islanders","Los Angeles Kings","Anaheim Ducks","San Jose Sharks","Columbus Blue Jackets","Buffalo Sabres","Arizona Coyotes","Montreal Canadiens"],
+  "SHL": ["Djurgarden","Frolunda","Skelleftea AIK","Modo Hockey","Leksands IF","Brynas IF","Rogle BK","Malmo Redhawks","IFK Gothenburg","Vaxjo Lakers","HV71","Timra IK","Linkoping HC","Farjestad BK"],
+};
+
+// ─── Real logos for known teams (TheSportsDB PNG CDN) ────────────────────────
+const TEAM_LOGOS: Record<string, string> = {
+  "Manchester City":   "https://www.thesportsdb.com/images/media/team/badge/vwpiut1467462651.png",
+  "Arsenal":           "https://www.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
+  "Liverpool":         "https://www.thesportsdb.com/images/media/team/badge/uvqdr31467459683.png",
+  "Chelsea":           "https://www.thesportsdb.com/images/media/team/badge/yvwvtu1448813215.png",
+  "Manchester United": "https://www.thesportsdb.com/images/media/team/badge/xvuwtw1448813215.png",
+  "Tottenham":         "https://www.thesportsdb.com/images/media/team/badge/ywtvtr1448813215.png",
+  "Newcastle":         "https://www.thesportsdb.com/images/media/team/badge/qs44141685111546.png",
+  "Aston Villa":       "https://www.thesportsdb.com/images/media/team/badge/yvpwtv1448813121.png",
+  "West Ham":          "https://www.thesportsdb.com/images/media/team/badge/utwvrp1448813126.png",
+  "Brighton":          "https://www.thesportsdb.com/images/media/team/badge/bqqy2z1685110796.png",
+  "Wolves":            "https://www.thesportsdb.com/images/media/team/badge/po1q0s1685110912.png",
+  "Fulham":            "https://www.thesportsdb.com/images/media/team/badge/sqxuxt1448813120.png",
+  "Bournemouth":       "https://www.thesportsdb.com/images/media/team/badge/tt9rsy1685110859.png",
+  "Crystal Palace":    "https://www.thesportsdb.com/images/media/team/badge/6cb5jq1685111040.png",
+  "Brentford":         "https://www.thesportsdb.com/images/media/team/badge/ksi2201639061205.png",
+  "Everton":           "https://www.thesportsdb.com/images/media/team/badge/xpqqvr1448813127.png",
+  "Nottm Forest":      "https://www.thesportsdb.com/images/media/team/badge/3h5zq31685110892.png",
+  // ⚽ FOOTBALL — La Liga
+  "Real Madrid":       "https://www.thesportsdb.com/images/media/team/badge/xvuwtw1486480013.png",
+  "Barcelona":         "https://www.thesportsdb.com/images/media/team/badge/vwqvqx1448813325.png",
+  "Atletico Madrid":   "https://www.thesportsdb.com/images/media/team/badge/xwpvwq1448813326.png",
+  "Sevilla":           "https://www.thesportsdb.com/images/media/team/badge/xytrqw1448813331.png",
+  "Real Sociedad":     "https://www.thesportsdb.com/images/media/team/badge/yvpwqv1448813335.png",
+  "Real Betis":        "https://www.thesportsdb.com/images/media/team/badge/xvpvwt1448813334.png",
+  "Villarreal":        "https://www.thesportsdb.com/images/media/team/badge/xwqvwu1448813338.png",
+  "Athletic Club":     "https://www.thesportsdb.com/images/media/team/badge/vwpvwt1448813327.png",
+  "Valencia":          "https://www.thesportsdb.com/images/media/team/badge/ywpvwt1448813337.png",
+  // ⚽ FOOTBALL — Serie A
+  "Juventus":          "https://www.thesportsdb.com/images/media/team/badge/yuvuts1448813280.png",
+  "Inter Milan":       "https://www.thesportsdb.com/images/media/team/badge/uvqsr01467460882.png",
+  "AC Milan":          "https://www.thesportsdb.com/images/media/team/badge/purvxp1448813266.png",
+  "Napoli":            "https://www.thesportsdb.com/images/media/team/badge/tuvpwq1448813275.png",
+  "Roma":              "https://www.thesportsdb.com/images/media/team/badge/ttrsxw1448813276.png",
+  "Lazio":             "https://www.thesportsdb.com/images/media/team/badge/puwxsp1448813271.png",
+  "Atalanta":          "https://www.thesportsdb.com/images/media/team/badge/svwxtr1448813267.png",
+  "Fiorentina":        "https://www.thesportsdb.com/images/media/team/badge/trvqwq1448813269.png",
+  // ⚽ FOOTBALL — Bundesliga
+  "Bayern Munich":     "https://www.thesportsdb.com/images/media/team/badge/tsqrtv1448813494.png",
+  "Borussia Dortmund": "https://www.thesportsdb.com/images/media/team/badge/xy7prm1687953785.png",
+  "RB Leipzig":        "https://www.thesportsdb.com/images/media/team/badge/qbbb5r1472659273.png",
+  "Bayer Leverkusen":  "https://www.thesportsdb.com/images/media/team/badge/sr0f3q1685111547.png",
+  "Eintracht Frankfurt": "https://www.thesportsdb.com/images/media/team/badge/xvqtqr1448813499.png",
+  // ⚽ FOOTBALL — Ligue 1
+  "Paris Saint-Germain": "https://www.thesportsdb.com/images/media/team/badge/rx1ypf1569297822.png",
+  "Monaco":            "https://www.thesportsdb.com/images/media/team/badge/8v78ax1685111685.png",
+  "Lyon":              "https://www.thesportsdb.com/images/media/team/badge/sputsy1448813446.png",
+  "Marseille":         "https://www.thesportsdb.com/images/media/team/badge/qvvqtu1448813443.png",
+  // 🏀 BASKETBALL
+  "Boston Celtics":    "https://www.thesportsdb.com/images/media/team/badge/yqruyq1422052104.png",
+  "LA Lakers":         "https://www.thesportsdb.com/images/media/team/badge/sprxux1422052119.png",
+  "Golden State Warriors": "https://www.thesportsdb.com/images/media/team/badge/rtwvtu1422052112.png",
+  "Chicago Bulls":     "https://www.thesportsdb.com/images/media/team/badge/spwvtr1422052107.png",
+  "Miami Heat":        "https://www.thesportsdb.com/images/media/team/badge/qtrwtu1422052119.png",
+  "Dallas Mavericks":  "https://www.thesportsdb.com/images/media/team/badge/uqvstu1422052109.png",
+  "New York Knicks":   "https://www.thesportsdb.com/images/media/team/badge/xpvvqr1422052123.png",
+  "Denver Nuggets":    "https://www.thesportsdb.com/images/media/team/badge/qsvwuv1422052110.png",
+  "Milwaukee Bucks":   "https://www.thesportsdb.com/images/media/team/badge/vqppuq1547411944.png",
+  "Oklahoma City Thunder": "https://www.thesportsdb.com/images/media/team/badge/svvwwt1422052124.png",
+  // 🏒 HOCKEY
+  "Vegas Golden Knights": "https://www.thesportsdb.com/images/media/team/badge/2sqqwg1507249667.png",
+  "Edmonton Oilers":   "https://www.thesportsdb.com/images/media/team/badge/mf3q1y1570818344.png",
+  "Toronto Maple Leafs": "https://www.thesportsdb.com/images/media/team/badge/tq4pbk1546021018.png",
+  "Boston Bruins":     "https://www.thesportsdb.com/images/media/team/badge/fq3ppq1546021014.png",
+  "Florida Panthers":  "https://www.thesportsdb.com/images/media/team/badge/rjhd0g1685112064.png",
+  "Colorado Avalanche":"https://www.thesportsdb.com/images/media/team/badge/tqxwxu1546021015.png",
+  "New York Rangers":  "https://www.thesportsdb.com/images/media/team/badge/sxrxut1546021026.png",
+  "Tampa Bay Lightning": "https://www.thesportsdb.com/images/media/team/badge/quvvsu1546021031.png",
+};
+
+// ─── Real Inter Milan Squad (Flashscore Data) ──────────────────────────────
+const INTER_PLAYERS = [
+  { name: "Раффаеле Ді Дженнаро", position: "GOALKEEPER", image: "https://static.flashscore.com/res/image/data/bw31wswS-zqcymCW5.png" },
+  { name: "Янн Зоммер", position: "GOALKEEPER", image: "https://static.flashscore.com/res/image/data/rXpYVzDr-tthbmPKB.png" },
+  { name: "Хосеп Мартінес", position: "GOALKEEPER", image: "https://static.flashscore.com/res/image/data/lnmawCWg-EqPAgSvm.png" },
+  { name: "Мануель Аканджі", position: "DEFENDER", image: "https://static.flashscore.com/res/image/data/nTucRVEa-UcGHljnh.png" },
+  { name: "Франческо Ачербі", position: "DEFENDER", image: "https://static.flashscore.com/res/image/data/K2JAS7Xg-l4O8Rarn.png" },
+  { name: "Алессандро Бастоні", position: "DEFENDER", image: "https://static.flashscore.com/res/image/data/OQ4tQag5-2qxklmQk.png" },
+  { name: "Ніколо Барелла", position: "MIDFIELDER", image: "https://static.flashscore.com/res/image/data/SUwogejl-QLwokTAq.png" },
+  { name: "Пйотр Зелінський", position: "MIDFIELDER", image: "https://static.flashscore.com/res/image/data/M3VbXpXg-GK7wdRvt.png" },
+  { name: "Хакан Чалханоглу", position: "MIDFIELDER", image: "https://static.flashscore.com/res/image/data/zwjSjLEG-zuLn9l2F.png" },
+  { name: "Луїс Енріке", position: "FORWARD", image: "https://static.flashscore.com/res/image/data/KdIjn7EG-YejbsAT4.png" },
+  { name: "Анж-Йоан Бонні", position: "FORWARD", image: "https://static.flashscore.com/res/image/data/xj8fEKyS-pQChxMqF.png" },
+  { name: "Франческо Піо Еспозіто", position: "FORWARD", image: "https://static.flashscore.com/res/image/data/EeTCESwS-SKQNvWSO.png" }
+];
+
+// ─── Real player name pools by sport ─────────────────────────────────────────
+const PLAYER_NAMES = {
+  FOOTBALL: [
+    "Erling Haaland","Kylian Mbappe","Vinicius Jr","Jude Bellingham","Mohamed Salah",
+    "Harry Kane","Lautaro Martinez","Phil Foden","Bukayo Saka","Pedri",
+    "Rodri","Federico Valverde","Gavi","Marcus Rashford","Leroy Sane",
+    "Son Heung-min","Robert Lewandowski","Karim Benzema","Bernardo Silva","Kevin De Bruyne",
+    "Trent Alexander-Arnold","Virgil van Dijk","Ruben Dias","William Saliba","Achraf Hakimi",
+    "Alisson Becker","Ederson","Marc-Andre ter Stegen","David Raya","Mike Maignan",
+    "Declan Rice","Florian Wirtz","Jamal Musiala","Nico Williams","Lamine Yamal",
+    "Antoine Griezmann","Ollie Watkins","Cole Palmer","Alexander Isak","Evan Ferguson",
+    "Alexis Mac Allister","Martin Odegaard","Bruno Fernandes","Toni Kroos","Xavi Simons",
+    "Dani Carvajal","Lucas Hernandez","John Stones","Joao Cancelo","Kyle Walker",
+  ],
+  BASKETBALL: [
+    "LeBron James","Stephen Curry","Kevin Durant","Giannis Antetokounmpo","Luka Doncic",
+    "Joel Embiid","Nikola Jokic","Jayson Tatum","Damian Lillard","Zion Williamson",
+    "Anthony Davis","Devin Booker","Ja Morant","Trae Young","Donovan Mitchell",
+    "Bam Adebayo","Karl-Anthony Towns","De'Aaron Fox","Tyrese Haliburton","Pascal Siakam",
+    "Shai Gilgeous-Alexander","Paul George","Kawhi Leonard","Jimmy Butler","Chris Paul",
+    "Russell Westbrook","Kyrie Irving","James Harden","Bradley Beal","Draymond Green",
+  ],
+  HOCKEY: [
+    "Connor McDavid","Nathan MacKinnon","David Pastrnak","Auston Matthews","Leon Draisaitl",
+    "Matthew Tkachuk","Mikko Rantanen","Cale Makar","Victor Hedman","Erik Karlsson",
+    "Andrei Vasilevskiy","Igor Shesterkin","Juuse Saros","Frederik Andersen","Ilya Sorokin",
+    "Brad Marchand","Patrice Bergeron","Sidney Crosby","Alex Ovechkin","Evgeni Malkin",
+    "Elias Pettersson","Quinn Hughes","Adam Fox","Miro Heiskanen","Roman Josi",
+    "Brayden Point","Mitchell Marner","William Nylander","Kyle Connor","Sebastian Aho",
+  ],
+  TENNIS: [
+    "Novak Djokovic","Carlos Alcaraz","Jannik Sinner","Daniil Medvedev","Alexander Zverev",
+    "Stefanos Tsitsipas","Andrey Rublev","Holger Rune","Casper Ruud","Hubert Hurkacz",
+    "Iga Swiatek","Aryna Sabalenka","Coco Gauff","Elena Rybakina","Jessica Pegula",
+    "Caroline Wozniacki","Madison Keys","Belinda Bencic","Barbora Krejcikova","Maria Sakkari",
+    "Rafael Nadal","Andy Murray","Nick Kyrgios","Taylor Fritz","Tommy Paul",
+  ],
 };
 
 // ─── Player position logic per sport ─────────────────────────────────────────
@@ -205,6 +332,7 @@ async function main() {
 
   await prisma.playerStats.deleteMany();
   await prisma.player.deleteMany();
+  await prisma.match.deleteMany();        // must go before teams (FK: homeTeamId/awayTeamId)
   await prisma.standing.deleteMany();
   await prisma.team.deleteMany();
   await prisma.season.deleteMany();
@@ -292,7 +420,7 @@ async function main() {
             name: teamName,
             shortName: teamName.replace(/[^A-Za-z ]/g, "").split(" ").map((w: string) => w[0] || "").join("").substring(0, 3).toUpperCase(),
             slug: `${slugBase}-${faker.string.alphanumeric(4)}`,
-            logo: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(teamName)}&backgroundColor=000000,111111&textColor=ffffff`,
+            logo: TEAM_LOGOS[teamName] ?? `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(teamName)}&backgroundColor=0d1117,111827&textColor=ffffff&fontSize=38`,
             country: "International",
             city: teamName.split(" ")[0],
             leagues: { connect: { id: league.id } },
@@ -320,10 +448,30 @@ async function main() {
         const playerCount = getPlayerCount(sport);
         for (let pi = 0; pi < playerCount; pi++) {
           const playerId = faker.string.uuid();
-          const fullName = faker.person.fullName();
-          const position = assignPosition(sport, pi, playerCount);
+          // Use curated real names + faker fallback
+          const namePool = PLAYER_NAMES[sport as keyof typeof PLAYER_NAMES] ?? [];
+          const usedIdx = (ti * playerCount + pi) % (namePool.length || 1);
+          // Inter Milan Special Case
+          const isInter = teamName === "Inter Milan";
+          if (isInter && pi >= INTER_PLAYERS.length) break;
+          const interPlayer = isInter ? INTER_PLAYERS[pi] : null;
+
+          const fullName = isInter ? interPlayer!.name : (namePool.length > 0 && pi < 4
+            ? `${namePool[usedIdx]} ${faker.helpers.arrayElement(["Jr.", "", "", ""])}`
+              .trim().replace(/  +/g, " ")
+            : faker.person.fullName());
+          
+          const position = isInter ? interPlayer!.position as PlayerPosition : assignPosition(sport, pi, playerCount);
           const age = r(17, 40);
           const currentValue = r(100, 200000);
+
+          // Default placeholder (bust silhouette) for all other teams
+          let avatarUrl = "";
+          if (isInter) {
+            avatarUrl = interPlayer!.image;
+          } else {
+            avatarUrl = "https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png";
+          }
 
           playerBatch.push({
             id: playerId,
@@ -335,8 +483,8 @@ async function main() {
             height: r(165, 215),
             weight: r(60, 115),
             marketValue: currentValue,
-            image: null, // null = show stylish initials in UI
-            bio: `${fullName} є професійним спортсменом, що виступає за ${teamName}.`,
+            image: avatarUrl,
+            bio: `${fullName} — професійний спортсмен, що виступає за ${teamName}.`,
             teamId: team.id,
             extendedData: {
               overallRating: r(60, 97),

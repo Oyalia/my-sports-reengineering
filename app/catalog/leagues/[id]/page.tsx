@@ -1,13 +1,7 @@
 import { getLeagueById } from "@/actions/catalog";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  Trophy,
-  Users,
-  ChevronLeft,
-  MapPin,
-  Medal,
-} from "lucide-react";
+import { Trophy, Users, ChevronLeft, MapPin, Medal, ChevronRight } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 
 interface Props {
@@ -76,22 +70,36 @@ export default async function LeagueDetailPage({ params }: Props) {
             <div className="flex items-center gap-2 mb-4">
               <Medal className="h-4 w-4 text-[#ee2e24]" />
               <h2 className="text-white font-bold text-lg">Турнірна таблиця</h2>
+              <span className="text-white/30 text-sm">{currentSeason?.name}</span>
             </div>
+
             <div className="glass-card overflow-hidden">
               {/* Table header */}
-              <div className="grid grid-cols-[2rem_1fr_repeat(4,2.5rem)_2.5rem] gap-x-2 px-4 py-2 border-b border-white/5 text-xs text-white/30 font-semibold uppercase tracking-wider">
+              <div className="grid grid-cols-[2.5rem_1fr_repeat(3,3rem)_3.5rem_3.5rem] gap-x-2 px-4 py-3 border-b border-white/10 text-xs text-white/30 font-bold uppercase tracking-wider">
                 <span>#</span>
                 <span>Команда</span>
-                <span className="text-center">І</span>
-                <span className="text-center">В</span>
-                <span className="text-center">П</span>
-                <span className="text-center">Г</span>
-                <span className="text-center font-bold text-white/50">О</span>
+                <span className="text-center">Іграшки</span>
+                <span className="text-center">Перемог</span>
+                <span className="text-center">Нічийних</span>
+                <span className="text-center">Голи</span>
+                <span className="text-center text-white/50">Очки</span>
               </div>
 
               {standings.map((row, idx) => (
                 <StandingRow key={row.id} row={row} rank={idx + 1} total={standings.length} />
               ))}
+            </div>
+
+            {/* Legend */}
+            <div className="flex items-center gap-4 px-1 pt-1">
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-3 rounded-sm bg-blue-500" />
+                <span className="text-white/30 text-xs">Ліга чемпіонів</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-3 rounded-sm bg-[#ee2e24]" />
+                <span className="text-white/30 text-xs">Вибування</span>
+              </div>
             </div>
           </div>
         )}
@@ -102,24 +110,33 @@ export default async function LeagueDetailPage({ params }: Props) {
             <div className="flex items-center gap-2 mb-4">
               <Trophy className="h-4 w-4 text-white/40" />
               <h2 className="text-white font-bold text-lg">Команди</h2>
+              <span className="text-white/30 text-sm">({league.teams.length})</span>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1 scrollbar-thin">
               {league.teams.map((team) => (
                 <Link
                   key={team.id}
                   href={`/catalog/teams/${team.id}`}
-                  className="glass-card p-3 flex items-center gap-3 no-underline block"
+                  className="glass-card p-3 flex items-center gap-3 no-underline hover:border-white/20 transition-all group"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-sm flex-shrink-0">
-                    <SportImage src={team.logo} alt={team.name} fallback="⚽" className="w-5 h-5 object-contain" />
+                  {/* Larger logo */}
+                  <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0 p-1">
+                    <SportImage
+                      src={team.logo}
+                      alt={team.name}
+                      fallback={team.name.substring(0, 2).toUpperCase()}
+                      className="w-8 h-8 object-contain"
+                    />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-white text-sm font-semibold truncate">{team.name}</p>
+                    <p className="text-white text-sm font-semibold truncate group-hover:text-[#ee2e24] transition-colors">
+                      {team.name}
+                    </p>
                     {team.city && (
                       <p className="text-white/30 text-xs truncate">{team.city}</p>
                     )}
                   </div>
-                  <ChevronLeft className="h-3.5 w-3.5 text-white/20 rotate-180 flex-shrink-0" />
+                  <ChevronRight className="h-3.5 w-3.5 text-white/20 flex-shrink-0 group-hover:text-white/50 transition-colors" />
                 </Link>
               ))}
             </div>
@@ -146,43 +163,60 @@ function StandingRow({
     goalsFor: number;
     goalsAgainst: number;
     points: number;
-    form?: string | null;
     team: { id: string; name: string; shortName?: string | null; logo?: string | null };
   };
   rank: number;
   total: number;
 }) {
-  // Highlight top 4 (UCL spots) and bottom 3 (relegation)
   const isTop4 = rank <= 4;
   const isRelegation = rank > total - 3;
   const accentColor = isTop4 ? "#3b82f6" : isRelegation ? "#ee2e24" : "transparent";
+  const gd = row.goalsFor - row.goalsAgainst;
 
   return (
     <div
-      className="grid grid-cols-[2rem_1fr_repeat(4,2.5rem)_2.5rem] gap-x-2 px-4 py-2.5 border-b border-white/5 last:border-0 hover:bg-white/5 transition-colors items-center"
+      className="grid grid-cols-[2.5rem_1fr_repeat(3,3rem)_3.5rem_3.5rem] gap-x-2 px-4 py-3 border-b border-white/5 last:border-0 hover:bg-white/[0.04] transition-colors items-center"
       style={{ borderLeft: `3px solid ${accentColor}` }}
     >
-      <span className="text-sm font-bold text-white/60">{rank}</span>
+      {/* Rank */}
+      <span
+        className="text-sm font-black"
+        style={{ color: isTop4 ? "#3b82f6" : isRelegation ? "#ee2e24" : "rgba(255,255,255,0.4)" }}
+      >
+        {rank}
+      </span>
 
-      <div className="flex items-center gap-2 min-w-0">
-        <div className="w-6 h-6 rounded-md bg-white/5 flex items-center justify-center text-xs flex-shrink-0">
-            <SportImage src={row.team.logo} alt={row.team.name} fallback="🔵" className="w-4 h-4 object-contain" />
-          </div>
+      {/* Team — logo + FULL NAME */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/[0.08] flex items-center justify-center flex-shrink-0 p-0.5">
+          <SportImage
+            src={row.team.logo}
+            alt={row.team.name}
+            fallback={row.team.name.substring(0, 2).toUpperCase()}
+            className="w-6 h-6 object-contain"
+          />
+        </div>
         <Link
           href={`/catalog/teams/${row.team.id}`}
-          className="text-white text-sm font-medium truncate hover:text-[#ee2e24] transition-colors no-underline"
+          className="text-white text-sm font-semibold truncate hover:text-[#ee2e24] transition-colors no-underline"
         >
-          {row.team.shortName ?? row.team.name}
+          {/* Always show full name — no shortName */}
+          {row.team.name}
         </Link>
       </div>
 
-      <span className="text-center text-sm text-white/50">{row.played}</span>
-      <span className="text-center text-sm text-white/50">{row.won}</span>
-      <span className="text-center text-sm text-white/50">{row.lost}</span>
-      <span className="text-center text-sm text-white/40">
-        {row.goalsFor}:{row.goalsAgainst}
+      {/* Stats */}
+      <span className="text-center text-sm text-white/50 tabular-nums">{row.played}</span>
+      <span className="text-center text-sm text-white/50 tabular-nums">{row.won}</span>
+      <span className="text-center text-sm text-white/50 tabular-nums">{row.drawn}</span>
+
+      {/* Goal diff */}
+      <span className={`text-center text-sm tabular-nums font-medium ${gd > 0 ? "text-green-400" : gd < 0 ? "text-red-400" : "text-white/30"}`}>
+        {gd > 0 ? `+${gd}` : gd}
       </span>
-      <span className="text-center text-sm font-bold text-white">{row.points}</span>
+
+      {/* Points */}
+      <span className="text-center text-sm font-black text-white tabular-nums">{row.points}</span>
     </div>
   );
 }

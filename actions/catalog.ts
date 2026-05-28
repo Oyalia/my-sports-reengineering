@@ -177,31 +177,54 @@ export async function getTeamById(id: string) {
           { slug: id }
         ]
       },
-      include: {
-        coaches: true,
+      select: {
+        id: true,
+        name: true,
+        shortName: true,
+        slug: true,
+        logo: true,
+        country: true,
+        city: true,
+        stadium: true,
+        foundedYear: true,
+        website: true,
+        description: true,
+        coaches: { select: { id: true, name: true, nationality: true, image: true } },
         players: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            position: true,
+            shirtNumber: true,
+            nationality: true,
+            height: true,
+            weight: true,
+            marketValue: true,
+            image: true,
+            // ← extendedData excluded here (loaded only on individual player page)
+          },
           orderBy: [
             { position: "asc" },
             { shirtNumber: "asc" },
           ],
         },
         standings: {
-          include: {
+          select: {
+            id: true, position: true, played: true, won: true,
+            drawn: true, lost: true, goalsFor: true, goalsAgainst: true,
+            goalDifference: true, points: true,
             season: {
-              include: {
-                league: {
-                  select: { name: true, logo: true },
-                },
+              select: {
+                name: true,
+                league: { select: { name: true, logo: true } },
               },
             },
           },
+          take: 5,
         },
         leagues: {
-          select: {
-            id: true,
-            name: true,
-            logo: true,
-          },
+          select: { id: true, name: true, logo: true, sportType: true },
         },
       },
     });
