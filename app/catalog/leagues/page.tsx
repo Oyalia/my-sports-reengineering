@@ -2,6 +2,7 @@ import { getLeagues } from "@/actions/catalog";
 import { Trophy, Globe2, Pin, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { SportImage } from "@/components/catalog/SportImage";
+import { Twemoji } from "@/components/ui/Twemoji";
 
 export const metadata = {
   title: "Ліги — Спортивний каталог",
@@ -177,6 +178,7 @@ function LeagueCard({
     id: string;
     name: string;
     country: string;
+    countryCode?: string | null;
     logo?: string | null;
     sportType: string;
     _count?: { teams: number; matches: number };
@@ -205,12 +207,14 @@ function LeagueCard({
           </span>
         </div>
 
-        {/* Name & country */}
         <div className="flex-1">
           <h3 className="text-white font-bold text-base leading-tight mb-0.5 group-hover:text-[#ee2e24] transition-colors">
             {league.name}
           </h3>
-          <p className="text-white/40 text-xs font-medium">{league.country}</p>
+          <p className="text-white/40 text-xs font-medium flex items-center gap-1.5">
+            {league.countryCode && <Twemoji emoji={league.countryCode} className="w-3.5 h-3.5" />}
+            {league.country}
+          </p>
         </div>
 
         {/* Stats & cta */}

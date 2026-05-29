@@ -1,6 +1,8 @@
 import { getTeamById } from "@/actions/catalog";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { Twemoji } from "@/components/ui/Twemoji";
+import { getCountryEmoji } from "@/lib/countries";
 import {
   Users,
   MapPin,
@@ -271,7 +273,10 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                           <div className="flex-1 min-w-0">
                             <p className="text-white text-sm font-semibold truncate group-hover:text-[#ee2e24] transition-colors">{player.name}</p>
                             {player.nationality && (
-                              <p className="text-white/30 text-xs truncate">{player.nationality}</p>
+                              <p className="text-white/30 text-xs truncate flex items-center gap-1.5 mt-0.5">
+                                <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-3.5 h-3.5" />
+                                {player.nationality}
+                              </p>
                             )}
                           </div>
                           {player.marketValue && (

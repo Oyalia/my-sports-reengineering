@@ -2,6 +2,8 @@ import { getTeams } from "@/actions/catalog";
 import Link from "next/link";
 import { Users, MapPin, Building2, ChevronRight, Sword } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
+import { Twemoji } from "@/components/ui/Twemoji";
+import { getCountryEmoji } from "@/lib/countries";
 
 export const metadata = {
   title: "Команди — Спортивний каталог",
@@ -91,8 +93,9 @@ function TeamCard({
 
           {/* Location */}
           {(team.city || team.country) && (
-            <div className="flex items-center gap-1 mt-2 text-xs text-white/35">
-              <MapPin className="h-3 w-3 flex-shrink-0" />
+            <div className="flex items-center gap-1.5 mt-2 text-xs text-white/40">
+              {team.country && <Twemoji emoji={getCountryEmoji(team.country)} className="w-3.5 h-3.5" />}
+              {!team.country && <MapPin className="h-3 w-3 flex-shrink-0 text-white/30" />}
               <span className="truncate">{team.city || team.country}</span>
             </div>
           )}

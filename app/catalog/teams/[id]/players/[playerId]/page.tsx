@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 import { FavoriteButton } from "@/components/catalog/FavoriteButton";
+import { Twemoji } from "@/components/ui/Twemoji";
+import { getCountryEmoji } from "@/lib/countries";
 
 interface Props {
   params: Promise<{ id: string; playerId: string }>;
@@ -119,7 +121,9 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                 <span className="text-sm font-bold text-white/80">{position.label}</span>
               </div>
               <div className="flex flex-col items-center gap-1">
-                <span className="text-xl">{player.nationality === 'Україна' ? '🇺🇦' : player.nationality === 'Англія' ? '🏴󠁧󠁢󠁥󠁮󠁧󠁿' : player.nationality === 'Бразилія' ? '🇧🇷' : '🏳️'}</span>
+                <span className="text-xl">
+                  {player.nationality ? <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-5 h-5" /> : "🌍"}
+                </span>
                 {player.team?.logo && (
                   <SportImage src={player.team.logo} alt="team" fallback="⚽" className="w-6 h-6 object-contain" />
                 )}
@@ -225,7 +229,9 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                 </Link>
               )}
               {player.nationality && (
-                <span className="stat-chip flex items-center gap-1"><MapPin className="h-3 w-3" /> {player.nationality}</span>
+                <span className="stat-chip flex items-center gap-1.5">
+                  <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-3.5 h-3.5" /> {player.nationality}
+                </span>
               )}
               {player.height && (
                 <span className="stat-chip flex items-center gap-1"><Ruler className="h-3 w-3" /> {player.height} см</span>

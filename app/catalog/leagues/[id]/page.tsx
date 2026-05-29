@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft, MapPin, Users, Calendar, Trophy, ChevronRight, PlayCircle } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
+import { Twemoji } from "@/components/ui/Twemoji";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -101,7 +102,8 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
           <SportImage src={league.logo} alt={league.name} fallback="🏆" className="w-14 h-14 object-contain" />
         </div>
         <div className="flex-1 z-10">
-          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">
+          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase flex items-center gap-3">
+            {league.countryCode && <Twemoji emoji={league.countryCode} className="w-8 h-8" />}
             {league.name}
           </h1>
           <div className="flex flex-wrap gap-3 mt-4 text-sm font-medium text-white/60">
@@ -136,15 +138,12 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                 <h3 className="text-white font-bold mb-4 flex items-center gap-2"><Trophy className="h-5 w-5 text-[#ee2e24]" /> Лідери сезону</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {standings.slice(0, 3).map((st, i) => (
-                    <div key={st.id} className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4">
-                      <div className="w-12 h-12 flex-shrink-0 bg-white/5 rounded-lg border border-white/10 flex items-center justify-center">
-                        <SportImage src={st.team.logo} alt={st.team.name} fallback={st.team.name.substring(0, 2)} className="w-8 h-8 object-contain" />
-                      </div>
+                    <div key={st.id} className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between">
                       <div>
                         <div className="text-xs text-white/40 font-bold">#{i+1} Місце</div>
                         <div className="text-white font-bold truncate">{st.team.name}</div>
-                        <div className="text-[#ee2e24] font-black text-lg">{st.points} Очок</div>
                       </div>
+                      <div className="text-[#ee2e24] font-black text-2xl">{st.points}</div>
                     </div>
                   ))}
                 </div>
@@ -273,10 +272,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                     <span className="text-center text-xs sm:text-sm font-black" style={{ color: isTop4 ? "#3b82f6" : isRelegation ? "#ee2e24" : "rgba(255,255,255,0.4)" }}>
                       {idx + 1}
                     </span>
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded flex items-center justify-center flex-shrink-0">
-                        <SportImage src={row.team.logo} alt={row.team.name} fallback={row.team.name.substring(0, 2).toUpperCase()} className="w-5 h-5 sm:w-6 sm:h-6 object-contain" />
-                      </div>
+                    <div className="flex items-center gap-2 min-w-0 pl-1">
                       <Link href={`/catalog/teams/${row.team.id}`} className="text-white text-xs sm:text-sm font-semibold truncate hover:text-[#ee2e24] transition-colors no-underline">
                         {row.team.name}
                       </Link>

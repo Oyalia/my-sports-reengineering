@@ -7,6 +7,7 @@ import {
   Zap, Search, Star, Heart, X, UserCircle2,
 } from "lucide-react";
 import { useState, Suspense, useEffect, useCallback } from "react";
+import { Twemoji } from "@/components/ui/Twemoji";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface FavoriteItem {
@@ -48,9 +49,10 @@ export function isFavorite(id: string, type: "team" | "player"): boolean {
 // ─── Sidebar sections data ───────────────────────────────────────────────────
 interface SidebarSection {
   label: string;
+  emoji?: string;
   defaultOpen?: boolean;
   color?: string;
-  items: { href: string; label: string; badge?: string; exact?: boolean }[];
+  items: { href: string; label: string; emoji?: string; badge?: string; exact?: boolean }[];
 }
 
 const SIDEBAR_SECTIONS: SidebarSection[] = [
@@ -65,46 +67,50 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     ],
   },
   {
-    label: "⚽ Футбол",
+    label: "Футбол",
+    emoji: "⚽",
     defaultOpen: true,
     color: "#22c55e",
     items: [
       { href: "/catalog/leagues?sport=FOOTBALL",               label: "Всі футбольні ліги", exact: true },
-      { href: "/catalog/leagues/Premier%20League",             label: "Premier League",     exact: true },
-      { href: "/catalog/leagues/La%20Liga",                    label: "La Liga",            exact: true },
-      { href: "/catalog/leagues/Serie%20A",                    label: "Serie A",            exact: true },
-      { href: "/catalog/leagues/Bundesliga",                   label: "Bundesliga",         exact: true },
-      { href: "/catalog/leagues/Ligue%201",                    label: "Ligue 1",            exact: true },
+      { href: "/catalog/leagues/Premier%20League",             emoji: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", label: "Premier League",     exact: true },
+      { href: "/catalog/leagues/La%20Liga",                    emoji: "🇪🇸", label: "La Liga",            exact: true },
+      { href: "/catalog/leagues/Serie%20A",                    emoji: "🇮🇹", label: "Serie A",            exact: true },
+      { href: "/catalog/leagues/Bundesliga",                   emoji: "🇩🇪", label: "Bundesliga",         exact: true },
+      { href: "/catalog/leagues/Ligue%201",                    emoji: "🇫🇷", label: "Ligue 1",            exact: true },
     ],
   },
   {
-    label: "🏀 Баскетбол",
+    label: "Баскетбол",
+    emoji: "🏀",
     defaultOpen: true,
     color: "#3b82f6",
     items: [
       { href: "/catalog/leagues?sport=BASKETBALL",             label: "Всі баскетбольні ліги", exact: true },
-      { href: "/catalog/leagues/NBA",                          label: "NBA",                   exact: true },
-      { href: "/catalog/leagues/EuroLeague",                   label: "EuroLeague",            exact: true },
+      { href: "/catalog/leagues/NBA",                          emoji: "🇺🇸", label: "NBA",                   exact: true },
+      { href: "/catalog/leagues/EuroLeague",                   emoji: "🇪🇺", label: "EuroLeague",            exact: true },
     ],
   },
   {
-    label: "🏒 Хокей",
+    label: "Хокей",
+    emoji: "🏒",
     defaultOpen: true,
     color: "#06b6d4",
     items: [
       { href: "/catalog/leagues?sport=HOCKEY",                 label: "Всі хокейні ліги", exact: true },
-      { href: "/catalog/leagues/NHL",                          label: "NHL",              exact: true },
-      { href: "/catalog/leagues/SHL",                          label: "SHL",              exact: true },
+      { href: "/catalog/leagues/NHL",                          emoji: "🇺🇸", label: "NHL",              exact: true },
+      { href: "/catalog/leagues/SHL",                          emoji: "🇸🇪", label: "SHL",              exact: true },
     ],
   },
   {
-    label: "🎾 Теніс",
+    label: "Теніс",
+    emoji: "🎾",
     defaultOpen: true,
     color: "#f59e0b",
     items: [
       { href: "/catalog/leagues?sport=TENNIS",                 label: "Всі тенісні ліги",  exact: true },
-      { href: "/catalog/leagues/ATP%20Masters%201000",         label: "ATP Masters",        exact: true },
-      { href: "/catalog/leagues/Grand%20Slam",                 label: "Grand Slam",         exact: true },
+      { href: "/catalog/leagues/ATP%20Masters%201000",         emoji: "🌍", label: "ATP Masters",        exact: true },
+      { href: "/catalog/leagues/Grand%20Slam",                 emoji: "🌍", label: "Grand Slam",         exact: true },
     ],
   },
 ];
@@ -138,7 +144,10 @@ function SidebarLink({ item, accentColor }: { item: SidebarSection["items"][0]; 
         `}
         style={{ "--accent": accentColor } as React.CSSProperties}
       >
-        <span>{item.label}</span>
+        <span className="flex items-center gap-2.5 truncate">
+          {item.emoji && <Twemoji emoji={item.emoji} className="w-[14px] h-[14px] shrink-0" />}
+          <span className="truncate">{item.label}</span>
+        </span>
         {item.badge && <span className="text-[10px] opacity-60">{item.badge}</span>}
       </Link>
     </li>
