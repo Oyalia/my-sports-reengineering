@@ -61,7 +61,6 @@ export async function getLeagueById(idOrName: string) {
       include: {
         sport: true,
         seasons: {
-          where: { isCurrent: true },
           include: {
             standings: {
               include: {
@@ -80,6 +79,13 @@ export async function getLeagueById(idOrName: string) {
                 { goalsFor: "desc" },
               ],
             },
+            matches: {
+              include: {
+                homeTeam: { select: { id: true, name: true, logo: true } },
+                awayTeam: { select: { id: true, name: true, logo: true } }
+              },
+              orderBy: { startTime: 'desc' }
+            }
           },
         },
         teams: {
@@ -243,8 +249,8 @@ export async function getTeamById(id: string) {
     const matches = await prisma.match.findMany({
       where: {
         OR: [
-          { homeTeamId: id },
-          { awayTeamId: id },
+          { homeTeamId: team.id },
+          { awayTeamId: team.id },
         ],
       },
       include: {

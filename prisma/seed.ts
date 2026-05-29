@@ -5,9 +5,15 @@ import fs from "fs";
 import path from "path";
 
 let staticData: { team: string; players: { name: string; position: string; image: string }[] }[] = [];
+let realSportsData: any[] = [];
 try {
   const staticPath = path.join(__dirname, 'static-data.json');
   staticData = JSON.parse(fs.readFileSync(staticPath, 'utf8'));
+  
+  const realSportsPath = path.join(__dirname, 'real_sports_data.json');
+  if (fs.existsSync(realSportsPath)) {
+    realSportsData = JSON.parse(fs.readFileSync(realSportsPath, 'utf8'));
+  }
 } catch (e) {}
 
 const prisma = new PrismaClient({
@@ -426,23 +432,39 @@ async function main() {
         },
       });
 
-      const season = await prisma.season.create({
-        data: {
-          name: "2024/25",
-          startDate: new Date("2024-08-01"),
-          endDate: new Date("2025-05-30"),
-          isCurrent: true,
-          leagueId: league.id,
-        },
-      });
+      const createdSeasons = [];
+      for (let y = 2020; y <= 2025; y++) {
+        const sName = `${y}/${(y+1).toString().slice(2)}`;
+        const s = await prisma.season.create({
+          data: {
+            name: sName,
+            startDate: new Date(`${y}-08-01`),
+            endDate: new Date(`${y+1}-05-30`),
+            isCurrent: y === 2025,
+            leagueId: league.id,
+          }
+        });
+        createdSeasons.push(s);
+      }
 
       // Determine team count
-      const teamCount = getTeamCount(sport, leagueName);
+      const realDataLeague = realSportsData.find(d => d.name === leagueName);
+      let realTeamNames: string[] = [];
+      if (realDataLeague && realDataLeague.seasons[0]?.standings) {
+        realTeamNames = realDataLeague.seasons[0].standings.map((st: any) => st.strTeam);
+      }
+      
+      const teamCount = Math.max(getTeamCount(sport, leagueName), realTeamNames.length);
       const realTeamsList = REAL_TEAMS[leagueName];
 
       for (let ti = 0; ti < teamCount; ti++) {
         let teamName: string;
-        if (realTeamsList && ti < realTeamsList.length) {
+        if (realTeamsList && realTeamsList.includes(realTeamNames[ti])) {
+          // It's in both, use the realTeamsList one
+          teamName = realTeamNames[ti];
+        } else if (realTeamNames[ti]) {
+          teamName = realTeamNames[ti];
+        } else if (realTeamsList && ti < realTeamsList.length) {
           teamName = realTeamsList[ti];
         } else {
           const suffix = sport === "FOOTBALL" ? " FC" : sport === "BASKETBALL" ? " Hoops" : sport === "HOCKEY" ? " HC" : " TC";
@@ -466,47 +488,69 @@ async function main() {
         
         leagueTeams.push(team.id);
 
-        await prisma.standing.create({
-          data: {
-            position: ti + 1,
-            teamId: team.id,
-            seasonId: season.id,
-            played: r(30, 38),
-            won: r(8, 28),
-            drawn: r(3, 12),
-            lost: r(4, 15),
-            goalsFor: r(25, 90),
-            goalsAgainst: r(15, 75),
-            points: r(30, 90),
-          },
-        });
+        for (const s of createdSeasons) {
+          await prisma.standing.create({
+            data: {
+              position: ti + 1,
+              teamId: team.id,
+              seasonId: s.id,
+              played: r(30, 38),
+              won: r(8, 28),
+              drawn: r(3, 12),
+              lost: r(4, 15),
+              goalsFor: r(25, 90),
+              goalsAgainst: r(15, 75),
+              points: r(30, 90),
+            },
+          });
+        }
 
-        // Generate players
-        const playerCount = getPlayerCount(sport);
-        for (let pi = 0; pi < playerCount; pi++) {
+        // Generate players (Strict 3 GK, 7 DEF, 9 MID, 5 FWD = 24 players)
+        const staticTeam = staticData.find(st => st.team === teamName);
+        let availableStaticPlayers = staticTeam ? [...staticTeam.players] : [];
+        let availableInterPlayers = teamName === "Inter Milan" ? [...INTER_PLAYERS] : [];
+
+        let EXACT_POSITIONS = [
+          ...Array(3).fill(PlayerPosition.GOALKEEPER),
+          ...Array(7).fill(PlayerPosition.DEFENDER),
+          ...Array(9).fill(PlayerPosition.MIDFIELDER),
+          ...Array(5).fill(PlayerPosition.FORWARD),
+        ];
+
+        if (staticTeam) {
+          EXACT_POSITIONS = availableStaticPlayers.map(p => p.position as PlayerPosition);
+        }
+
+        for (let pi = 0; pi < EXACT_POSITIONS.length; pi++) {
           const playerId = faker.string.uuid();
-          // Use curated real names + faker fallback
-          const namePool = PLAYER_NAMES[sport as keyof typeof PLAYER_NAMES] ?? [];
-          const usedIdx = (ti * playerCount + pi) % (namePool.length || 1);
-          // Static Data Special Case
-          const staticTeam = staticData.find(st => st.team === teamName);
-          const isInter = teamName === "Inter Milan";
-          
+          const targetPosition = EXACT_POSITIONS[pi];
+
           let staticPlayer = null;
           if (staticTeam) {
-            if (pi >= staticTeam.players.length) break;
-            staticPlayer = staticTeam.players[pi];
-          } else if (isInter) {
-            if (pi >= INTER_PLAYERS.length) break;
-            staticPlayer = INTER_PLAYERS[pi];
+            const matchIdx = availableStaticPlayers.findIndex(p => p.position === targetPosition);
+            if (matchIdx !== -1) {
+              staticPlayer = availableStaticPlayers.splice(matchIdx, 1)[0];
+            } else if (availableStaticPlayers.length > 0) {
+              staticPlayer = availableStaticPlayers.splice(0, 1)[0];
+            }
+          } else if (teamName === "Inter Milan") {
+            const matchIdx = availableInterPlayers.findIndex(p => p.position === targetPosition);
+            if (matchIdx !== -1) {
+              staticPlayer = availableInterPlayers.splice(matchIdx, 1)[0];
+            } else if (availableInterPlayers.length > 0) {
+              staticPlayer = availableInterPlayers.splice(0, 1)[0];
+            }
           }
+
+          const namePool = PLAYER_NAMES[sport as keyof typeof PLAYER_NAMES] ?? [];
+          const usedIdx = (ti * 24 + pi) % (namePool.length || 1);
 
           const fullName = staticPlayer ? staticPlayer.name : (namePool.length > 0 && pi < 4
             ? `${namePool[usedIdx]} ${faker.helpers.arrayElement(["Jr.", "", "", ""])}`
               .trim().replace(/  +/g, " ")
             : faker.person.fullName());
           
-          const position = staticPlayer ? staticPlayer.position as PlayerPosition : assignPosition(sport, pi, playerCount);
+          const position = targetPosition;
           const age = r(17, 40);
           const currentValue = r(100, 200000);
 
@@ -556,31 +600,32 @@ async function main() {
         }
       }
 
-      // Generate 15 matches for the league using random teams
-      let matchesBatch = [];
-      for (let m = 0; m < 15; m++) {
-        if (leagueTeams.length < 2) break;
-        const t1 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
-        const t2 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
-        if (t1 !== t2) {
-          matchesBatch.push({
-            id: faker.string.uuid(),
-            sportType: sportType,
-            status: MatchStatus.FINISHED,
-            leagueId: league.id,
-            seasonId: season.id,
-            homeTeamId: t1,
-            awayTeamId: t2,
-            homeScore: r(0, 5),
-            awayScore: r(0, 5),
-            minute: 90,
-            startTime: new Date(Date.now() - r(1, 30) * 86400000), // Random past 30 days
-            isLiveHighlight: false,
-          });
+      for (const s of createdSeasons) {
+        let matchesBatch = [];
+        for (let m = 0; m < 5; m++) {
+          if (leagueTeams.length < 2) break;
+          const t1 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
+          const t2 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
+          if (t1 !== t2) {
+            matchesBatch.push({
+              id: faker.string.uuid(),
+              sportType: sportType,
+              status: MatchStatus.FINISHED,
+              leagueId: league.id,
+              seasonId: s.id,
+              homeTeamId: t1,
+              awayTeamId: t2,
+              homeScore: r(0, 5),
+              awayScore: r(0, 5),
+              minute: 90,
+              startTime: new Date(s.startDate.getTime() + r(10, 200) * 86400000),
+              isLiveHighlight: false,
+            });
+          }
         }
-      }
-      if (matchesBatch.length > 0) {
-        await prisma.match.createMany({ data: matchesBatch, skipDuplicates: true });
+        if (matchesBatch.length > 0) {
+          await prisma.match.createMany({ data: matchesBatch, skipDuplicates: true });
+        }
       }
 
       process.stdout.write(".");

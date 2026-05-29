@@ -165,29 +165,36 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                 </div>
               )}
               
-              <div className="glass-card p-6 flex flex-col items-center justify-center min-h-[200px] text-center border-dashed border-2 border-white/5">
-                <History className="h-10 w-10 text-white/20 mb-3" />
-                <h3 className="text-white font-bold">Останні результати відсутні</h3>
-                <p className="text-white/40 text-sm mt-1">Система працює над інтеграцією live-результатів.</p>
+              {/* Recent matches block */}
+              <div className="glass-card overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/10 bg-white/5">
+                  <h3 className="text-white font-bold flex items-center gap-2"><History className="h-4 w-4 text-[#ee2e24]" /> Останні результати</h3>
+                </div>
+                <div className="p-4 space-y-2">
+                  {!team.matches || team.matches.length === 0 ? (
+                    <div className="text-white/40 text-center py-8 text-sm">Останні результати відсутні</div>
+                  ) : (
+                    team.matches.slice(0, 5).map((m: any) => (
+                      <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-transparent hover:border-white/10 transition-colors">
+                        <div className="flex-1 flex justify-end items-center gap-3">
+                          <span className={`text-sm ${(m.homeScore || 0) > (m.awayScore || 0) ? 'text-white font-bold' : 'text-white/70'}`}>{m.homeTeam.name}</span>
+                          <SportImage src={m.homeTeam.logo} alt="" className="w-6 h-6 object-contain" fallback="H" />
+                        </div>
+                        <div className="px-4 py-1 mx-4 rounded bg-[#ee2e24]/10 text-[#ee2e24] font-black text-sm min-w-[60px] text-center border border-[#ee2e24]/20">
+                          {m.homeScore || 0} - {m.awayScore || 0}
+                        </div>
+                        <div className="flex-1 flex justify-start items-center gap-3">
+                          <SportImage src={m.awayTeam.logo} alt="" className="w-6 h-6 object-contain" fallback="A" />
+                          <span className={`text-sm ${(m.awayScore || 0) > (m.homeScore || 0) ? 'text-white font-bold' : 'text-white/70'}`}>{m.awayTeam.name}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
 
             <div className="space-y-6">
-              <div className="glass-card p-6 border-l-4 border-l-[#ee2e24]">
-                <h3 className="text-white font-bold mb-1">Наступний матч</h3>
-                <p className="text-white/40 text-sm mb-4">Розклад оновлюється</p>
-                <div className="flex justify-between items-center opacity-50">
-                  <div className="flex flex-col items-center gap-2">
-                    <SportImage src={team.logo} alt="team" fallback="🛡️" className="w-10 h-10 object-contain" />
-                    <span className="text-xs font-bold">{team.shortName ?? "Команда 1"}</span>
-                  </div>
-                  <div className="text-xs font-black text-white/50 bg-white/5 px-3 py-1 rounded-full">VS</div>
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">?</div>
-                    <span className="text-xs font-bold text-white/50">Суперник</span>
-                  </div>
-                </div>
-              </div>
 
               {team.standings && team.standings.length > 0 && (
                 <div className="glass-card p-5">
