@@ -293,19 +293,124 @@ model Match {
   homeScore       Int?
   awayScore       Int?
 
+  // Penalty shootout (football)
+  homePenalties   Int?
+  awayPenalties   Int?
+
+  // Extra time scores
+  homeExtraTime   Int?
+  awayExtraTime   Int?
+
   minute          Int?
   round           String?     // e.g. "Matchday 23"
   venue           String?
+  attendance      Int?        // stadium attendance
+  referee         String?
   startTime       DateTime
   isLiveHighlight Boolean     @default(false)
 
+  result          MatchResult?
+  events          MatchEvent[]
   favoritedBy     FavoriteMatch[]
 
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
+  @@index([leagueId])
+  @@index([seasonId])
+  @@index([homeTeamId])
+  @@index([awayTeamId])
+  @@index([status])
+  @@index([startTime])
   @@map("matches")
 }
+
+// ─── MatchResult ──────────────────────────────────────────────────
+// Stores the final, confirmed result of a finished match.
+model MatchResult {
+  id              String   @id @default(cuid())
+
+  matchId         String   @unique
+  match           Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  // Final scores
+  homeScore       Int
+  awayScore       Int
+
+  // Penalty shootout result (if applicable)
+  homePenalties   Int?
+  awayPenalties   Int?
+
+  // Extra time result (if applicable)
+  homeExtraTime   Int?
+  awayExtraTime   Int?
+
+  // Winner: "HOME" | "AWAY" | "DRAW"
+  winner          String?
+
+  // Sport-specific extended result data (JSON)
+  // Football: possession, shots, xG, etc.
+  // Basketball: quarters, rebounds, etc.
+  // Hockey: periods, powerplay goals, etc.
+  // Tennis: sets, games, tiebreaks
+  extendedStats   Json?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("match_results")
+}
+
+// ─── MatchEvent ───────────────────────────────────────────────────
+// Individual in-match events: goals, assists, cards, substitutions, etc.
+
+enum MatchEventType {
+  GOAL
+  OWN_GOAL
+  PENALTY_SCORED
+  PENALTY_MISSED
+  YELLOW_CARD
+  RED_CARD
+  YELLOW_RED_CARD
+  SUBSTITUTION
+  VAR_DECISION
+  // Basketball / Hockey
+  POINT
+  FOUL
+  TIMEOUT
+}
+
+model MatchEvent {
+  id          String         @id @default(cuid())
+
+  matchId     String
+  match       Match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  type        MatchEventType
+  minute      Int?           // match minute the event occurred
+  addedTime  Int?           // stoppage time (e.g. 90+3)
+
+  // Player involved (optional — some events may not have a player)
+  playerId    String?
+  playerName  String?        // denormalized for display
+
+  // Secondary player (e.g. assist, substituted player)
+  player2Id   String?
+  player2Name String?
+
+  // Which side: "HOME" | "AWAY"
+  team        String?
+
+  // Extra context (VAR decision text, substitution reason, etc.)
+  detail      String?
+
+  createdAt   DateTime       @default(now())
+
+  @@index([matchId])
+  @@index([type])
+  @@map("match_events")
+}
+
 
 // ─── Standing ─────────────────────────────────────────────────────
 model Standing {
