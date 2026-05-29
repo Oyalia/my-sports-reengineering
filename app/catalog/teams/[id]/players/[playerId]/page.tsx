@@ -6,6 +6,7 @@ import {
   Star, Activity, Shield, Zap, Clock, Award, BarChart3, History, ArrowRightLeft, Newspaper, Stethoscope
 } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
+import { FavoriteButton } from "@/components/catalog/FavoriteButton";
 
 interface Props {
   params: Promise<{ id: string; playerId: string }>;
@@ -198,9 +199,16 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
 
           {/* Player info */}
           <div className="flex-1 text-center md:text-left">
-            <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-4">
-              {player.name}
-            </h1>
+            <div className="flex flex-col sm:flex-row items-center md:items-start sm:gap-4 mb-4">
+              <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+                {player.name}
+              </h1>
+              <div className="mt-2 sm:mt-0 pt-2 sm:pt-1">
+                <FavoriteButton
+                  item={{ id: player.id, type: "player", name: player.name, logo: player.image ?? undefined, teamId: player.team?.id }}
+                />
+              </div>
+            </div>
 
             {/* Meta chips */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-6">

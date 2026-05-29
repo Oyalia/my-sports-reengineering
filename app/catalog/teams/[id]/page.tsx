@@ -18,6 +18,7 @@ import {
   History
 } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
+import { FavoriteButton } from "@/components/catalog/FavoriteButton";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -96,7 +97,10 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
             {team.name}
           </h1>
 
-          <div className="flex flex-wrap gap-2 mt-3">
+          <div className="flex flex-wrap gap-2 mt-3 items-center">
+            <FavoriteButton
+              item={{ id: team.id, type: "team", name: team.name, logo: team.logo ?? undefined }}
+            />
             {team.city && (
               <span className="stat-chip flex items-center gap-1">
                 <MapPin className="h-3 w-3" /> {team.city}

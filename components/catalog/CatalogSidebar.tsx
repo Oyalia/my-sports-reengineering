@@ -4,17 +4,48 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Trophy, Users, Home, ChevronDown,
-  Zap, LayoutGrid, Search, Star,
+  Zap, Search, Star, Heart, X, UserCircle2,
 } from "lucide-react";
-import { useState, Suspense } from "react";
+import { useState, Suspense, useEffect, useCallback } from "react";
 
-const SPORTS = [
-  { key: "FOOTBALL",   label: "Футбол",    emoji: "⚽", color: "#22c55e" },
-  { key: "BASKETBALL", label: "Баскетбол", emoji: "🏀", color: "#3b82f6" },
-  { key: "HOCKEY",     label: "Хокей",     emoji: "🏒", color: "#06b6d4" },
-  { key: "TENNIS",     label: "Теніс",     emoji: "🎾", color: "#f59e0b" },
-];
+// ─── Types ───────────────────────────────────────────────────────────────────
+export interface FavoriteItem {
+  id: string;
+  type: "team" | "player";
+  name: string;
+  logo?: string;
+  teamId?: string; // for players — the parent teamId for URL
+}
 
+// ─── Favorites Store (localStorage) ─────────────────────────────────────────
+const FAV_KEY = "mysports_favorites";
+
+export function getFavorites(): FavoriteItem[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]"); }
+  catch { return []; }
+}
+
+export function toggleFavorite(item: FavoriteItem): boolean {
+  const favs = getFavorites();
+  const idx = favs.findIndex(f => f.id === item.id && f.type === item.type);
+  if (idx !== -1) {
+    favs.splice(idx, 1);
+    localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+    window.dispatchEvent(new Event("favs-changed"));
+    return false; // removed
+  }
+  favs.push(item);
+  localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+  window.dispatchEvent(new Event("favs-changed"));
+  return true; // added
+}
+
+export function isFavorite(id: string, type: "team" | "player"): boolean {
+  return getFavorites().some(f => f.id === id && f.type === type);
+}
+
+// ─── Sidebar sections data ───────────────────────────────────────────────────
 interface SidebarSection {
   label: string;
   defaultOpen?: boolean;
@@ -34,70 +65,64 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     ],
   },
   {
-    label: "Футбол ⚽",
+    label: "⚽ Футбол",
     defaultOpen: true,
     color: "#22c55e",
     items: [
-      { href: "/catalog/leagues?sport=FOOTBALL",                           label: "Всі футбольні ліги", exact: true },
-      { href: "/catalog/leagues/Premier%20League",       label: "Premier League",   badge: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", exact: true },
-      { href: "/catalog/leagues/La%20Liga",              label: "La Liga",          badge: "🇪🇸", exact: true },
-      { href: "/catalog/leagues/Serie%20A",              label: "Serie A",          badge: "🇮🇹", exact: true },
-      { href: "/catalog/leagues/Bundesliga",           label: "Bundesliga",       badge: "🇩🇪", exact: true },
-      { href: "/catalog/leagues/Ligue%201",              label: "Ligue 1",          badge: "🇫🇷", exact: true },
+      { href: "/catalog/leagues?sport=FOOTBALL",               label: "Всі футбольні ліги", exact: true },
+      { href: "/catalog/leagues/Premier%20League",             label: "Premier League",     exact: true },
+      { href: "/catalog/leagues/La%20Liga",                    label: "La Liga",            exact: true },
+      { href: "/catalog/leagues/Serie%20A",                    label: "Serie A",            exact: true },
+      { href: "/catalog/leagues/Bundesliga",                   label: "Bundesliga",         exact: true },
+      { href: "/catalog/leagues/Ligue%201",                    label: "Ligue 1",            exact: true },
     ],
   },
   {
-    label: "Баскетбол 🏀",
-    defaultOpen: false,
+    label: "🏀 Баскетбол",
+    defaultOpen: true,
     color: "#3b82f6",
     items: [
-      { href: "/catalog/leagues?sport=BASKETBALL",                         label: "Всі баскетбольні ліги", exact: true },
-      { href: "/catalog/leagues/NBA",                label: "NBA",         badge: "🇺🇸", exact: true },
-      { href: "/catalog/leagues/EuroLeague",         label: "EuroLeague",  badge: "🇪🇺", exact: true },
+      { href: "/catalog/leagues?sport=BASKETBALL",             label: "Всі баскетбольні ліги", exact: true },
+      { href: "/catalog/leagues/NBA",                          label: "NBA",                   exact: true },
+      { href: "/catalog/leagues/EuroLeague",                   label: "EuroLeague",            exact: true },
     ],
   },
   {
-    label: "Хокей 🏒",
-    defaultOpen: false,
+    label: "🏒 Хокей",
+    defaultOpen: true,
     color: "#06b6d4",
     items: [
-      { href: "/catalog/leagues?sport=HOCKEY",                             label: "Всі хокейні ліги", exact: true },
-      { href: "/catalog/leagues/NHL",                    label: "NHL", badge: "🇺🇸", exact: true },
-      { href: "/catalog/leagues/SHL",                    label: "SHL", badge: "🇸🇪", exact: true },
-      { href: "/catalog/leagues/Liiga",                  label: "Liiga", badge: "🇫🇮", exact: true },
+      { href: "/catalog/leagues?sport=HOCKEY",                 label: "Всі хокейні ліги", exact: true },
+      { href: "/catalog/leagues/NHL",                          label: "NHL",              exact: true },
+      { href: "/catalog/leagues/SHL",                          label: "SHL",              exact: true },
     ],
   },
   {
-    label: "Теніс 🎾",
-    defaultOpen: false,
+    label: "🎾 Теніс",
+    defaultOpen: true,
     color: "#f59e0b",
     items: [
-      { href: "/catalog/leagues?sport=TENNIS",                             label: "Всі тенісні тури", exact: true },
-      { href: "/catalog/leagues/ATP%20Masters%201000",       label: "ATP Masters", badge: "🏆", exact: true },
-      { href: "/catalog/leagues/Grand%20Slam",             label: "Grand Slam",  badge: "⭐", exact: true },
+      { href: "/catalog/leagues?sport=TENNIS",                 label: "Всі тенісні ліги",  exact: true },
+      { href: "/catalog/leagues/ATP%20Masters%201000",         label: "ATP Masters",        exact: true },
+      { href: "/catalog/leagues/Grand%20Slam",                 label: "Grand Slam",         exact: true },
     ],
   },
 ];
 
-// ─── Helper: check if a sidebar item is active ───────────────────────────────
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 function useIsItemActive(item: SidebarSection["items"][0]) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
   const [itemPath, itemQuery] = item.href.split("?");
   const currentQuery = searchParams.toString();
   const normalizedCurrent = currentQuery ? `${pathname}?${currentQuery}` : pathname;
   const normalizedItem    = itemQuery    ? `${itemPath}?${itemQuery}`     : itemPath;
-
-  if (item.exact) {
-    return normalizedCurrent === normalizedItem;
-  }
+  if (item.exact) return normalizedCurrent === normalizedItem;
   return pathname.startsWith(itemPath);
 }
 
 function SidebarLink({ item, accentColor }: { item: SidebarSection["items"][0]; accentColor: string }) {
   const isActive = useIsItemActive(item);
-
   return (
     <li className="-ml-px">
       <Link
@@ -108,24 +133,21 @@ function SidebarLink({ item, accentColor }: { item: SidebarSection["items"][0]; 
           border-l transition-all duration-150 rounded-r-md
           ${isActive
             ? "border-[--accent] text-white font-semibold bg-white/5"
-            : "border-transparent text-white/45 hover:text-white hover:border-white/20 hover:bg-white/3"
+            : "border-transparent text-white/45 hover:text-white hover:border-white/20 hover:bg-white/[0.03]"
           }
         `}
         style={{ "--accent": accentColor } as React.CSSProperties}
       >
         <span>{item.label}</span>
-        {item.badge && (
-          <span className="text-[10px] opacity-60">{item.badge}</span>
-        )}
+        {item.badge && <span className="text-[10px] opacity-60">{item.badge}</span>}
       </Link>
     </li>
   );
 }
 
 function CollapseSection({ section }: { section: SidebarSection }) {
-  const [open, setOpen] = useState(section.defaultOpen ?? false);
+  const [open, setOpen] = useState(section.defaultOpen ?? true);
   const accentColor = section.color ?? "#ee2e24";
-
   return (
     <div className="space-y-0.5">
       <button
@@ -133,14 +155,9 @@ function CollapseSection({ section }: { section: SidebarSection }) {
         className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-white/30 hover:text-white/60 transition-colors rounded-lg hover:bg-white/4 group"
       >
         <span>{section.label}</span>
-        <ChevronDown
-          className={`h-3 w-3 transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
-        />
+        <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
       </button>
-
-      <div
-        className={`overflow-hidden transition-all duration-200 ${open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
-      >
+      <div className={`overflow-hidden transition-all duration-200 ${open ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"}`}>
         <ul className="flex flex-col border-l border-white/10 ml-3">
           {section.items.map((item) => (
             <SidebarLink key={item.href} item={item} accentColor={accentColor} />
@@ -151,10 +168,114 @@ function CollapseSection({ section }: { section: SidebarSection }) {
   );
 }
 
-// ─── Main Sidebar Component ───────────────────────────────────────────────────
+// ─── Favorites Section ────────────────────────────────────────────────────────
+function FavoritesSection() {
+  const [favs, setFavs] = useState<FavoriteItem[]>([]);
+  const [open, setOpen] = useState(true);
+
+  const reload = useCallback(() => setFavs(getFavorites()), []);
+
+  useEffect(() => {
+    reload();
+    window.addEventListener("favs-changed", reload);
+    return () => window.removeEventListener("favs-changed", reload);
+  }, [reload]);
+
+  const removeFav = (item: FavoriteItem) => {
+    toggleFavorite(item);
+  };
+
+  const teams   = favs.filter(f => f.type === "team");
+  const players = favs.filter(f => f.type === "player");
+
+  return (
+    <div className="space-y-0.5">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[#f59e0b]/80 hover:text-[#f59e0b] transition-colors rounded-lg hover:bg-white/4 group"
+      >
+        <span className="flex items-center gap-1.5">
+          <Star className="h-3 w-3" /> Обране
+          {favs.length > 0 && (
+            <span className="bg-[#f59e0b]/20 text-[#f59e0b] text-[9px] font-black px-1.5 py-0.5 rounded-full">
+              {favs.length}
+            </span>
+          )}
+        </span>
+        <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
+      </button>
+
+      <div className={`overflow-hidden transition-all duration-200 ${open ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"}`}>
+        {favs.length === 0 ? (
+          <div className="mx-3 px-3 py-3 rounded-xl border border-dashed border-white/10 flex flex-col items-center gap-1.5 text-center">
+            <Heart className="h-4 w-4 text-white/15" />
+            <p className="text-[11px] text-white/25 leading-tight">Додайте команди або гравців до обраного</p>
+          </div>
+        ) : (
+          <div className="ml-3 border-l border-white/10 overflow-y-auto max-h-[320px] scrollbar-thin">
+            {teams.length > 0 && (
+              <div>
+                <p className="pl-3 pt-1 pb-0.5 text-[9px] font-black tracking-widest text-white/20 uppercase">Команди</p>
+                {teams.map(f => (
+                  <div key={f.id} className="flex items-center gap-1.5 pl-4 pr-2 py-1 hover:bg-white/5 rounded-r-md group">
+                    <Link
+                      href={`/catalog/teams/${f.id}`}
+                      className="flex items-center gap-1.5 flex-1 min-w-0 no-underline text-white/60 hover:text-white transition-colors text-xs truncate"
+                    >
+                      {f.logo ? (
+                        <img src={f.logo} alt="" className="w-4 h-4 object-contain flex-shrink-0" />
+                      ) : (
+                        <div className="w-4 h-4 rounded bg-white/10 flex items-center justify-center flex-shrink-0 text-[8px] font-black">{f.name[0]}</div>
+                      )}
+                      <span className="truncate">{f.name}</span>
+                    </Link>
+                    <button
+                      onClick={() => removeFav(f)}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-white/30 hover:text-[#ee2e24]"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {players.length > 0 && (
+              <div>
+                <p className="pl-3 pt-2 pb-0.5 text-[9px] font-black tracking-widest text-white/20 uppercase">Гравці</p>
+                {players.map(f => (
+                  <div key={f.id} className="flex items-center gap-1.5 pl-4 pr-2 py-1 hover:bg-white/5 rounded-r-md group">
+                    <Link
+                      href={f.teamId ? `/catalog/teams/${f.teamId}/players/${f.id}` : "#"}
+                      className="flex items-center gap-1.5 flex-1 min-w-0 no-underline text-white/60 hover:text-white transition-colors text-xs truncate"
+                    >
+                      {f.logo ? (
+                        <img src={f.logo} alt="" className="w-4 h-4 object-contain rounded-full flex-shrink-0" />
+                      ) : (
+                        <UserCircle2 className="w-4 h-4 text-white/20 flex-shrink-0" />
+                      )}
+                      <span className="truncate">{f.name}</span>
+                    </Link>
+                    <button
+                      onClick={() => removeFav(f)}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-white/30 hover:text-[#ee2e24]"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Sidebar ─────────────────────────────────────────────────────────────
 export function CatalogSidebar() {
   return (
-    <aside className="sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto w-56 flex-shrink-0 hidden lg:flex flex-col gap-1 py-6 pr-4 border-r border-white/5">
+    <aside className="sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto w-56 flex-shrink-0 hidden lg:flex flex-col gap-1 py-6 pr-4 border-r border-white/5 scrollbar-thin">
       {/* Logo */}
       <div className="mb-4 px-3">
         <Link href="/" className="flex items-center gap-2 group no-underline">
@@ -177,6 +298,13 @@ export function CatalogSidebar() {
         <span className="ml-auto text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded">⌘K</span>
       </Link>
 
+      {/* Favorites */}
+      <Suspense fallback={null}>
+        <FavoritesSection />
+      </Suspense>
+
+      <div className="border-t border-white/5 my-2 mx-3" />
+
       {/* Sections */}
       <Suspense fallback={null}>
         <div className="space-y-1">
@@ -186,19 +314,10 @@ export function CatalogSidebar() {
         </div>
       </Suspense>
 
-      {/* Favourites stub */}
-      <div className="mt-4 mx-3 px-3 py-3 rounded-xl border border-dashed border-white/10 flex items-center gap-2">
-        <Star className="h-3.5 w-3.5 text-[#f59e0b]" />
-        <span className="text-xs text-white/30">Вибрані команди</span>
-      </div>
-
       {/* Bottom links */}
       <div className="mt-auto pt-4 border-t border-white/5 px-3 space-y-1">
         <p className="text-[10px] text-white/20 uppercase tracking-widest font-bold mb-2">Каталог v1.0</p>
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-xs text-white/30 hover:text-white/60 transition-colors no-underline"
-        >
+        <Link href="/" className="flex items-center gap-2 text-xs text-white/30 hover:text-white/60 transition-colors no-underline">
           <Home className="h-3 w-3" /> Головна
         </Link>
       </div>
