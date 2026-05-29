@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Home, Search, Trophy, Users, ChevronRight } from "lucide-react";
 import "./catalog.css";
 import { CatalogSidebar } from "@/components/catalog/CatalogSidebar";
+import { CatalogHeaderControls } from "@/components/catalog/CatalogHeaderControls";
 
 export const metadata: Metadata = {
   title: "Каталог — Ліги, Команди, Гравці",
@@ -51,14 +52,7 @@ export default function CatalogLayout({
               </div>
             </div>
 
-            <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Швидкий пошук…"
-                className="search-glass pl-9 pr-4 py-2 text-sm w-56"
-              />
-            </div>
+            <CatalogHeaderControls />
           </div>
         </div>
       </header>

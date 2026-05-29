@@ -288,16 +288,6 @@ export function CatalogSidebar() {
         </Link>
       </div>
 
-      {/* Search pill */}
-      <Link
-        href="/search"
-        className="mx-3 mb-3 flex items-center gap-2 px-3 py-2 rounded-lg border border-white/8 bg-white/4 text-white/30 text-xs hover:bg-white/8 hover:text-white/60 transition-all no-underline group"
-      >
-        <Search className="h-3 w-3 group-hover:text-white/60" />
-        <span>Пошук...</span>
-        <span className="ml-auto text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded">⌘K</span>
-      </Link>
-
       {/* Favorites */}
       <Suspense fallback={null}>
         <FavoritesSection />
