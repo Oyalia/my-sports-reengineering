@@ -214,7 +214,7 @@ export async function getTeamById(id: string) {
             weight: true,
             marketValue: true,
             image: true,
-            // ← extendedData excluded here (loaded only on individual player page)
+            extendedData: true, // needed for transfers tab
           },
           orderBy: [
             { position: "asc" },

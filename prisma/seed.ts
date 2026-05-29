@@ -40,33 +40,133 @@ const generateMarketValueHistory = (currentValue: number, age: number) => {
   return history;
 };
 
-// ─── Fake Transfers & Injuries Generators ──────────────────────────────────────
-const generateInjuries = () => {
-  const injuries = [];
-  const count = r(0, 3);
-  const types = ["Розтягнення зв'язок", "Травма коліна", "Забій", "Застуда", "М'язовий спазм", "Перелом"];
-  for (let i = 0; i < count; i++) {
-    injuries.push({
-      type: faker.helpers.arrayElement(types),
-      durationDays: r(3, 40),
-      date: `${faker.helpers.arrayElement(["01", "12", "23", "15"])}.${faker.helpers.arrayElement(["03", "05", "08", "11"])}.202${r(1, 4)}`
-    });
-  }
-  return injuries;
+// ─── Realistic Injury Types ────────────────────────────────────────────────────
+const INJURY_TYPES = [
+  { name: "Розтягнення зв'язок гомілкостопу", severity: "medium", minDays: 14, maxDays: 35 },
+  { name: "Травма підколінного сухожилля", severity: "high", minDays: 21, maxDays: 56 },
+  { name: "Розрив хрестоподібних зв'язок", severity: "critical", minDays: 180, maxDays: 365 },
+  { name: "М'язовий розтяг стегна", severity: "medium", minDays: 10, maxDays: 28 },
+  { name: "Забій ребер", severity: "low", minDays: 5, maxDays: 14 },
+  { name: "Перелом плесневої кістки", severity: "high", minDays: 35, maxDays: 70 },
+  { name: "М'язовий спазм спини", severity: "low", minDays: 3, maxDays: 10 },
+  { name: "Забій гомілки", severity: "low", minDays: 5, maxDays: 14 },
+  { name: "Травма паху", severity: "medium", minDays: 14, maxDays: 28 },
+  { name: "Струс мозку", severity: "medium", minDays: 7, maxDays: 21 },
+  { name: "Вивих плеча", severity: "medium", minDays: 21, maxDays: 42 },
+  { name: "Розтягнення м'язів литки", severity: "low", minDays: 7, maxDays: 21 },
+];
+
+const SEVERITY_COLOR: Record<string, string> = {
+  low: "#10b981",
+  medium: "#f59e0b",
+  high: "#ee2e24",
+  critical: "#7c3aed"
 };
 
-const generateTransfers = (teamName: string) => {
-  const transfers = [];
-  const count = r(1, 3);
+const generateInjuries = () => {
+  const count = r(0, 4);
+  if (count === 0) return [];
+  const injuries = [];
   for (let i = 0; i < count; i++) {
-    transfers.push({
-      from: faker.helpers.arrayElement(["ФК Юність", "Спортінг", "Динамо", "Шахтар", "Академія", "Вільний агент"]),
-      to: teamName,
-      fee: r(1, 5) === 1 ? "Безкоштовно" : `€${r(1, 50)}M`,
-      date: `${faker.helpers.arrayElement(["01", "15", "31"])}.0${faker.helpers.arrayElement(["7", "8", "1"])}.202${r(0, 4)}`
+    const inj = faker.helpers.arrayElement(INJURY_TYPES);
+    const durationDays = r(inj.minDays, inj.maxDays);
+    const year = r(2020, 2025);
+    const month = String(r(1, 12)).padStart(2, '0');
+    const day = String(r(1, 28)).padStart(2, '0');
+    injuries.push({
+      type: inj.name,
+      severity: inj.severity,
+      severityColor: SEVERITY_COLOR[inj.severity],
+      durationDays,
+      date: `${day}.${month}.${year}`,
+      status: i === 0 && Math.random() > 0.7 ? 'active' : 'recovered',
+      bodyPart: inj.name.split(' ').slice(-1)[0],
     });
   }
-  return transfers;
+  return injuries.sort((a, b) => b.date.split('.').reverse().join('').localeCompare(a.date.split('.').reverse().join('')));
+};
+
+// ─── Club Pool for transfers ────────────────────────────────────────────────────
+const CLUB_POOL = [
+  "Manchester City", "Arsenal", "Liverpool", "Chelsea", "Tottenham",
+  "Real Madrid", "Barcelona", "Atlético Madrid", "Sevilla", "Valencia",
+  "Bayern Munich", "Borussia Dortmund", "RB Leipzig", "Leverkusen",
+  "PSG", "Marseille", "Lyon", "Monaco",
+  "Juventus", "Inter Milan", "AC Milan", "Napoli", "Roma",
+  "Ajax", "PSV", "Porto", "Benfica", "Sporting CP",
+  "Динамо Київ", "Шахтар Донецьк",
+  "Академія", "Вільний агент", "Оренда",
+];
+
+const generateTransfers = (teamName: string) => {
+  const count = r(2, 5);
+  const transfers = [];
+  let currentTeam = teamName;
+  for (let i = 0; i < count; i++) {
+    const fromPool = CLUB_POOL.filter(c => c !== currentTeam);
+    const from = i === 0 ? faker.helpers.arrayElement(['Академія', 'Вільний агент', 'Молодіжна ліга']) : faker.helpers.arrayElement(fromPool);
+    const feeRoll = r(1, 10);
+    let fee: string;
+    if (feeRoll <= 2) fee = 'Вільний агент';
+    else if (feeRoll <= 4) fee = 'Оренда';
+    else {
+      const amount = r(1, 80);
+      fee = amount < 1 ? `€${r(100, 900)}K` : `€${amount}M`;
+    }
+    const year = r(2015, 2025);
+    const month = faker.helpers.arrayElement(['01','07','08']);
+    const day = faker.helpers.arrayElement(['01','15','31']);
+    transfers.push({
+      season: `${year}/${String(year + 1).slice(2)}`,
+      date: `${day}.${month}.${year}`,
+      from,
+      to: currentTeam,
+      fee,
+      type: fee === 'Оренда' ? 'loan' : fee === 'Вільний агент' ? 'free' : 'transfer',
+    });
+    currentTeam = from;
+  }
+  return transfers.sort((a, b) => b.season.localeCompare(a.season));
+};
+
+// ─── Real Hardcoded Transfers for Top Players ──────────────────────────────────
+const REAL_TRANSFERS: Record<string, any[]> = {
+  "Erling Haaland": [
+    { season: "2022/23", date: "01.07.2022", from: "Borussia Dortmund", to: "Manchester City", fee: "€60M", type: "transfer" },
+    { season: "2020/21", date: "20.01.2020", from: "RB Salzburg", to: "Borussia Dortmund", fee: "€20M", type: "transfer" },
+    { season: "2019/20", date: "01.07.2019", from: "Молдe FK", to: "RB Salzburg", fee: "€3M", type: "transfer" },
+  ],
+  "Kevin De Bruyne": [
+    { season: "2015/16", date: "30.08.2015", from: "VfL Wolfsburg", to: "Manchester City", fee: "€76.6M", type: "transfer" },
+    { season: "2014/15", date: "03.01.2014", from: "Chelsea", to: "VfL Wolfsburg", fee: "€21.5M", type: "transfer" },
+    { season: "2012/13", date: "01.01.2012", from: "RC Genk", to: "Chelsea", fee: "€9M", type: "transfer" },
+  ],
+  "Bukayo Saka": [
+    { season: "2019/20", date: "01.07.2019", from: "Arsenal Academy", to: "Arsenal", fee: "Академія", type: "free" },
+    { season: "2023/24", date: "15.06.2023", from: "Arsenal", to: "Arsenal", fee: "Продовження контракту", type: "renewal" },
+  ],
+  "Martin Ødegaard": [
+    { season: "2021/22", date: "09.08.2021", from: "Real Madrid", to: "Arsenal", fee: "€35M", type: "transfer" },
+    { season: "2020/21", date: "26.01.2021", from: "Real Madrid", to: "Arsenal", fee: "Оренда", type: "loan" },
+    { season: "2015/16", date: "23.01.2015", from: "Strømsgodset", to: "Real Madrid", fee: "€3M", type: "transfer" },
+  ],
+  "Vinicius Junior": [
+    { season: "2018/19", date: "01.07.2018", from: "Flamengo", to: "Real Madrid", fee: "€45M", type: "transfer" },
+  ],
+  "Jude Bellingham": [
+    { season: "2023/24", date: "14.06.2023", from: "Borussia Dortmund", to: "Real Madrid", fee: "€103M", type: "transfer" },
+    { season: "2020/21", date: "20.07.2020", from: "Birmingham City", to: "Borussia Dortmund", fee: "€25M", type: "transfer" },
+  ],
+  "Lamine Yamal": [
+    { season: "2023/24", date: "01.07.2023", from: "Barcelona B", to: "Barcelona", fee: "Академія", type: "free" },
+  ],
+  "Robert Lewandowski": [
+    { season: "2022/23", date: "19.07.2022", from: "Bayern Munich", to: "Barcelona", fee: "€45M", type: "transfer" },
+    { season: "2014/15", date: "01.07.2014", from: "Borussia Dortmund", to: "Bayern Munich", fee: "Вільний агент", type: "free" },
+  ],
+  "Pedri": [
+    { season: "2020/21", date: "03.08.2020", from: "Las Palmas", to: "Barcelona", fee: "€5M", type: "transfer" },
+  ],
 };
 
 // ─── Sport-specific attributes ─────────────────────────────────────────────────
@@ -580,7 +680,10 @@ async function main() {
               detailedAttributes: generateDetailedAttributes(sportType, position),
               marketValueHistory: generateMarketValueHistory(currentValue, age),
               injuries: generateInjuries(),
-              transfers: generateTransfers(teamName),
+              transfers: REAL_TRANSFERS[fullName] ?? generateTransfers(teamName),
+              achievements: r(0, 1) === 1 ? [] : [
+                faker.helpers.arrayElement(['Чемпіон ліги', 'Кубок країни', 'Суперкубок', 'Ліга чемпіонів', 'Найкращий гравець місяця']),
+              ].filter(Boolean),
             },
           });
 

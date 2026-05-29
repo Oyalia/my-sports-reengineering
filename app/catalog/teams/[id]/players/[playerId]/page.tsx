@@ -617,22 +617,147 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
       </div>
       )}
 
-      {/* NEWS / TRANSFERS / INJURIES TABS */}
-      {["news", "transfers", "injuries"].includes(currentTab) && (
+      {/* NEWS TAB */}
+      {currentTab === "news" && (
         <div className="glass-card p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/5 min-h-[300px]">
-          {currentTab === "news" && <Newspaper className="h-12 w-12 text-white/20 mb-4" />}
-          {currentTab === "transfers" && <ArrowRightLeft className="h-12 w-12 text-white/20 mb-4" />}
-          {currentTab === "injuries" && <Stethoscope className="h-12 w-12 text-white/20 mb-4" />}
-          
-          <h3 className="text-white font-bold text-lg mb-2">
-            {currentTab === "news" ? "Останні новини про гравця" : 
-             currentTab === "transfers" ? "Історія трансферів" : "Історія травм"}
-          </h3>
-          <p className="text-white/40 text-sm max-w-sm">
-            Цей розділ наразі порожній. В майбутньому тут будуть автоматично з'являтися актуальні дані для гравця {player.name}.
-          </p>
+          <Newspaper className="h-12 w-12 text-white/20 mb-4" />
+          <h3 className="text-white font-bold text-lg mb-2">Останні новини про гравця</h3>
+          <p className="text-white/40 text-sm max-w-sm">Цей розділ наразі порожній. Новини з'являться автоматично.</p>
         </div>
       )}
+
+      {/* TRANSFERS TAB */}
+      {currentTab === "transfers" && (() => {
+        const transfers: any[] = ext?.transfers ?? [];
+        const TYPE_LABELS: Record<string, { label: string; color: string; bg: string }> = {
+          transfer: { label: "Трансфер", color: "#3b82f6", bg: "#3b82f620" },
+          loan:     { label: "Оренда",   color: "#f59e0b", bg: "#f59e0b20" },
+          free:     { label: "Без компенсації", color: "#10b981", bg: "#10b98120" },
+          renewal:  { label: "Продовження", color: "#8b5cf6", bg: "#8b5cf620" },
+        };
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-2">
+              <ArrowRightLeft className="h-5 w-5 text-[#3b82f6]" />
+              <h2 className="text-white font-bold text-xl">Історія трансферів</h2>
+              <span className="text-white/30 text-sm">({transfers.length} переходів)</span>
+            </div>
+            {transfers.length === 0 ? (
+              <div className="glass-card p-10 text-center border-dashed border-2 border-white/5">
+                <ArrowRightLeft className="h-10 w-10 text-white/10 mb-3 mx-auto" />
+                <p className="text-white/40 text-sm">Трансферна історія відсутня</p>
+              </div>
+            ) : (
+              <div className="glass-card overflow-hidden">
+                <div className="grid grid-cols-[5rem_1fr_1fr_1fr_auto] gap-4 px-5 py-3 border-b border-white/10 text-xs font-bold text-white/30 uppercase tracking-wider">
+                  <span>Сезон</span><span>Звідки</span><span>Куди</span><span>Сума</span><span>Тип</span>
+                </div>
+                {transfers.map((tr: any, i: number) => {
+                  const meta = TYPE_LABELS[tr.type] ?? TYPE_LABELS.transfer;
+                  return (
+                    <div key={i} className="grid grid-cols-[5rem_1fr_1fr_1fr_auto] gap-4 px-5 py-4 border-b border-white/5 last:border-0 items-center hover:bg-white/5 transition-colors">
+                      <div>
+                        <div className="font-bold text-white text-sm">{tr.season}</div>
+                        <div className="text-xs text-white/30">{tr.date}</div>
+                      </div>
+                      <div className="text-white/60 text-sm font-medium truncate">{tr.from}</div>
+                      <div className="text-white text-sm font-bold truncate">{tr.to}</div>
+                      <div className={`text-sm font-black ${tr.fee?.startsWith('€') ? 'text-[#10b981]' : 'text-white/50'}`}>{tr.fee}</div>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
+                            style={{ color: meta.color, backgroundColor: meta.bg, border: `1px solid ${meta.color}40` }}>
+                        {meta.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* INJURIES TAB */}
+      {currentTab === "injuries" && (() => {
+        const injuries: any[] = ext?.injuries ?? [];
+        const activeInj = injuries.filter((inj: any) => inj.status === 'active');
+        const recoveredInj = injuries.filter((inj: any) => inj.status !== 'active');
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-2">
+              <Stethoscope className="h-5 w-5 text-[#ee2e24]" />
+              <h2 className="text-white font-bold text-xl">Історія травм</h2>
+              <span className="text-white/30 text-sm">({injuries.length} записів)</span>
+            </div>
+
+            {injuries.length === 0 ? (
+              <div className="glass-card p-10 text-center border-dashed border-2 border-white/5">
+                <Stethoscope className="h-10 w-10 text-white/10 mb-3 mx-auto" />
+                <p className="text-white/40 text-sm">Гравець не мав серйозних травм</p>
+                <p className="text-[#10b981] text-xs font-bold mt-2">✓ Чиста медична карта</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Active injury banner */}
+                {activeInj.length > 0 && (
+                  <div className="rounded-2xl border border-[#ee2e24]/30 bg-[#ee2e24]/10 p-4 flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-[#ee2e24]/20 border border-[#ee2e24]/30 flex items-center justify-center flex-shrink-0">
+                      <Stethoscope className="h-5 w-5 text-[#ee2e24]" />
+                    </div>
+                    <div>
+                      <div className="text-[#ee2e24] font-black text-sm uppercase tracking-wider">Наразі травмований</div>
+                      <div className="text-white font-bold">{activeInj[0].type}</div>
+                      <div className="text-white/50 text-xs">Орієнтовно {activeInj[0].durationDays} днів відновлення</div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Injury history table */}
+                <div className="glass-card overflow-hidden">
+                  <div className="grid grid-cols-[1fr_auto_auto_auto] gap-4 px-5 py-3 border-b border-white/10 text-xs font-bold text-white/30 uppercase tracking-wider">
+                    <span>Травма</span><span>Дата</span><span>Тривалість</span><span>Статус</span>
+                  </div>
+                  {injuries.map((inj: any, i: number) => (
+                    <div key={i} className="grid grid-cols-[1fr_auto_auto_auto] gap-4 px-5 py-4 border-b border-white/5 last:border-0 items-center hover:bg-white/5 transition-colors">
+                      <div>
+                        <div className="text-white text-sm font-bold">{inj.type}</div>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: inj.severityColor ?? '#6b7280' }} />
+                          <span className="text-xs" style={{ color: inj.severityColor ?? '#6b7280' }}>
+                            {{ low: 'Легка', medium: 'Середня', high: 'Важка', critical: 'Критична' }[inj.severity as string] ?? inj.severity}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-white/40 text-xs whitespace-nowrap">{inj.date}</div>
+                      <div className="text-white/60 text-sm font-medium whitespace-nowrap">{inj.durationDays} дн.</div>
+                      <div>
+                        {inj.status === 'active' ? (
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#ee2e24]/20 text-[#ee2e24] border border-[#ee2e24]/30">Активна</span>
+                        ) : (
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/20">Вилікувано</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Summary stats */}
+                <div className="grid grid-cols-3 gap-4">
+                  {[
+                    { label: "Всього травм", value: injuries.length, color: "#ee2e24" },
+                    { label: "Критичних", value: injuries.filter((inj: any) => inj.severity === 'critical' || inj.severity === 'high').length, color: "#7c3aed" },
+                    { label: "Днів пропущено", value: injuries.reduce((sum: number, inj: any) => sum + (inj.durationDays || 0), 0), color: "#f59e0b" },
+                  ].map(st => (
+                    <div key={st.label} className="glass-card p-4 text-center">
+                      <div className="text-2xl font-black" style={{ color: st.color }}>{st.value}</div>
+                      <div className="text-white/40 text-xs mt-1">{st.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
       </div>
     </div>
   );

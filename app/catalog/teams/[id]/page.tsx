@@ -354,18 +354,94 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
           </div>
         )}
 
-        {/* NEWS / TRANSFERS / FIXTURES / RESULTS TABS */}
-        {["news", "transfers", "fixtures", "results"].includes(currentTab) && (
+        {/* TRANSFERS TAB */}
+        {currentTab === "transfers" && (() => {
+          // Aggregate all player transfers from extendedData
+          const allTransfers: { playerName: string; transfer: any }[] = [];
+          for (const pl of players) {
+            const ext = (pl as any).extendedData as any;
+            const trs: any[] = ext?.transfers ?? [];
+            trs.forEach(t => allTransfers.push({ playerName: pl.name, transfer: t }));
+          }
+          allTransfers.sort((a, b) => b.transfer.season?.localeCompare(a.transfer.season ?? '') ?? 0);
+
+          const TYPE_META: Record<string, { label: string; color: string }> = {
+            transfer: { label: "Трансфер", color: "#3b82f6" },
+            loan:     { label: "Оренда",   color: "#f59e0b" },
+            free:     { label: "Вільний",  color: "#10b981" },
+            renewal:  { label: "Контракт", color: "#8b5cf6" },
+          };
+
+          // Group by season
+          const bySeason: Record<string, typeof allTransfers> = {};
+          for (const item of allTransfers) {
+            const s = item.transfer.season ?? 'Невідомо';
+            if (!bySeason[s]) bySeason[s] = [];
+            bySeason[s].push(item);
+          }
+
+          return (
+            <div className="space-y-6">
+              <div className="flex items-center gap-2 mb-2">
+                <ArrowRightLeft className="h-5 w-5 text-[#3b82f6]" />
+                <h2 className="text-white font-bold text-xl">Трансфери команди</h2>
+                <span className="text-white/30 text-sm">({allTransfers.length} переходів)</span>
+              </div>
+
+              {allTransfers.length === 0 ? (
+                <div className="glass-card p-10 text-center border-dashed border-2 border-white/5">
+                  <ArrowRightLeft className="h-10 w-10 text-white/10 mb-3 mx-auto" />
+                  <p className="text-white/40 text-sm">Трансферна інформація відсутня</p>
+                </div>
+              ) : (
+                Object.entries(bySeason)
+                  .sort(([a], [b]) => b.localeCompare(a))
+                  .slice(0, 8)
+                  .map(([season, items]) => (
+                    <div key={season} className="glass-card overflow-hidden">
+                      <div className="px-5 py-3 bg-white/5 border-b border-white/10 flex items-center gap-2">
+                        <TrendingUp className="h-4 w-4 text-[#3b82f6]" />
+                        <span className="text-white font-bold">Сезон {season}</span>
+                        <span className="text-white/30 text-xs">({items.length} переходів)</span>
+                      </div>
+                      <div>
+                        {items.slice(0, 5).map((item, i) => {
+                          const meta = TYPE_META[item.transfer.type] ?? TYPE_META.transfer;
+                          return (
+                            <div key={i} className="grid grid-cols-[1fr_1.2fr_1.2fr_auto] gap-3 px-5 py-3 border-b border-white/5 last:border-0 items-center hover:bg-white/5 transition-colors text-sm">
+                              <Link href={`/catalog/teams/${team.id}/players/${(players.find(p => p.name === item.playerName) as any)?.id ?? '#'}`} className="text-white font-bold truncate hover:text-[#ee2e24] no-underline transition-colors">
+                                {item.playerName}
+                              </Link>
+                              <div className="text-white/50 truncate flex items-center gap-1.5">
+                                <span className="text-white/20">←</span>
+                                {item.transfer.from}
+                              </div>
+                              <div className="text-[#10b981] font-black text-sm">
+                                {item.transfer.fee}
+                              </div>
+                              <span className="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap border"
+                                    style={{ color: meta.color, borderColor: `${meta.color}40`, backgroundColor: `${meta.color}15` }}>
+                                {meta.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))
+              )}
+            </div>
+          );
+        })()}
+
+        {/* STUBS for other tabs */}
+        {["news", "fixtures", "results"].includes(currentTab) && (
           <div className="glass-card p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/5 min-h-[300px]">
             {currentTab === "news" && <Newspaper className="h-12 w-12 text-white/20 mb-4" />}
-            {currentTab === "transfers" && <ArrowRightLeft className="h-12 w-12 text-white/20 mb-4" />}
             {currentTab === "fixtures" && <Calendar className="h-12 w-12 text-white/20 mb-4" />}
             {currentTab === "results" && <History className="h-12 w-12 text-white/20 mb-4" />}
-            
             <h3 className="text-white font-bold text-lg mb-2">
-              {currentTab === "news" ? "Останні новини" : 
-               currentTab === "transfers" ? "Трансфери" : 
-               currentTab === "fixtures" ? "Розклад матчів" : "Результати"}
+              {currentTab === "news" ? "Останні новини" : currentTab === "fixtures" ? "Розклад матчів" : "Результати"}
             </h3>
             <p className="text-white/40 text-sm max-w-sm">
               Цей розділ наразі порожній. В майбутньому тут будуть автоматично з'являтися актуальні дані з Flashscore API.
