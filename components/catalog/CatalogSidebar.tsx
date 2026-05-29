@@ -285,17 +285,6 @@ function FavoritesSection() {
 export function CatalogSidebar() {
   return (
     <aside className="sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto w-56 flex-shrink-0 hidden lg:flex flex-col gap-1 py-6 pr-4 border-r border-white/5 scrollbar-thin">
-      {/* Logo */}
-      <div className="mb-4 px-3">
-        <Link href="/" className="flex items-center gap-2 group no-underline">
-          <div className="w-6 h-6 rounded-md bg-[#ee2e24] flex items-center justify-center">
-            <Zap className="h-3.5 w-3.5 text-white" />
-          </div>
-          <span className="text-white font-black text-sm tracking-tight">
-            MY<span className="text-[#ee2e24]">SPORTS</span>
-          </span>
-        </Link>
-      </div>
 
       {/* Favorites */}
       <Suspense fallback={null}>
