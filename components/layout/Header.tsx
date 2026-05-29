@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import {
   Moon, Sun, Search, Menu, LogIn, Bell, ChevronDown, X,
   FileText, Activity, Award, Star, Settings, HelpCircle,
-  ChevronRight, Info, Crosshair, Zap
+  ChevronRight, Info, Crosshair, Zap, Home
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CatalogHeaderControls } from "@/components/catalog/CatalogHeaderControls";
 
 // ── Side Menu ──────────────────────────────────────────────────
 function SideMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -180,85 +181,53 @@ export function Header() {
 
   return (
     <>
-      <header className="fs-header sticky top-0 z-50 w-full">
-        <div className="fs-header-inner flex items-center justify-between px-4 h-14">
+      <header className="fs-header sticky top-0 z-50 w-full bg-[#001e28]">
+        <div className="fs-header-inner flex items-center justify-between px-4 h-16 max-w-screen-2xl mx-auto">
+          
+          {/* ── Left side: Logo & Sports Nav ── */}
+          <div className="flex items-center gap-8">
+            {/* ── Logo ── */}
+            <Link href="/" className="flex items-center gap-2 no-underline group">
+              <div className="w-8 h-8 rounded-lg bg-[#ee2e24] flex items-center justify-center transition-transform group-hover:scale-105">
+                <Home className="h-4 w-4 text-white" />
+              </div>
+              <span className="text-white font-black text-xl tracking-tight hidden sm:block">
+                MY<span className="text-[#ee2e24]">SPORTS</span>
+              </span>
+            </Link>
 
-          {/* ── Logo ── */}
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9">
-              <svg viewBox="0 0 36 36" fill="none" className="w-9 h-9">
-                <rect width="36" height="36" rx="8" fill="#ee2e24" />
-                <path
-                  d="M6 26V10l6 8 6-8v16M24 10v16M24 18h6M30 10v16"
-                  stroke="white"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <span className="text-white font-black text-xl tracking-tight">
-              MY<span className="text-[#ee2e24]">SPORTS</span>
-            </span>
+            {/* ── Main Sports Navigation ── */}
+            <nav className="hidden lg:flex items-center gap-1">
+              <Link href="/catalog/leagues?sport=FOOTBALL" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                ⚽ Футбол
+              </Link>
+              <Link href="/catalog/leagues?sport=BASKETBALL" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                🏀 Баскетбол
+              </Link>
+              <Link href="/catalog/leagues?sport=HOCKEY" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                🏒 Хокей
+              </Link>
+              <Link href="/catalog/leagues?sport=TENNIS" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                🎾 Теніс
+              </Link>
+            </nav>
           </div>
 
           {/* ── Right Controls ── */}
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-2">
+            <CatalogHeaderControls />
 
-            <Button variant="ghost" size="icon"
-              className="text-white/80 hover:text-white hover:bg-white/10"
-              aria-label="Пошук" id="header-search-btn">
-              <Search className="h-5 w-5" />
-            </Button>
-
-            <Button variant="ghost" size="icon"
-              className="text-white/80 hover:text-white hover:bg-white/10"
-              aria-label="Сповіщення" id="header-notifications-btn">
-              <Bell className="h-5 w-5" />
-            </Button>
-
-            <Button variant="ghost" size="icon"
-              onClick={toggleTheme}
-              className="text-white/80 hover:text-white hover:bg-white/10"
-              aria-label={theme === "dark" ? "Увімкнути світлу тему" : "Увімкнути темну тему"}
-              id="theme-toggle-btn">
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
-
-            {/* Login / Profile */}
-            {status === "loading" ? (
-              <div className="w-8 h-8 rounded-full bg-white/10 animate-pulse ml-1" />
-            ) : session ? (
-              <Link href="/dashboard" className="ml-1">
-                <Button variant="ghost" className="text-white/80 hover:text-white hover:bg-white/10 gap-2 text-sm font-medium">
-                  {session.user?.image ? (
-                    <img src={session.user.image} alt="Профіль" className="w-5 h-5 rounded-full" />
-                  ) : (
-                    <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center text-[10px] font-bold text-white">
-                      {session.user?.name?.[0]?.toUpperCase() || session.user?.email?.[0]?.toUpperCase() || "U"}
-                    </div>
-                  )}
-                  <span className="hidden sm:inline">{session.user?.name?.split(" ")[0] || "Профіль"}</span>
-                </Button>
-              </Link>
-            ) : (
-              <Link href="/login" className="ml-1">
-                <Button variant="ghost" className="text-white/80 hover:text-white hover:bg-white/10 gap-2 text-sm font-medium" id="login-btn">
-                  <LogIn className="h-4 w-4" />
-                  <span className="hidden sm:inline">ВХІД</span>
-                </Button>
-              </Link>
-            )}
+            <div className="h-6 w-px bg-white/10 mx-1 hidden sm:block" />
 
             {/* Burger — opens side menu */}
             <Button variant="ghost" size="icon"
               onClick={() => setMenuOpen(true)}
-              className="text-white/80 hover:text-white hover:bg-white/10"
+              className="text-white/80 hover:text-white hover:bg-white/10 rounded-full"
               aria-label="Меню"
               aria-expanded={menuOpen}
               aria-controls="side-menu"
               id="header-menu-btn">
-              <Menu className="h-5 w-5" />
+              <Menu className="h-6 w-6" />
             </Button>
           </div>
         </div>

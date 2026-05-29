@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "www.thesportsdb.com" },
       { protocol: "https", hostname: "thesportsdb.com" },
       { protocol: "https", hostname: "static.flashscore.com" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "picsum.photos" },
+      { protocol: "https", hostname: "fastly.picsum.photos" },
     ],
     // Allow SVG from trusted sources
     dangerouslyAllowSVG: true,

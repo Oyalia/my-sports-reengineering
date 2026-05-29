@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import type { NewsArticle } from "@/lib/news-data";
-import { Clock, Eye, Zap, Trophy } from "lucide-react";
+import { Clock, Eye, Zap, Trophy, MessageCircle, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 
 // ── Time helpers ───────────────────────────────────────────────
 function useRelativeTime(iso: string) {
@@ -26,10 +26,11 @@ export function HeroArticle({ article }: { article: NewsArticle }) {
   const relTime = useRelativeTime(article.publishedAt);
 
   return (
-    <article
-      id={`news-hero-${article.id}`}
-      className="group relative h-[440px] md:h-[520px] rounded-xl overflow-hidden cursor-pointer"
-    >
+    <Link href={`/news/${article.id}`} className="block group no-underline">
+      <article
+        id={`news-hero-${article.id}`}
+        className="relative h-[440px] md:h-[520px] rounded-xl overflow-hidden cursor-pointer"
+      >
       <Image
         src={article.image}
         alt={article.title}
@@ -63,12 +64,15 @@ export function HeroArticle({ article }: { article: NewsArticle }) {
           <span className="font-medium text-white/80">{article.author}</span>
           <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{relTime}</span>
           <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{formatViews(article.views)}</span>
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-1"><Heart className="h-3 w-3" />{Math.floor(article.views / 150)}</span>
+          <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" />{Math.floor(article.views / 300)}</span>
+          <span className="flex items-center gap-1 hidden sm:flex">
             <Clock className="h-3 w-3" />{article.readTime} хв читання
           </span>
         </div>
       </div>
     </article>
+    </Link>
   );
 }
 
@@ -79,14 +83,15 @@ export function NewsCard({ article, size = "md" }: { article: NewsArticle; size?
   const isSm = size === "sm";
 
   return (
-    <article
-      id={`news-card-${article.id}`}
-      className={cn(
-        "group rounded-xl overflow-hidden bg-card border border-border/50 cursor-pointer",
-        "transition-all duration-300 hover:border-[#ee2e24]/30 hover:shadow-lg hover:shadow-[#ee2e24]/5",
-        "hover:-translate-y-0.5"
-      )}
-    >
+    <Link href={`/news/${article.id}`} className="block group no-underline h-full">
+      <article
+        id={`news-card-${article.id}`}
+        className={cn(
+          "h-full rounded-xl overflow-hidden bg-card border border-border/50 cursor-pointer",
+          "transition-all duration-300 hover:border-[#ee2e24]/30 hover:shadow-lg hover:shadow-[#ee2e24]/5",
+          "hover:-translate-y-0.5 flex flex-col"
+        )}
+      >
       {/* Image */}
       <div className={cn("relative overflow-hidden", isSm ? "h-36" : isLg ? "h-52" : "h-44")}>
         <Image
@@ -127,15 +132,17 @@ export function NewsCard({ article, size = "md" }: { article: NewsArticle; size?
             {article.excerpt}
           </p>
         )}
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-          <span className="font-medium">{article.author}</span>
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{relTime}</span>
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-auto pt-2">
+          <span className="font-medium truncate mr-2">{article.author}</span>
+          <div className="flex items-center gap-2.5 shrink-0">
             <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{formatViews(article.views)}</span>
+            <span className="flex items-center gap-1"><Heart className="h-3 w-3" />{Math.floor(article.views / 150)}</span>
+            <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" />{Math.floor(article.views / 300)}</span>
           </div>
         </div>
       </div>
     </article>
+    </Link>
   );
 }
 
@@ -144,10 +151,11 @@ export function NewsListItem({ article }: { article: NewsArticle }) {
   const relTime = useRelativeTime(article.publishedAt);
 
   return (
-    <article
-      id={`news-list-${article.id}`}
-      className="group flex gap-3 p-3 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors border-b border-border/40 last:border-0"
-    >
+    <Link href={`/news/${article.id}`} className="block group no-underline border-b border-border/40 last:border-0">
+      <article
+        id={`news-list-${article.id}`}
+        className="flex gap-3 p-3 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+      >
       <div className="relative w-20 h-14 rounded-md overflow-hidden shrink-0">
         <Image src={article.image} alt={article.title} fill sizes="80px" className="object-cover" />
       </div>
@@ -165,9 +173,11 @@ export function NewsListItem({ article }: { article: NewsArticle }) {
         </h4>
         <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" />{relTime}</span>
-          <span className="flex items-center gap-0.5"><Eye className="h-2.5 w-2.5" />{formatViews(article.views)}</span>
+          <span className="flex items-center gap-0.5"><Heart className="h-2.5 w-2.5" />{Math.floor(article.views / 150)}</span>
+          <span className="flex items-center gap-0.5"><MessageCircle className="h-2.5 w-2.5" />{Math.floor(article.views / 300)}</span>
         </div>
       </div>
     </article>
+    </Link>
   );
 }

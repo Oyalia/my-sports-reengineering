@@ -16,7 +16,6 @@ export function NewsFeed() {
     { id: "basketball",icon: Activity, label: "Баскетбол" },
     { id: "tennis",    icon: Crosshair, label: "Теніс" },
     { id: "hockey",    icon: Activity, label: "Хокей" },
-    { id: "formula1",  icon: Zap, label: "Формула 1" },
     { id: "transfers", icon: Repeat, label: "Трансфери" },
   ];
 
