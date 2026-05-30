@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Search, Command, LogIn, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GlobalSearch } from "@/components/global/GlobalSearch";
 
 export function CatalogHeaderControls() {
   const { data: session, status } = useSession();
@@ -16,24 +17,7 @@ export function CatalogHeaderControls() {
 
   return (
     <div className="flex items-center gap-4">
-      {/* Search Command Trigger (Apple Style) */}
-      <button 
-        className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-white/50 hover:text-white/80 transition-all duration-300 min-w-[240px]"
-        onClick={() => { /* Here we'd open a dialog in a real implementation */ }}
-      >
-        <Search className="h-4 w-4 shrink-0" />
-        <span className="text-sm">Швидкий пошук...</span>
-        <div className="ml-auto flex items-center gap-1 opacity-70">
-          <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-[10px] font-sans font-semibold flex items-center gap-0.5">
-            {isMac ? <Command className="h-3 w-3" /> : "Ctrl"} K
-          </kbd>
-        </div>
-      </button>
-
-      {/* Mobile search icon */}
-      <button className="md:hidden p-2 text-white/60 hover:text-white">
-        <Search className="h-5 w-5" />
-      </button>
+      <GlobalSearch />
 
       <div className="h-5 w-px bg-white/10 mx-1 hidden sm:block" />
 
