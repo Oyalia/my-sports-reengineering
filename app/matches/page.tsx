@@ -13,7 +13,7 @@ export const metadata = {
 };
 
 interface PageProps {
-  searchParams: Promise<{ date?: string; status?: string; sport?: string }>;
+  searchParams: Promise<{ date?: string; status?: string; sport?: string; league?: string }>;
 }
 
 /**
@@ -24,7 +24,7 @@ interface PageProps {
  */
 export default async function MatchesPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const { date, status, sport } = params;
+  const { date, status, sport, league } = params;
 
   return (
     <div className="flex flex-col min-h-screen bg-[#00131b]">
@@ -46,7 +46,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
           {/* Server Component: fetches from DB based on URL params */}
           <ScrollArea className="flex-1">
             <Suspense
-              key={`${date}-${status}-${sport}`}
+              key={`${date}-${status}-${sport}-${league}`}
               fallback={
                 <div className="flex items-center justify-center py-20 gap-3 text-white/30">
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -54,7 +54,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
                 </div>
               }
             >
-              <ScheduleFeed date={date} status={status === "all" ? undefined : status} sport={sport} />
+              <ScheduleFeed date={date} status={status === "all" ? undefined : status} sport={sport} league={league} />
             </Suspense>
           </ScrollArea>
         </main>

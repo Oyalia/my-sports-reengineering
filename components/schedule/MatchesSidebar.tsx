@@ -55,14 +55,27 @@ export function MatchesSidebar({ activeSport }: { activeSport: string }) {
             <Pin className="h-3 w-3 text-[#ee2e24]" />
             <p className="text-[10px] font-bold text-white/25 uppercase tracking-widest">Закріплені ліги</p>
           </div>
-          {pinnedLeagues.map(league => (
-            <Link key={league.id} href={`/catalog/leagues?q=${encodeURIComponent(league.name)}`}
-              className="flex items-center gap-2.5 px-4 py-2 text-sm text-white/55 hover:text-white hover:bg-white/5 transition-colors group">
-              <span className="text-base leading-none shrink-0">{league.flag}</span>
-              <span className="truncate font-medium flex-1">{league.name}</span>
-              <ChevronRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
-            </Link>
-          ))}
+          {pinnedLeagues.map(league => {
+            const isActive = searchParams.get("league") === league.id;
+            return (
+              <button key={league.id} 
+                onClick={() => {
+                  const p = new URLSearchParams(searchParams.toString());
+                  if (isActive) p.delete("league");
+                  else p.set("league", league.id);
+                  router.push(`${pathname}?${p.toString()}`);
+                }}
+                className={cn(
+                  "w-full flex items-center gap-2.5 px-4 py-2 text-sm transition-colors group",
+                  isActive ? "text-white bg-white/10" : "text-white/55 hover:text-white hover:bg-white/5"
+                )}
+              >
+                <span className="text-base leading-none shrink-0">{league.flag}</span>
+                <span className="truncate font-medium flex-1 text-left">{league.name}</span>
+                <ChevronRight className={cn("h-3.5 w-3.5 transition-opacity shrink-0", isActive ? "opacity-100 text-[#ee2e24]" : "opacity-0 group-hover:opacity-40")} />
+              </button>
+            );
+          })}
 
           <div className="border-t border-white/[0.06] mx-4 my-2" />
 
