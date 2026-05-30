@@ -105,7 +105,12 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
             />
             {team.city && (
               <span className="stat-chip flex items-center gap-1">
-                <MapPin className="h-3 w-3" /> {team.city}
+                {team.country ? (
+                  <Twemoji emoji={getCountryEmoji(team.country)} className="w-3.5 h-3.5" />
+                ) : (
+                  <MapPin className="h-3 w-3" />
+                )}
+                {team.city} {team.country ? `, ${team.country}` : ""}
               </span>
             )}
             {team.stadium && (

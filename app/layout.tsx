@@ -43,7 +43,7 @@ export default function RootLayout({
         <AuthProvider>
           <ThemeProvider>
             <TooltipProvider delayDuration={300}>
-              <div className="flex h-screen overflow-hidden">
+              <div className="flex h-screen w-full overflow-hidden">
                 <Sidebar />
                 <div className="flex-1 overflow-y-auto">
                   {children}

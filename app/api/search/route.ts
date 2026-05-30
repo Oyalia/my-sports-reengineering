@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
           position: true,
           nationality: true,
           team: {
-            select: { name: true, logo: true },
+            select: { id: true, name: true, logo: true },
           },
         },
       }),
@@ -73,7 +73,7 @@ export async function GET(req: NextRequest) {
         title: p.name,
         subtitle: p.team?.name ? `${p.position} · ${p.team.name}` : p.position,
         image: p.image ?? p.team?.logo,
-        href: `/catalog/players/${p.id}`,
+        href: p.team?.id ? `/catalog/teams/${p.team.id}/players/${p.id}` : "#",
       })),
     ];
 

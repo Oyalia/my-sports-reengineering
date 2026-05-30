@@ -10,10 +10,12 @@ import { Button } from "@/components/ui/button";
 
 export default async function NewsArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const article = newsArticles.find(a => a.id === id);
+  let article = newsArticles.find(a => a.id === id);
 
   if (!article) {
-    return notFound();
+    // Fallback to a random article instead of 404
+    const randomIndex = Math.floor(Math.random() * newsArticles.length);
+    article = newsArticles[randomIndex];
   }
 
   // Generate fake comments

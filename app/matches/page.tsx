@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
-import { LiveTicker } from "@/components/news/LiveTicker";
 import { ScheduleControls } from "@/components/schedule/ScheduleControls";
 import ScheduleFeed from "@/components/schedule/ScheduleFeed";
-import { MatchesSidebar } from "@/components/schedule/MatchesSidebar";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { CatalogSidebar } from "@/components/catalog/CatalogSidebar";
 import { Loader2 } from "lucide-react";
+import "@/app/catalog/catalog.css";
 
 export const metadata = {
   title: "Live матчі та розклад — MySports UA",
@@ -27,24 +26,27 @@ export default async function MatchesPage({ searchParams }: PageProps) {
   const { date, status, sport, league } = params;
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#00131b]">
+    <div className="catalog-bg min-h-screen relative overflow-hidden">
       <Header />
-      <LiveTicker />
 
-      <div className="flex flex-1 max-w-screen-2xl mx-auto w-full">
+      {/* Left decorative stripes */}
+      <div className="absolute left-0 top-0 bottom-0 w-[calc(50%-700px)] border-r border-white/5 bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:rgba(255,255,255,0.05)] max-lg:hidden z-0 pointer-events-none"></div>
+
+      {/* Right decorative stripes */}
+      <div className="absolute right-0 top-0 bottom-0 w-[calc(50%-700px)] border-l border-white/5 bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:rgba(255,255,255,0.05)] max-lg:hidden z-0 pointer-events-none"></div>
+
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex gap-0 relative z-10">
         {/* Left sidebar */}
-        <Suspense fallback={null}>
-          <MatchesSidebar activeSport={sport ?? "football"} />
-        </Suspense>
+        <CatalogSidebar />
 
-        <main className="flex-1 min-w-0 flex flex-col">
+        <main className="flex-1 min-w-0 py-8 lg:pl-8">
           {/* Client date/filter controls — updates URL → triggers server re-render */}
           <Suspense fallback={null}>
             <ScheduleControls />
           </Suspense>
 
           {/* Server Component: fetches from DB based on URL params */}
-          <ScrollArea className="flex-1">
+          <div className="flex-1 overflow-y-auto">
             <Suspense
               key={`${date}-${status}-${sport}-${league}`}
               fallback={
@@ -56,7 +58,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
             >
               <ScheduleFeed date={date} status={status === "all" ? undefined : status} sport={sport} league={league} />
             </Suspense>
-          </ScrollArea>
+          </div>
         </main>
       </div>
     </div>

@@ -653,7 +653,7 @@ async function main() {
             name: teamName,
             shortName: teamName.replace(/[^A-Za-z ]/g, "").split(" ").map((w: string) => w[0] || "").join("").substring(0, 3).toUpperCase(),
             slug: `${slugBase}-${faker.string.alphanumeric(4)}`,
-            logo: TEAM_LOGOS[teamName] ?? `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(teamName)}&backgroundColor=0d1117,111827&textColor=ffffff&fontSize=38`,
+            logo: `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(teamName)}&backgroundColor=0d1117,111827&shape1Color=3b82f6,10b981,f59e0b,ee2e24`,
             country: "International",
             city: teamName.split(" ")[0],
             leagues: { connect: { id: league.id } },

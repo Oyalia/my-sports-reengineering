@@ -27,9 +27,9 @@ export function MatchesSidebar({ activeSport }: { activeSport: string }) {
   };
 
   return (
-    <aside className="hidden lg:flex flex-col w-[220px] shrink-0 border-r border-white/[0.06] bg-[#001018]">
-      <ScrollArea className="flex-1">
-        <div className="py-3 space-y-1">
+    <aside className="sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto w-56 flex-shrink-0 hidden lg:flex flex-col gap-1 py-6 pr-4 border-r border-white/5 scrollbar-thin">
+      <div className="flex-1 space-y-1">
+        <div className="space-y-1">
           <p className="px-4 pt-1 pb-2 text-[10px] font-bold text-white/25 uppercase tracking-widest">Вид спорту</p>
           {sportsMenu.map(s => {
             const Icon = sportIcons[s.id] ?? Activity;
@@ -83,14 +83,24 @@ export function MatchesSidebar({ activeSport }: { activeSport: string }) {
             <Globe className="h-3 w-3 text-white/25" />
             <p className="text-[10px] font-bold text-white/25 uppercase tracking-widest">Країни</p>
           </div>
-          {["Англія", "Іспанія", "Німеччина", "Італія", "Франція", "Україна", "Португалія", "Нідерланди"].map(c => (
-            <button key={c} className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-white/55 hover:text-white hover:bg-white/5 transition-colors group text-left">
-              <span className="flex-1 truncate font-medium">{c}</span>
+          {[
+            { name: "Англія", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+            { name: "Іспанія", flag: "🇪🇸" },
+            { name: "Німеччина", flag: "🇩🇪" },
+            { name: "Італія", flag: "🇮🇹" },
+            { name: "Франція", flag: "🇫🇷" },
+            { name: "Україна", flag: "🇺🇦" },
+            { name: "Португалія", flag: "🇵🇹" },
+            { name: "Нідерланди", flag: "🇳🇱" }
+          ].map(c => (
+            <button key={c.name} className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-white/55 hover:text-white hover:bg-white/5 transition-colors group text-left">
+              <span className="text-base leading-none shrink-0">{c.flag}</span>
+              <span className="flex-1 truncate font-medium">{c.name}</span>
               <ChevronRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
             </button>
           ))}
         </div>
-      </ScrollArea>
+      </div>
     </aside>
   );
 }

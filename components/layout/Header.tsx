@@ -184,17 +184,8 @@ export function Header() {
       <header className="fs-header sticky top-0 z-50 w-full bg-[#001e28]">
         <div className="fs-header-inner flex items-center justify-between px-4 h-16 max-w-screen-2xl mx-auto">
           
-          {/* ── Left side: Logo & Sports Nav ── */}
+          {/* ── Left side: Sports Nav ── */}
           <div className="flex items-center gap-8">
-            {/* ── Logo ── */}
-            <Link href="/" className="flex items-center gap-2 no-underline group">
-              <div className="w-8 h-8 rounded-lg bg-[#ee2e24] flex items-center justify-center transition-transform group-hover:scale-105">
-                <Home className="h-4 w-4 text-white" />
-              </div>
-              <span className="text-white font-black text-xl tracking-tight hidden sm:block">
-                MY<span className="text-[#ee2e24]">SPORTS</span>
-              </span>
-            </Link>
 
             {/* ── Main Sports Navigation ── */}
             <nav className="hidden lg:flex items-center gap-1">
