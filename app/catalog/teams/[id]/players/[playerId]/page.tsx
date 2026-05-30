@@ -9,7 +9,9 @@ import { SportImage } from "@/components/catalog/SportImage";
 import { FavoriteButton } from "@/components/catalog/FavoriteButton";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
-
+import { Badge } from "@/components/ui/badge";
+import { SportIcon } from "@/components/catalog/SportIcon";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 interface Props {
   params: Promise<{ id: string; playerId: string }>;
   searchParams: Promise<{ tab?: string }>;
@@ -32,7 +34,7 @@ const POSITION_META: Record<
   GOALKEEPER: { label: "ВАР", labelFull: "Воротар", color: "#f59e0b", emoji: "🧤" },
   DEFENDER: { label: "ЗАХ", labelFull: "Захисник", color: "#3b82f6", emoji: "🛡️" },
   MIDFIELDER: { label: "ПІВ", labelFull: "Півзахисник", color: "#10b981", emoji: "⚡" },
-  FORWARD: { label: "НАП", labelFull: "Нападник", color: "#ee2e24", emoji: "⚽" },
+  FORWARD: { label: "НАП", labelFull: "Нападник", color: "#ee2e24", emoji: "🎯" },
   UNKNOWN: { label: "???", labelFull: "Універсал", color: "#6b7280", emoji: "⭐" },
 };
 
@@ -125,47 +127,24 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                   {player.nationality ? <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-5 h-5" /> : "🌍"}
                 </span>
                 {player.team?.logo && (
-                  <SportImage src={player.team.logo} alt="team" fallback="⚽" className="w-6 h-6 object-contain" />
+                  <SportImage src={player.team.logo} alt="team" fallback={<SportIcon sportType="FOOTBALL" className="w-4 h-4 text-white/50" />} className="w-6 h-6 object-contain" />
                 )}
               </div>
             </div>
 
             {/* Avatar */}
             <div className="absolute top-10 w-44 h-44 left-1/2 -translate-x-1/2 z-0">
-               {!player.image ? (
-                  <div
-                    className="w-full h-full rounded-full flex items-center justify-center relative overflow-hidden"
-                    style={{
-                      background: `radial-gradient(circle at 30% 30%, ${position.color}30, ${position.color}08)`,
-                      border: `1px solid ${position.color}20`,
-                      WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
-                      maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
-                    }}
-                  >
-                    {/* Subtle grid pattern */}
-                    <div className="absolute inset-0 opacity-10" style={{
-                      backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px)",
-                      backgroundSize: "12px 12px",
-                    }} />
-                    <span
-                      className="text-7xl font-black tracking-tighter drop-shadow-2xl relative z-10"
-                      style={{ color: `${position.color}CC` }}
-                    >
-                      {player.name.split(" ").map((n: string) => n[0]).join("").substring(0, 2).toUpperCase()}
-                    </span>
-                  </div>
-               ) : (
-                 <SportImage
+               <PlayerAvatar
                   src={player.image}
                   alt={player.name}
-                  fallback={position.emoji}
+                  seed={player.id}
                   className="w-full h-full object-cover rounded-full"
                   style={{
                     WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
                     maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)"
                   }}
+                  iconClassName="w-20 h-20"
                 />
-               )}
             </div>
 
             {/* Bottom Info / Attributes */}

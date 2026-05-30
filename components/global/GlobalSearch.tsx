@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, Loader2 } from "lucide-react";
 import { useDebounce } from "@/lib/hooks";
 import Link from "next/link";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 interface SearchResult {
   id: string;
@@ -18,7 +19,7 @@ interface SearchResult {
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query, 150);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -52,7 +53,7 @@ export function GlobalSearch() {
   }, []);
 
   const fetchResults = useCallback(async (q: string) => {
-    if (!q || q.length < 2) {
+    if (!q || q.length < 1) {
       setResults([]);
       return;
     }
@@ -69,7 +70,7 @@ export function GlobalSearch() {
   }, []);
 
   useEffect(() => {
-    if (debouncedQuery.length >= 2) {
+    if (debouncedQuery.length >= 1) {
       fetchResults(debouncedQuery);
     } else {
       setResults([]);
@@ -126,13 +127,13 @@ export function GlobalSearch() {
               </div>
             )}
 
-            {!isLoading && query.length > 0 && query.length < 2 && (
+            {!isLoading && query.length === 0 && (
               <div className="p-4 text-center text-sm text-white/50">
-                Введіть мінімум 2 символи...
+                Введіть літеру для пошуку...
               </div>
             )}
 
-            {!isLoading && query.length >= 2 && results.length === 0 && (
+            {!isLoading && query.length >= 1 && results.length === 0 && (
               <div className="p-4 text-center text-sm text-white/50">
                 Нічого не знайдено за запитом "{query}"
               </div>
@@ -176,11 +177,13 @@ export function GlobalSearch() {
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors text-left group"
                     >
                       <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center shrink-0 overflow-hidden">
-                        {player.image ? (
-                          <img src={player.image} alt={player.title} className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-xs font-bold text-white/50">{player.title.charAt(0)}</span>
-                        )}
+                        <PlayerAvatar
+                          src={player.image}
+                          alt={player.title}
+                          seed={player.id}
+                          className="w-full h-full object-cover"
+                          iconClassName="w-4 h-4"
+                        />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-sm font-bold text-white/90 truncate">{player.title}</span>

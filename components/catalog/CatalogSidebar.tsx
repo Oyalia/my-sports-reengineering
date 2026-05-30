@@ -7,7 +7,9 @@ import {
   Zap, Search, Star, Heart, X, UserCircle2,
 } from "lucide-react";
 import { useState, Suspense, useEffect, useCallback } from "react";
+import { SportIcon } from "@/components/catalog/SportIcon";
 import { Twemoji } from "@/components/ui/Twemoji";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface FavoriteItem {
@@ -49,6 +51,7 @@ export function isFavorite(id: string, type: "team" | "player"): boolean {
 // ─── Sidebar sections data ───────────────────────────────────────────────────
 interface SidebarSection {
   label: string;
+  icon?: React.ReactNode;
   emoji?: string;
   defaultOpen?: boolean;
   color?: string;
@@ -68,7 +71,7 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
   },
   {
     label: "Футбол",
-    emoji: "⚽",
+    icon: <SportIcon sportType="FOOTBALL" className="w-4 h-4" />,
     defaultOpen: true,
     color: "#22c55e",
     items: [
@@ -82,7 +85,7 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
   },
   {
     label: "Баскетбол",
-    emoji: "🏀",
+    icon: <SportIcon sportType="BASKETBALL" className="w-4 h-4" />,
     defaultOpen: true,
     color: "#3b82f6",
     items: [
@@ -93,7 +96,7 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
   },
   {
     label: "Хокей",
-    emoji: "🏒",
+    icon: <SportIcon sportType="HOCKEY" className="w-4 h-4" />,
     defaultOpen: true,
     color: "#06b6d4",
     items: [
@@ -163,7 +166,10 @@ function CollapseSection({ section }: { section: SidebarSection }) {
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-white/30 hover:text-white/60 transition-colors rounded-lg hover:bg-white/4 group"
       >
-        <span>{section.label}</span>
+        <span className="flex items-center gap-1.5">
+          {section.icon && <span className="opacity-80 text-white/50">{section.icon}</span>}
+          {section.label}
+        </span>
         <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
       </button>
       <div className={`overflow-hidden transition-all duration-200 ${open ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"}`}>
@@ -257,11 +263,15 @@ function FavoritesSection() {
                       href={f.teamId ? `/catalog/teams/${f.teamId}/players/${f.id}` : "#"}
                       className="flex items-center gap-1.5 flex-1 min-w-0 no-underline text-white/60 hover:text-white transition-colors text-xs truncate"
                     >
-                      {f.logo ? (
-                        <img src={f.logo} alt="" className="w-4 h-4 object-contain rounded-full flex-shrink-0" />
-                      ) : (
-                        <UserCircle2 className="w-4 h-4 text-white/20 flex-shrink-0" />
-                      )}
+                      <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 flex items-center justify-center">
+                        <PlayerAvatar
+                          src={f.logo}
+                          alt={f.name}
+                          seed={f.id}
+                          className="w-full h-full object-cover"
+                          iconClassName="w-2.5 h-2.5"
+                        />
+                      </div>
                       <span className="truncate">{f.name}</span>
                     </Link>
                     <button

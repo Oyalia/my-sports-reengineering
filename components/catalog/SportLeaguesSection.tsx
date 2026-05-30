@@ -2,15 +2,16 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ChevronRight as Arrow } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronRight as Arrow, Globe2 } from "lucide-react";
+import { SportIcon } from "@/components/catalog/SportIcon";
 
 const SPORTS = [
-  { key: "ALL",        label: "Всі",        emoji: "🏅" },
-  { key: "FOOTBALL",   label: "Футбол",     emoji: "⚽" },
-  { key: "BASKETBALL", label: "Баскетбол",  emoji: "🏀" },
-  { key: "TENNIS",     label: "Теніс",      emoji: "🎾" },
-  { key: "HOCKEY",     label: "Хокей",      emoji: "🏒" },
-  { key: "FORMULA1",   label: "Формула 1",  emoji: "🏎️" },
+  { key: "ALL",        label: "Всі",        icon: <Globe2 className="w-4 h-4" /> },
+  { key: "FOOTBALL",   label: "Футбол",     icon: <SportIcon sportType="FOOTBALL" className="w-4 h-4" /> },
+  { key: "BASKETBALL", label: "Баскетбол",  icon: <SportIcon sportType="BASKETBALL" className="w-4 h-4" /> },
+  { key: "TENNIS",     label: "Теніс",      icon: <SportIcon sportType="TENNIS" className="w-4 h-4" /> },
+  { key: "HOCKEY",     label: "Хокей",      icon: <SportIcon sportType="HOCKEY" className="w-4 h-4" /> },
+  { key: "FORMULA1",   label: "Формула 1",  icon: <SportIcon sportType="FORMULA1" className="w-4 h-4" /> },
 ];
 
 interface League {
@@ -49,7 +50,7 @@ export function SportLeaguesSection({ leagues }: { leagues: League[] }) {
                 : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white hover:border-white/20"
             }`}
           >
-            <span>{s.emoji}</span>
+            <span className="flex items-center">{s.icon}</span>
             {s.label}
           </button>
         ))}
@@ -113,11 +114,6 @@ export function SportLeaguesSection({ leagues }: { leagues: League[] }) {
 }
 
 function LeagueCard({ league }: { league: League }) {
-  const sportEmoji: Record<string, string> = {
-    FOOTBALL: "⚽", BASKETBALL: "🏀", TENNIS: "🎾",
-    HOCKEY: "🏒", VOLLEYBALL: "🏐", FORMULA1: "🏎️",
-  };
-
   return (
     <Link
       href={`/catalog/leagues/${league.id}`}
@@ -132,7 +128,7 @@ function LeagueCard({ league }: { league: League }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={league.logo} alt={league.name} className="w-10 h-10 object-contain" />
             ) : (
-              <span>{sportEmoji[league.sportType] ?? "🏅"}</span>
+              <span className="text-white/60"><SportIcon sportType={league.sportType} className="w-6 h-6" /></span>
             )}
           </div>
           {league.isPinned && (

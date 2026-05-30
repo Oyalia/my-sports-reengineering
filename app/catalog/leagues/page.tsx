@@ -3,28 +3,29 @@ import { Trophy, Globe2, Pin, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { SportImage } from "@/components/catalog/SportImage";
 import { Twemoji } from "@/components/ui/Twemoji";
+import { SportIcon } from "@/components/catalog/SportIcon";
 
 export const metadata = {
   title: "Ліги — Спортивний каталог",
   description: "Перегляд усіх ліг: Прем'єр-ліга, Ла Ліга, Ліга чемпіонів та інших",
 };
 
-const SPORT_LABELS: Record<string, { label: string; emoji: string; color: string }> = {
-  FOOTBALL:   { label: "Футбол",    emoji: "⚽", color: "#22c55e" },
-  BASKETBALL: { label: "Баскетбол", emoji: "🏀", color: "#3b82f6" },
-  HOCKEY:     { label: "Хокей",     emoji: "🏒", color: "#06b6d4" },
-  TENNIS:     { label: "Теніс",     emoji: "🎾", color: "#f59e0b" },
-  VOLLEYBALL: { label: "Волейбол",  emoji: "🏐", color: "#ec4899" },
-  HANDBALL:   { label: "Гандбол",   emoji: "🤾", color: "#8b5cf6" },
-  FORMULA1:   { label: "Формула 1", emoji: "🏎️", color: "#ee2e24" },
+const SPORT_LABELS: Record<string, { label: string; icon?: React.ReactNode; color: string }> = {
+  FOOTBALL:   { label: "Футбол",    icon: <SportIcon sportType="FOOTBALL" className="w-5 h-5" />, color: "#22c55e" },
+  BASKETBALL: { label: "Баскетбол", icon: <SportIcon sportType="BASKETBALL" className="w-5 h-5" />, color: "#3b82f6" },
+  HOCKEY:     { label: "Хокей",     icon: <SportIcon sportType="HOCKEY" className="w-5 h-5" />, color: "#06b6d4" },
+  TENNIS:     { label: "Теніс",     icon: <SportIcon sportType="TENNIS" className="w-5 h-5" />, color: "#f59e0b" },
+  VOLLEYBALL: { label: "Волейбол",  icon: <SportIcon sportType="VOLLEYBALL" className="w-5 h-5" />, color: "#ec4899" },
+  HANDBALL:   { label: "Гандбол",   icon: <SportIcon sportType="HANDBALL" className="w-5 h-5" />, color: "#8b5cf6" },
+  FORMULA1:   { label: "Формула 1", icon: <SportIcon sportType="FORMULA1" className="w-5 h-5" />, color: "#ee2e24" },
 };
 
 const SPORT_FILTERS = [
-  { key: "",           label: "Всі", emoji: "🌐" },
-  { key: "FOOTBALL",   label: "Футбол",    emoji: "⚽" },
-  { key: "BASKETBALL", label: "Баскетбол", emoji: "🏀" },
-  { key: "HOCKEY",     label: "Хокей",     emoji: "🏒" },
-  { key: "TENNIS",     label: "Теніс",     emoji: "🎾" },
+  { key: "",           label: "Всі",        icon: <Globe2 className="w-4 h-4" /> },
+  { key: "FOOTBALL",   label: "Футбол",    icon: <SportIcon sportType="FOOTBALL" className="w-4 h-4" /> },
+  { key: "BASKETBALL", label: "Баскетбол", icon: <SportIcon sportType="BASKETBALL" className="w-4 h-4" /> },
+  { key: "HOCKEY",     label: "Хокей",     icon: <SportIcon sportType="HOCKEY" className="w-4 h-4" /> },
+  { key: "TENNIS",     label: "Теніс",     icon: <SportIcon sportType="TENNIS" className="w-4 h-4" /> },
 ];
 
 interface PageProps {
@@ -67,8 +68,8 @@ export default async function LeaguesPage({ searchParams }: PageProps) {
               Каталог
             </span>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">
-            {currentSportInfo ? `${currentSportInfo.emoji} ${currentSportInfo.label}` : "Ліги"}
+          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
+            {currentSportInfo ? <>{currentSportInfo.icon} {currentSportInfo.label}</> : "Ліги"}
           </h1>
           <p className="text-white/40 text-sm mt-1">
             {leagues.length} {leagues.length === 1 ? "ліга" : "ліг"} знайдено
@@ -93,7 +94,7 @@ export default async function LeaguesPage({ searchParams }: PageProps) {
                 }
               `}
             >
-              <span>{f.emoji}</span>
+              <span className="flex items-center text-white/70">{f.icon}</span>
               {f.label}
             </Link>
           );
@@ -120,12 +121,12 @@ export default async function LeaguesPage({ searchParams }: PageProps) {
           )}
 
           {Object.entries(bySport).map(([sportKey, sportLeagues]) => {
-            const meta = SPORT_LABELS[sportKey] ?? { label: sportKey, emoji: "🏆", color: "#6b7280" };
+            const meta = SPORT_LABELS[sportKey] ?? { label: sportKey, icon: <Trophy className="w-5 h-5" />, color: "#6b7280" };
             return (
               <section key={sportKey} className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">{meta.emoji}</span>
+                    <span className="text-xl text-white/80">{meta.icon}</span>
                     <h2 className="text-lg font-black text-white">{meta.label}</h2>
                     <span className="text-white/30 text-sm">({sportLeagues.length} ліг)</span>
                   </div>
@@ -197,13 +198,13 @@ function LeagueCard({
         {/* Logo & sport badge */}
         <div className="flex items-start justify-between">
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl flex-shrink-0">
-            <SportImage src={league.logo} alt={league.name} fallback={sportMeta.emoji} className="w-8 h-8 object-contain" />
+            <SportImage src={league.logo} alt={league.name} fallback={league.name.charAt(0)} className="w-8 h-8 object-contain" />
           </div>
           <span
-            className="text-xs font-bold px-2 py-0.5 rounded-full"
+            className="text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5"
             style={{ background: `${sportMeta.color}18`, color: sportMeta.color }}
           >
-            {sportMeta.emoji} {sportMeta.label}
+            {sportMeta.icon} {sportMeta.label}
           </span>
         </div>
 

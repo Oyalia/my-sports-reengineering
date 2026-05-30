@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CatalogHeaderControls } from "@/components/catalog/CatalogHeaderControls";
+import { SportIcon } from "@/components/catalog/SportIcon";
 
 // ── Side Menu ──────────────────────────────────────────────────
 function SideMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -189,17 +190,17 @@ export function Header() {
 
             {/* ── Main Sports Navigation ── */}
             <nav className="hidden lg:flex items-center gap-1">
-              <Link href="/catalog/leagues?sport=FOOTBALL" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
-                ⚽ Футбол
+              <Link href="/catalog/leagues?sport=FOOTBALL" className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                <SportIcon sportType="FOOTBALL" className="w-5 h-5" /> Футбол
               </Link>
-              <Link href="/catalog/leagues?sport=BASKETBALL" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
-                🏀 Баскетбол
+              <Link href="/catalog/leagues?sport=BASKETBALL" className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                <SportIcon sportType="BASKETBALL" className="w-5 h-5" /> Баскетбол
               </Link>
-              <Link href="/catalog/leagues?sport=HOCKEY" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
-                🏒 Хокей
+              <Link href="/catalog/leagues?sport=HOCKEY" className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                <SportIcon sportType="HOCKEY" className="w-5 h-5" /> Хокей
               </Link>
-              <Link href="/catalog/leagues?sport=TENNIS" className="px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
-                🎾 Теніс
+              <Link href="/catalog/leagues?sport=TENNIS" className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                <SportIcon sportType="TENNIS" className="w-5 h-5" /> Теніс
               </Link>
             </nav>
           </div>

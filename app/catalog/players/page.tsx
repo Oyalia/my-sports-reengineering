@@ -3,6 +3,7 @@ import Link from "next/link";
 import { UserCircle2, MapPin, Flag, ChevronRight, Users } from "lucide-react";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 export const metadata = {
   title: "Гравці — Спортивний каталог",
@@ -68,12 +69,14 @@ function PlayerCard({
 
         {/* Logo row */}
         <div className="flex items-start justify-between relative">
-          <div className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-2xl flex-shrink-0 transition-transform group-hover:scale-105 overflow-hidden">
-            {player.logo ? (
-              <img src={player.logo} alt={player.name} className="w-full h-full object-cover" />
-            ) : (
-              <UserCircle2 className="w-8 h-8 text-white/20" />
-            )}
+          <div className="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center text-2xl flex-shrink-0 transition-transform group-hover:scale-105 overflow-hidden">
+            <PlayerAvatar
+              src={player.logo}
+              alt={player.name}
+              seed={player.id}
+              className="w-full h-full object-cover"
+              iconClassName="w-8 h-8"
+            />
           </div>
           {player.jerseyNumber !== null && player.jerseyNumber !== undefined && (
             <span className="text-sm font-bold text-white/40 pt-1">

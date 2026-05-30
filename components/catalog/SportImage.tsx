@@ -5,7 +5,7 @@ import { useState } from "react";
 interface SportImageProps {
   src?: string | null;
   alt: string;
-  fallback?: string;
+  fallback?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -25,8 +25,8 @@ export function SportImage({
 
   if (!src || failed) {
     // Try to show styled initials if fallback is text (not emoji)
-    const isEmoji = /\p{Emoji}/u.test(fallback);
-    if (!isEmoji && fallback.length <= 4) {
+    const isEmoji = typeof fallback === "string" && /\p{Emoji}/u.test(fallback);
+    if (typeof fallback === "string" && !isEmoji && fallback.length <= 4) {
       return (
         <span
           className={`${className} flex items-center justify-center font-black text-white/80 bg-white/10 rounded-lg select-none`}

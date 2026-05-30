@@ -3,6 +3,7 @@ import { SportLeaguesSection } from "@/components/catalog/SportLeaguesSection";
 import Link from "next/link";
 import { Trophy, Users, ChevronRight, Zap, Star } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
+import { SportIcon } from "@/components/catalog/SportIcon";
 
 export const metadata = {
   title: "Каталог — Ліги, Команди, Гравці | MYSPORTS",
@@ -10,11 +11,10 @@ export const metadata = {
 };
 
 const SPORT_SECTIONS = [
-  { key: "FOOTBALL",   label: "Футбол",    emoji: "⚽", color: "#22c55e", desc: "APL, La Liga, UCL, Bundesliga"   },
-  { key: "BASKETBALL", label: "Баскетбол", emoji: "🏀", color: "#3b82f6", desc: "NBA, EuroLeague"                 },
-  { key: "TENNIS",     label: "Теніс",     emoji: "🎾", color: "#f59e0b", desc: "ATP Tour, Wimbledon, US Open"    },
-  { key: "HOCKEY",     label: "Хокей",     emoji: "🏒", color: "#06b6d4", desc: "NHL, KHL, ЧС"                   },
-  { key: "FORMULA1",   label: "Формула 1", emoji: "🏎️", color: "#ee2e24", desc: "F1 Grand Prix 2024"             },
+  { key: "FOOTBALL",   label: "Футбол",    icon: <SportIcon sportType="FOOTBALL" />, color: "#22c55e", desc: "APL, La Liga, UCL, Bundesliga"   },
+  { key: "BASKETBALL", label: "Баскетбол", icon: <SportIcon sportType="BASKETBALL" />, color: "#3b82f6", desc: "NBA, EuroLeague"                 },
+  { key: "TENNIS",     label: "Теніс",     icon: <SportIcon sportType="TENNIS" />, color: "#f59e0b", desc: "ATP Tour, Wimbledon, US Open"    },
+  { key: "HOCKEY",     label: "Хокей",     icon: <SportIcon sportType="HOCKEY" />, color: "#06b6d4", desc: "NHL, KHL, ЧС"                   },
 ];
 
 export default async function CatalogPage() {
@@ -69,6 +69,11 @@ export default async function CatalogPage() {
                 <Users className="h-4 w-4" /> Команди
               </button>
             </Link>
+            <Link href="/catalog/players" className="no-underline">
+              <button className="px-6 py-3 bg-white/8 hover:bg-white/12 border border-white/15 text-white font-semibold rounded-xl transition-all flex items-center gap-2">
+                <Users className="h-4 w-4" /> Гравці
+              </button>
+            </Link>
           </div>
         </div>
       </section>
@@ -103,7 +108,7 @@ export default async function CatalogPage() {
                     backgroundSize: "16px 16px",
                   }}
                 />
-                <span className="text-3xl relative">{s.emoji}</span>
+                <span className="text-3xl relative w-8 h-8 flex items-center justify-center text-white/80">{s.icon}</span>
                 <div className="relative">
                   <p className="text-white font-bold text-sm">{s.label}</p>
                   <p className="text-white/35 text-xs mt-0.5 leading-tight">{s.desc}</p>
@@ -185,7 +190,7 @@ export default async function CatalogPage() {
                       <SportImage
                         src={player.team.logo}
                         alt={player.team.name}
-                        fallback="⚽"
+                        fallback={<SportIcon sportType="FOOTBALL" className="w-4 h-4" />}
                         className="w-4 h-4 object-contain"
                       />
                       <span className="text-white/30 text-xs truncate">{player.nationality}</span>

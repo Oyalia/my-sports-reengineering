@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { CatalogSidebar, getFavorites, type FavoriteItem, toggleFavorite } from "@/components/catalog/CatalogSidebar";
 import { Star, UserCircle2, Shield, HeartOff, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 export default function FavoritesPage() {
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
@@ -32,10 +33,10 @@ export default function FavoritesPage() {
       <Header />
 
       {/* Left decorative stripes */}
-      <div className="absolute left-0 top-0 bottom-0 w-[calc(50%-700px)] border-r border-white/5 bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:rgba(255,255,255,0.05)] max-lg:hidden z-0 pointer-events-none"></div>
+      <div className="absolute left-0 top-0 bottom-0 w-[calc(50%-700px)] border-r border-white/5 bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:rgba(255,255,255,0.05)] max-[1440px]:hidden z-0 pointer-events-none"></div>
 
       {/* Right decorative stripes */}
-      <div className="absolute right-0 top-0 bottom-0 w-[calc(50%-700px)] border-l border-white/5 bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:rgba(255,255,255,0.05)] max-lg:hidden z-0 pointer-events-none"></div>
+      <div className="absolute right-0 top-0 bottom-0 w-[calc(50%-700px)] border-l border-white/5 bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:rgba(255,255,255,0.05)] max-[1440px]:hidden z-0 pointer-events-none"></div>
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex gap-0 relative z-10">
         <CatalogSidebar />
@@ -67,10 +68,10 @@ export default function FavoritesPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_60px_1fr] gap-4 lg:gap-0 relative">
               
               {/* Teams Column */}
-              <div className="space-y-4">
+              <div className="space-y-4 lg:pr-8">
                 <div className="flex items-center justify-between mb-2">
                   <h2 className="text-xl font-black text-white flex items-center gap-2">
                     <Shield className="h-5 w-5 text-blue-400" /> Команди
@@ -112,8 +113,11 @@ export default function FavoritesPage() {
                 )}
               </div>
 
+              {/* Decorative Pattern Div */}
+              <div className="hidden lg:block w-full h-full border-x border-white/5 bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:rgba(255,255,255,0.05)] mx-auto"></div>
+
               {/* Players Column */}
-              <div className="space-y-4">
+              <div className="space-y-4 lg:pl-8">
                 <div className="flex items-center justify-between mb-2">
                   <h2 className="text-xl font-black text-white flex items-center gap-2">
                     <UserCircle2 className="h-5 w-5 text-green-400" /> Гравці
@@ -130,11 +134,13 @@ export default function FavoritesPage() {
                     {players.map(player => (
                       <div key={player.id} className="glass-card p-4 flex items-center gap-4 group">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-white/5 to-white/10 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
-                          {player.logo ? (
-                            <img src={player.logo} alt={player.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <UserCircle2 className="w-6 h-6 text-white/30" />
-                          )}
+                          <PlayerAvatar
+                            src={player.logo}
+                            alt={player.name}
+                            seed={player.id}
+                            className="w-full h-full object-cover"
+                            iconClassName="w-6 h-6"
+                          />
                         </div>
                         <div className="flex-1 min-w-0">
                           <Link href={player.teamId ? `/catalog/teams/${player.teamId}/players/${player.id}` : "#"} className="text-white font-bold hover:text-[#ee2e24] transition-colors truncate block">

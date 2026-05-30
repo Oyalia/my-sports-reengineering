@@ -631,19 +631,27 @@ async function main() {
       const teamCount = Math.max(getTeamCount(sport, leagueName), realTeamNames.length);
       const realTeamsList = REAL_TEAMS[leagueName];
 
+      const usedTeamNames = new Set<string>();
+
       for (let ti = 0; ti < teamCount; ti++) {
         let teamName: string;
-        if (realTeamsList && realTeamsList.includes(realTeamNames[ti])) {
-          // It's in both, use the realTeamsList one
+        if (realTeamNames[ti] && !usedTeamNames.has(realTeamNames[ti])) {
           teamName = realTeamNames[ti];
-        } else if (realTeamNames[ti]) {
-          teamName = realTeamNames[ti];
-        } else if (realTeamsList && ti < realTeamsList.length) {
-          teamName = realTeamsList[ti];
+        } else if (realTeamsList) {
+          // Find the first team in realTeamsList that hasn't been used yet
+          const unusedTeam = realTeamsList.find(t => !usedTeamNames.has(t));
+          if (unusedTeam) {
+            teamName = unusedTeam;
+          } else {
+            const suffix = sport === "FOOTBALL" ? " FC" : sport === "BASKETBALL" ? " Hoops" : sport === "HOCKEY" ? " HC" : " TC";
+            teamName = faker.location.city() + suffix;
+          }
         } else {
           const suffix = sport === "FOOTBALL" ? " FC" : sport === "BASKETBALL" ? " Hoops" : sport === "HOCKEY" ? " HC" : " TC";
           teamName = faker.location.city() + suffix;
         }
+        
+        usedTeamNames.add(teamName);
 
         const slugBase = faker.helpers.slugify(`${teamName} ${leagueName} ${sport}`).toLowerCase().substring(0, 80);
 
@@ -654,7 +662,7 @@ async function main() {
             shortName: teamName.replace(/[^A-Za-z ]/g, "").split(" ").map((w: string) => w[0] || "").join("").substring(0, 3).toUpperCase(),
             slug: `${slugBase}-${faker.string.alphanumeric(4)}`,
             logo: `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(teamName)}&backgroundColor=0d1117,111827&shape1Color=3b82f6,10b981,f59e0b,ee2e24`,
-            country: "International",
+            country: league.country,
             city: teamName.split(" ")[0],
             leagues: { connect: { id: league.id } },
           },
@@ -722,26 +730,36 @@ async function main() {
           const fullName = staticPlayer ? staticPlayer.name : (namePool.length > 0 && pi < 4
             ? `${namePool[usedIdx]} ${faker.helpers.arrayElement(["Jr.", "", "", ""])}`
               .trim().replace(/  +/g, " ")
-            : faker.person.fullName());
+            : faker.person.fullName({ sex: 'male' }));
           
           const position = targetPosition;
           const age = r(17, 40);
           const currentValue = r(100, 200000);
 
-          // Default placeholder (bust silhouette) for all other teams
-          let avatarUrl = "";
+          const maleTops = ['shortHair', 'dreads01', 'dreads02', 'frizzle', 'shaggy', 'shaggyMullet', 'shortCurly', 'shortFlat', 'shortRound', 'shortWaved', 'theCaesar', 'theCaesarAndSidePart'].join(',');
+          const clothing = ['blazerAndShirt', 'blazerAndSweater', 'collarAndSweater', 'graphicShirt', 'hoodie', 'shirtCrewNeck', 'shirtScoopNeck', 'shirtVNeck'].join(',');
+          const facialHair = 'blank,beardMedium,beardLight,moustacheMagnum';
+          
+          // Unique player bust using restricted DiceBear 'avataaars' style
+          let avatarUrl = `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(fullName)}&backgroundColor=0d1117,111827&top=${maleTops}&clothing=${clothing}&facialHair=${facialHair}&facialHairProbability=30&skinColor=614335,ae5d29,d08b5b,edb98a,f8d25c,fd9841,ffdbb4`;
           if (staticPlayer) {
             avatarUrl = staticPlayer.image;
           } else {
             avatarUrl = "https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png";
           }
 
-          playerBatch.push({
+            const MAJOR_NATIONS = ["Англія", "Іспанія", "Франція", "Італія", "Німеччина", "Бразилія", "Аргентина", "Нідерланди", "Португалія"];
+            let newNat = leagueData.country;
+            if (Math.random() < 0.3) {
+              newNat = MAJOR_NATIONS[Math.floor(Math.random() * MAJOR_NATIONS.length)];
+            }
+            
+            playerBatch.push({
             id: playerId,
             name: fullName,
             slug: `${faker.helpers.slugify(fullName).toLowerCase()}-${faker.string.alphanumeric(6)}`,
             position,
-            nationality: faker.location.country(),
+            nationality: newNat,
             shirtNumber: r(1, 99),
             height: r(165, 215),
             weight: r(60, 115),

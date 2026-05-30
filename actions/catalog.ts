@@ -374,3 +374,72 @@ export async function getPlayerById(id: string) {
     return { success: false, error: error.message || "Failed to fetch player" };
   }
 }
+
+// --- MATCH ACTIONS ---
+
+/**
+ * Fetch detailed match info, events, results, H2H, and current league standings.
+ */
+export async function getMatchById(id: string) {
+  if (!id) return { success: false, error: "Match ID is required" };
+
+  try {
+    const match = await prisma.match.findUnique({
+      where: { id },
+      include: {
+        homeTeam: { select: { id: true, name: true, shortName: true, logo: true } },
+        awayTeam: { select: { id: true, name: true, shortName: true, logo: true } },
+        league: { select: { id: true, name: true, country: true, countryCode: true } },
+        season: { select: { id: true, name: true } },
+        events: { orderBy: { minute: "asc" } },
+        result: true,
+      },
+    });
+
+    if (!match) {
+      return { success: false, error: "Match not found" };
+    }
+
+    // Fetch H2H (past matches between these two teams)
+    const h2h = await prisma.match.findMany({
+      where: {
+        status: "FINISHED",
+        OR: [
+          { homeTeamId: match.homeTeamId, awayTeamId: match.awayTeamId },
+          { homeTeamId: match.awayTeamId, awayTeamId: match.homeTeamId },
+        ],
+        id: { not: match.id },
+      },
+      include: {
+        homeTeam: { select: { name: true } },
+        awayTeam: { select: { name: true } },
+        league: { select: { name: true } },
+      },
+      orderBy: { startTime: "desc" },
+      take: 5,
+    });
+
+    // Fetch Standings for this season
+    const standings = await prisma.standing.findMany({
+      where: { seasonId: match.seasonId! },
+      include: { team: { select: { name: true, shortName: true } } },
+      orderBy: [
+        { points: "desc" },
+        { goalDifference: "desc" },
+        { goalsFor: "desc" },
+      ],
+    });
+
+    return {
+      success: true,
+      data: {
+        ...match,
+        h2h,
+        standings,
+      },
+    };
+  } catch (error: any) {
+    console.error("[GET_MATCH_BY_ID_ERROR]", error);
+    return { success: false, error: error.message || "Failed to fetch match" };
+  }
+}

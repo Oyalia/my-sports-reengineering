@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
+import { SportIcon } from "@/components/catalog/SportIcon";
 import {
   Users,
   MapPin,
@@ -20,7 +21,9 @@ import {
   History
 } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 import { FavoriteButton } from "@/components/catalog/FavoriteButton";
+import { MatchResultCard } from "@/components/schedule/ScheduleRow";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -65,6 +68,9 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
   }
   const positionOrder = ["GOALKEEPER", "DEFENDER", "MIDFIELDER", "FORWARD", "UNKNOWN"];
 
+  const finishedMatches = team.matches?.filter((m: any) => m.status === "FINISHED") || [];
+  const futureMatches = team.matches?.filter((m: any) => m.status === "SCHEDULED").reverse() || [];
+
   return (
     <div className="space-y-6">
       {/* Back */}
@@ -79,7 +85,7 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
       {/* Hero */}
       <div className="glass-card-accent p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
         <div className="w-24 h-24 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-5xl flex-shrink-0">
-          <SportImage src={team.logo} alt={team.name} fallback="⚽" className="w-16 h-16 object-contain" />
+          <SportImage src={team.logo} alt={team.name} fallback={<SportIcon sportType={team.leagues[0]?.sportType ?? "FOOTBALL"} className="w-10 h-10 text-white/50" />} className="w-16 h-16 object-contain" />
         </div>
 
         <div className="flex-1">
@@ -182,23 +188,11 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                   <h3 className="text-white font-bold flex items-center gap-2"><History className="h-4 w-4 text-[#ee2e24]" /> Останні результати</h3>
                 </div>
                 <div className="p-4 space-y-2">
-                  {!team.matches || team.matches.length === 0 ? (
+                  {finishedMatches.length === 0 ? (
                     <div className="text-white/40 text-center py-8 text-sm">Останні результати відсутні</div>
                   ) : (
-                    team.matches.slice(0, 5).map((m: any) => (
-                      <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-transparent hover:border-white/10 transition-colors">
-                        <div className="flex-1 flex justify-end items-center gap-3">
-                          <span className={`text-sm ${(m.homeScore || 0) > (m.awayScore || 0) ? 'text-white font-bold' : 'text-white/70'}`}>{m.homeTeam.name}</span>
-                          <SportImage src={m.homeTeam.logo} alt="" className="w-6 h-6 object-contain" fallback="H" />
-                        </div>
-                        <div className="px-4 py-1 mx-4 rounded bg-[#ee2e24]/10 text-[#ee2e24] font-black text-sm min-w-[60px] text-center border border-[#ee2e24]/20">
-                          {m.homeScore || 0} - {m.awayScore || 0}
-                        </div>
-                        <div className="flex-1 flex justify-start items-center gap-3">
-                          <SportImage src={m.awayTeam.logo} alt="" className="w-6 h-6 object-contain" fallback="A" />
-                          <span className={`text-sm ${(m.awayScore || 0) > (m.homeScore || 0) ? 'text-white font-bold' : 'text-white/70'}`}>{m.awayTeam.name}</span>
-                        </div>
-                      </div>
+                    finishedMatches.slice(0, 5).map((m: any) => (
+                      <MatchResultCard key={m.id} match={m as any} />
                     ))
                   )}
                 </div>
@@ -261,11 +255,12 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                         >
                           {/* Player avatar */}
                           <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 border border-white/10 bg-white/5 flex items-center justify-center">
-                            <SportImage
+                            <PlayerAvatar
                               src={player.image}
                               alt={player.name}
-                              fallback={player.name.split(" ").map((w: string) => w[0]).join("").substring(0, 2).toUpperCase()}
+                              seed={player.id}
                               className="w-10 h-10 object-cover"
+                              iconClassName="w-5 h-5"
                             />
                           </div>
                           {/* Shirt number */}
@@ -448,17 +443,49 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
           );
         })()}
 
+        {/* FIXTURES TAB */}
+        {currentTab === "fixtures" && (
+          <div className="space-y-4 max-w-3xl">
+            <h2 className="text-white font-bold text-lg mb-4">Розклад матчів</h2>
+            {futureMatches.length === 0 ? (
+              <div className="glass-card p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/5">
+                <Calendar className="h-12 w-12 text-white/20 mb-4" />
+                <h3 className="text-white font-bold text-lg mb-2">Немає запланованих матчів</h3>
+              </div>
+            ) : (
+              futureMatches.map((m: any) => (
+                <MatchResultCard key={m.id} match={m as any} />
+              ))
+            )}
+          </div>
+        )}
+
+        {/* RESULTS TAB */}
+        {currentTab === "results" && (
+          <div className="space-y-4 max-w-3xl">
+            <h2 className="text-white font-bold text-lg mb-4">Результати матчів</h2>
+            {finishedMatches.length === 0 ? (
+              <div className="glass-card p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/5">
+                <History className="h-12 w-12 text-white/20 mb-4" />
+                <h3 className="text-white font-bold text-lg mb-2">Немає зіграних матчів</h3>
+              </div>
+            ) : (
+              finishedMatches.map((m: any) => (
+                <MatchResultCard key={m.id} match={m as any} />
+              ))
+            )}
+          </div>
+        )}
+
         {/* STUBS for other tabs */}
-        {["news", "fixtures", "results"].includes(currentTab) && (
+        {["news"].includes(currentTab) && (
           <div className="glass-card p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/5 min-h-[300px]">
             {currentTab === "news" && <Newspaper className="h-12 w-12 text-white/20 mb-4" />}
-            {currentTab === "fixtures" && <Calendar className="h-12 w-12 text-white/20 mb-4" />}
-            {currentTab === "results" && <History className="h-12 w-12 text-white/20 mb-4" />}
             <h3 className="text-white font-bold text-lg mb-2">
-              {currentTab === "news" ? "Останні новини" : currentTab === "fixtures" ? "Розклад матчів" : "Результати"}
+              {currentTab === "news" ? "Останні новини" : "Розділ"}
             </h3>
             <p className="text-white/40 text-sm max-w-sm">
-              Цей розділ наразі порожній. В майбутньому тут будуть автоматично з'являтися актуальні дані з Flashscore API.
+              Цей розділ наразі порожній.
             </p>
           </div>
         )}

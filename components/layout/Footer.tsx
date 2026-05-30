@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Home } from "lucide-react";
+import { SportIcon } from "@/components/catalog/SportIcon";
 
 export function Footer() {
   const sections = [
@@ -15,10 +16,10 @@ export function Footer() {
     {
       title: "Види спорту",
       links: [
-        { label: "⚽ Футбол", href: "/catalog/leagues?sport=FOOTBALL" },
-        { label: "🏀 Баскетбол", href: "/catalog/leagues?sport=BASKETBALL" },
-        { label: "🎾 Теніс", href: "/catalog/leagues?sport=TENNIS" },
-        { label: "🏒 Хокей", href: "/catalog/leagues?sport=HOCKEY" },
+        { label: <span className="flex items-center gap-1.5"><SportIcon sportType="FOOTBALL" className="w-3.5 h-3.5" /> Футбол</span>, href: "/catalog/leagues?sport=FOOTBALL" },
+        { label: <span className="flex items-center gap-1.5"><SportIcon sportType="BASKETBALL" className="w-3.5 h-3.5" /> Баскетбол</span>, href: "/catalog/leagues?sport=BASKETBALL" },
+        { label: <span className="flex items-center gap-1.5"><SportIcon sportType="TENNIS" className="w-3.5 h-3.5" /> Теніс</span>, href: "/catalog/leagues?sport=TENNIS" },
+        { label: <span className="flex items-center gap-1.5"><SportIcon sportType="HOCKEY" className="w-3.5 h-3.5" /> Хокей</span>, href: "/catalog/leagues?sport=HOCKEY" },
       ],
     },
     {
@@ -51,7 +52,7 @@ export function Footer() {
               <h4 className="text-white font-bold text-sm mb-3">{sec.title}</h4>
               <ul className="space-y-1.5 text-xs">
                 {sec.links.map((link) => (
-                  <li key={link.label}>
+                  <li key={link.href}>
                     <Link href={link.href} className="hover:text-white transition-colors">
                       {link.label}
                     </Link>
