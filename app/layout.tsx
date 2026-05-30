@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { Sidebar } from "@/components/layout/Sidebar";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -41,7 +42,14 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col antialiased">
         <AuthProvider>
           <ThemeProvider>
-            <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+            <TooltipProvider delayDuration={300}>
+              <div className="flex h-screen overflow-hidden">
+                <Sidebar />
+                <div className="flex-1 overflow-y-auto">
+                  {children}
+                </div>
+              </div>
+            </TooltipProvider>
           </ThemeProvider>
         </AuthProvider>
       </body>
