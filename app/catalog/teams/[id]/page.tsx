@@ -25,6 +25,8 @@ import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 import { FavoriteButton } from "@/components/catalog/FavoriteButton";
 import { MatchResultCard } from "@/components/schedule/ScheduleRow";
 
+export const dynamic = 'force-dynamic';
+
 interface Props {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string }>;
@@ -453,8 +455,8 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                 <h3 className="text-white font-bold text-lg mb-2">Немає запланованих матчів</h3>
               </div>
             ) : (
-              futureMatches.map((m: any) => (
-                <MatchResultCard key={m.id} match={m as any} />
+              futureMatches.map((m: any, i: number) => (
+                <MatchResultCard key={m.id} match={m as any} clickable={i < 15} />
               ))
             )}
           </div>
@@ -470,8 +472,8 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                 <h3 className="text-white font-bold text-lg mb-2">Немає зіграних матчів</h3>
               </div>
             ) : (
-              finishedMatches.map((m: any) => (
-                <MatchResultCard key={m.id} match={m as any} />
+              finishedMatches.map((m: any, i: number) => (
+                <MatchResultCard key={m.id} match={m as any} clickable={i < 15} />
               ))
             )}
           </div>

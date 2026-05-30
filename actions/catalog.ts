@@ -254,12 +254,12 @@ export async function getTeamById(id: string) {
         ],
       },
       include: {
-        homeTeam: { select: { name: true, logo: true } },
-        awayTeam: { select: { name: true, logo: true } },
+        homeTeam: { select: { name: true, logo: true, shortName: true } },
+        awayTeam: { select: { name: true, logo: true, shortName: true } },
         league: { select: { name: true } },
       },
       orderBy: { startTime: "desc" },
-      take: 10,
+      take: 40,
     });
 
     return {
@@ -387,8 +387,18 @@ export async function getMatchById(id: string) {
     const match = await prisma.match.findUnique({
       where: { id },
       include: {
-        homeTeam: { select: { id: true, name: true, shortName: true, logo: true } },
-        awayTeam: { select: { id: true, name: true, shortName: true, logo: true } },
+        homeTeam: { 
+          select: { 
+            id: true, name: true, shortName: true, logo: true,
+            players: { select: { id: true, name: true, position: true, shirtNumber: true, image: true }, orderBy: { shirtNumber: 'asc' } }
+          } 
+        },
+        awayTeam: { 
+          select: { 
+            id: true, name: true, shortName: true, logo: true,
+            players: { select: { id: true, name: true, position: true, shirtNumber: true, image: true }, orderBy: { shirtNumber: 'asc' } }
+          } 
+        },
         league: { select: { id: true, name: true, country: true, countryCode: true } },
         season: { select: { id: true, name: true } },
         events: { orderBy: { minute: "asc" } },

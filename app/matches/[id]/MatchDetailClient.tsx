@@ -6,6 +6,7 @@ import {
   Goal, Zap, TrendingUp, MessageCircle
 } from "lucide-react";
 import { SportIcon } from "@/components/catalog/SportIcon";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 // ─── Helpers ─────────────────────────────────────────────────────
 function FormBadge({ char }: { char: string }) {
@@ -44,33 +45,73 @@ function EventIcon({ type }: { type: string }) {
 function OverviewTab({ match }: { match: any }) {
   return (
     <div className="space-y-6">
-      {/* Events timeline */}
-      <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5">
-        <h3 className="text-sm font-bold text-white/50 uppercase tracking-widest mb-4">Хронологія подій</h3>
-        {match.events.length === 0 ? (
-          <p className="text-white/30 text-sm text-center py-4">Подій ще немає</p>
-        ) : (
-          <div className="space-y-3">
-            {match.events.map((ev: any) => (
-              <div key={ev.id} className={cn("flex items-center gap-3", ev.team === "AWAY" && "flex-row-reverse")}>
-                <span className="text-xs text-white/40 font-bold tabular-nums w-8 text-center shrink-0">{ev.minute}′</span>
-                <div className={cn("flex items-center gap-2 flex-1", ev.team === "AWAY" && "flex-row-reverse")}>
-                  <EventIcon type={ev.type} />
-                  <div className={ev.team === "AWAY" ? "text-right" : ""}>
-                    <p className="text-sm font-semibold text-white">{ev.playerName}</p>
-                    {ev.player2Name && (
-                      <p className="text-xs text-white/40">
-                        {ev.type === "GOAL" || ev.type === "PENALTY_SCORED" ? `Асист: ${ev.player2Name}` :
-                         ev.type === "SUBSTITUTION" ? `↑ ${ev.player2Name}` : ev.player2Name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+      {/* Score Summary */}
+      {match.status === "FINISHED" && (
+        <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5 text-center">
+          <p className="text-white/40 text-xs font-bold uppercase tracking-widest mb-1">Кінцевий результат</p>
+          <div className="flex justify-center gap-6 items-center text-xl font-black text-white">
+            <span>{match.homeTeam.name}</span>
+            <span className="text-3xl text-[#ee2e24]">{match.homeScore} - {match.awayScore}</span>
+            <span>{match.awayTeam.name}</span>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* Events timeline */}
+      {match.status !== "SCHEDULED" && (
+        <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-0 overflow-hidden">
+          <div className="px-5 py-4 border-b border-white/5 bg-white/[0.02]">
+            <h3 className="text-sm font-bold text-white/50 uppercase tracking-widest">Хронологія подій</h3>
+          </div>
+          {!match.events || match.events.length === 0 ? (
+            <p className="text-white/30 text-sm text-center py-8">Подій ще немає</p>
+          ) : (
+            <div className="p-0">
+              {match.events.map((ev: any, i: number) => {
+                const isAway = ev.team === "AWAY";
+                return (
+                  <div key={ev.id} className={cn("flex items-center group hover:bg-white/[0.02] transition-colors border-b border-white/[0.02] last:border-0", isAway && "flex-row-reverse")}>
+                    {/* Team Side */}
+                    <div className={cn("flex-1 p-4 flex items-center gap-3", isAway && "justify-end flex-row-reverse")}>
+                      <div className={cn("text-left", isAway && "text-right")}>
+                        <p className="text-sm font-bold text-white">{ev.playerName}</p>
+                        {ev.player2Name && (
+                          <p className="text-xs text-white/40 mt-0.5">
+                            {ev.type === "GOAL" || ev.type === "PENALTY_SCORED" ? `Асист: ${ev.player2Name}` :
+                             ev.type === "SUBSTITUTION" ? `↑ ${ev.player2Name}` : ev.player2Name}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* Center Minute & Icon */}
+                    <div className="w-16 shrink-0 flex flex-col items-center justify-center relative py-2">
+                      <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-white/5 group-hover:bg-white/10" />
+                      <span className="text-xs text-white/60 font-black tabular-nums bg-[#001018] z-10 py-1">{ev.minute}′</span>
+                      <div className="z-10 bg-[#001018] p-1 rounded-full border border-white/10 mt-1 shadow-sm">
+                        <EventIcon type={ev.type} />
+                      </div>
+                    </div>
+
+                    {/* Empty Side */}
+                    <div className="flex-1" />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {match.status === "SCHEDULED" && (
+        <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-10 flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 border border-white/10">
+            <span className="text-2xl">⏳</span>
+          </div>
+          <h3 className="text-lg font-bold text-white mb-2">Матч ще не розпочався</h3>
+          <p className="text-white/40 text-sm max-w-sm">Слідкуйте за оновленнями. Хронологія подій та статистика з'являться після початку гри.</p>
+        </div>
+      )}
 
       {/* Match info */}
       <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5">
@@ -189,40 +230,240 @@ function H2HTab({ match }: { match: any }) {
   return (
     <div className="space-y-4">
       <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5">
-        <h3 className="text-sm font-bold text-white/50 uppercase tracking-widest mb-4">Особисті зустрічі</h3>
-        <div className="flex items-center justify-center gap-8 mb-6">
-          <div className="text-center">
-            <p className="text-3xl font-black text-[#ee2e24]">{homeWins}</p>
-            <p className="text-xs text-white/40 mt-1 truncate max-w-[80px]">{match.homeTeam.shortName || match.homeTeam.name}</p>
+        <h3 className="text-sm font-bold text-white/50 uppercase tracking-widest mb-6 text-center">Особисті зустрічі H2H</h3>
+        
+        <div className="flex items-center justify-between mb-8 max-w-sm mx-auto">
+          <div className="text-center flex-1">
+            <p className="text-4xl font-black text-[#ee2e24]">{homeWins}</p>
+            <p className="text-[10px] uppercase font-bold text-white/40 mt-1 truncate">{match.homeTeam.shortName || match.homeTeam.name}</p>
           </div>
-          <div className="text-center">
-            <p className="text-3xl font-black text-white/50">{draws}</p>
-            <p className="text-xs text-white/40 mt-1">Нічиї</p>
+          <div className="text-center w-16">
+            <p className="text-2xl font-black text-white/30">{draws}</p>
+            <p className="text-[10px] uppercase font-bold text-white/20 mt-1">Нічиї</p>
           </div>
-          <div className="text-center">
-            <p className="text-3xl font-black text-blue-400">{awayWins}</p>
-            <p className="text-xs text-white/40 mt-1 truncate max-w-[80px]">{match.awayTeam.shortName || match.awayTeam.name}</p>
+          <div className="text-center flex-1">
+            <p className="text-4xl font-black text-blue-500">{awayWins}</p>
+            <p className="text-[10px] uppercase font-bold text-white/40 mt-1 truncate">{match.awayTeam.shortName || match.awayTeam.name}</p>
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-0">
           {match.h2h.map((m: any) => {
             const isHome = m.homeTeamId === match.homeTeam.id;
             const homeWon = m.homeScore > m.awayScore;
             const awayWon = m.awayScore > m.homeScore;
             return (
-              <div key={m.id} className="flex items-center gap-2 py-2 border-b border-white/5 last:border-0 text-sm">
-                <span className="text-white/30 text-xs w-20 shrink-0">{new Date(m.startTime).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit", year: "2-digit" })}</span>
-                <span className={cn("flex-1 truncate text-right font-medium", homeWon ? "text-white" : "text-white/60")}>{m.homeTeam.name}</span>
-                <span className="font-black text-white bg-white/10 px-2 py-0.5 rounded tabular-nums text-xs mx-1 shrink-0">{m.homeScore}:{m.awayScore}</span>
-                <span className={cn("flex-1 truncate font-medium", awayWon ? "text-white" : "text-white/60")}>{m.awayTeam.name}</span>
-                <span className="text-white/20 text-xs hidden sm:inline shrink-0">{m.league.name}</span>
-              </div>
+              <a key={m.id} href={`/matches/${m.id}`} className="group flex items-center gap-3 py-3 border-b border-white/[0.04] last:border-0 hover:bg-white/[0.02] -mx-5 px-5 transition-colors no-underline">
+                <span className="text-white/30 text-xs w-16 shrink-0 tabular-nums">
+                  {new Date(m.startTime).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit", year: "2-digit" })}
+                </span>
+                
+                <div className="flex-1 flex items-center justify-end gap-2">
+                  <span className={cn("truncate text-sm font-semibold transition-colors", homeWon ? "text-white" : "text-white/60 group-hover:text-white/80")}>
+                    {m.homeTeam.name}
+                  </span>
+                </div>
+
+                <div className="px-2 py-0.5 rounded bg-white/5 border border-white/10 shrink-0 min-w-[48px] text-center">
+                  <span className="font-black text-white tabular-nums text-sm">
+                    {m.homeScore} - {m.awayScore}
+                  </span>
+                </div>
+
+                <div className="flex-1 flex items-center justify-start gap-2">
+                  <span className={cn("truncate text-sm font-semibold transition-colors", awayWon ? "text-white" : "text-white/60 group-hover:text-white/80")}>
+                    {m.awayTeam.name}
+                  </span>
+                </div>
+              </a>
             );
           })}
-          {match.h2h.length === 0 && <p className="text-center text-white/30 text-xs py-4">Немає історії зустрічей</p>}
+          {match.h2h.length === 0 && <p className="text-center text-white/30 text-sm py-8">Немає історії зустрічей</p>}
         </div>
       </div>
+    </div>
+  );
+}
+
+function LineupsTab({ match }: { match: any }) {
+  if (!match.homeTeam.players?.length || !match.awayTeam.players?.length) {
+    return <p className="text-white/30 text-sm text-center py-4">Склади команд недоступні</p>;
+  }
+
+  const getStarters = (players: any[]) => {
+    const gks = players.filter(p => p.position === 'GOALKEEPER');
+    const defs = players.filter(p => p.position === 'DEFENDER');
+    const mids = players.filter(p => p.position === 'MIDFIELDER');
+    const fwds = players.filter(p => p.position === 'FORWARD');
+    const others = players.filter(p => !['GOALKEEPER', 'DEFENDER', 'MIDFIELDER', 'FORWARD'].includes(p.position));
+
+    const starters: any[] = [];
+    const subs: any[] = [];
+
+    const take = (arr: any[], count: number) => {
+      starters.push(...arr.slice(0, count));
+      subs.push(...arr.slice(count));
+    };
+
+    take(gks, 1);
+    take(defs, 4);
+    take(mids, 3);
+    take(fwds, 3);
+    subs.push(...others);
+
+    // Fill to 11 if needed
+    while(starters.length < 11 && subs.length > 0) {
+      starters.push(subs.shift());
+    }
+
+    return { 
+      starters, 
+      subs, 
+      formation: `${starters.filter(p => p.position === 'DEFENDER').length}-${starters.filter(p => p.position === 'MIDFIELDER').length}-${starters.filter(p => p.position === 'FORWARD').length}`,
+      lines: [
+        starters.filter(p => p.position === 'GOALKEEPER'),
+        starters.filter(p => p.position === 'DEFENDER'),
+        starters.filter(p => p.position === 'MIDFIELDER'),
+        starters.filter(p => p.position === 'FORWARD'),
+      ].filter(line => line.length > 0)
+    };
+  };
+
+  const isScheduled = match.status === "SCHEDULED";
+  
+  const home = getStarters(match.homeTeam.players);
+  const away = getStarters(match.awayTeam.players);
+
+  const renderPlayerList = (players: any[], isAway: boolean) => (
+    <div className="space-y-1">
+      {players.map((p: any) => (
+        <a key={p.id} href={`/catalog/teams/${isAway ? match.awayTeam.id : match.homeTeam.id}/players/${p.id}`} className={cn("flex items-center gap-3 py-1.5 px-2 hover:bg-white/5 rounded-lg no-underline transition-colors", isAway && "flex-row-reverse text-right")}>
+          <span className="w-6 text-center text-xs font-black text-white/30">{p.shirtNumber}</span>
+          <div className="w-8 h-8 rounded-full bg-white/10 shrink-0 overflow-hidden">
+            <PlayerAvatar
+              src={p.image}
+              alt={p.name}
+              seed={p.id}
+              className="w-full h-full object-cover"
+              iconClassName="w-4 h-4"
+            />
+          </div>
+          <div className={cn("flex-1", isAway && "text-right")}>
+            <p className="text-sm font-bold text-white">{p.name}</p>
+            <p className="text-[10px] text-white/40 uppercase tracking-widest">{p.position}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+
+  const renderPitchPlayer = (p: any, color: string) => (
+    <a href={`/catalog/teams/${p.teamId}/players/${p.id}`} title={p.name} className="flex flex-col items-center group no-underline relative z-10 w-12 hover:scale-110 transition-transform">
+      <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black text-white border-2 border-white/20 shadow-lg" style={{ backgroundColor: color }}>
+        {p.shirtNumber}
+      </div>
+      <span className="text-[9px] font-bold text-white bg-black/60 px-1.5 py-0.5 rounded mt-1 truncate max-w-[48px]">{p.name.split(' ').pop()}</span>
+    </a>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Formation Graphics */}
+      <div className="glass-card rounded-2xl border border-white/5 bg-[#1b5e20] p-4 relative overflow-hidden h-[600px] sm:h-[700px] flex flex-col justify-between">
+        {/* Pitch lines */}
+        <div className="absolute inset-4 border-2 border-white/30" />
+        <div className="absolute top-1/2 left-4 right-4 h-px bg-white/30" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 border-2 border-white/30 rounded-full" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white/50 rounded-full" />
+        
+        {/* Penalty areas */}
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 w-1/2 h-24 border-2 border-t-0 border-white/30" />
+        <div className="absolute top-28 left-1/2 -translate-x-1/2 w-16 h-8 border-2 border-t-0 border-white/30 rounded-b-full" />
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-1/2 h-24 border-2 border-b-0 border-white/30" />
+        <div className="absolute bottom-28 left-1/2 -translate-x-1/2 w-16 h-8 border-2 border-b-0 border-white/30 rounded-t-full" />
+
+        {/* Away Team (Top) */}
+        <div className="h-1/2 flex flex-col justify-between pt-8 pb-4 relative z-10">
+          {away.lines.map((line, i) => (
+            <div key={i} className="flex justify-evenly w-full px-4">
+              {line.map((p: any) => renderPitchPlayer(p, "#3b82f6"))}
+            </div>
+          ))}
+          <div className="absolute top-2 left-2 text-white/50 font-black text-xl opacity-40">{away.formation}</div>
+        </div>
+
+        {/* Home Team (Bottom) */}
+        <div className="h-1/2 flex flex-col-reverse justify-between pb-8 pt-4 relative z-10">
+          {home.lines.map((line, i) => (
+            <div key={i} className="flex justify-evenly w-full px-4">
+              {line.map((p: any) => renderPitchPlayer(p, "#ee2e24"))}
+            </div>
+          ))}
+          <div className="absolute bottom-2 left-2 text-white/50 font-black text-xl opacity-40">{home.formation}</div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        {/* Home */}
+        <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-6 h-6 bg-white/10 rounded-full overflow-hidden shrink-0">
+               {match.homeTeam.logo ? <img src={match.homeTeam.logo} alt="" className="w-full h-full object-cover"/> : null}
+            </div>
+            <h3 className="text-sm font-bold text-white">{match.homeTeam.name}</h3>
+          </div>
+          <h4 className="text-xs font-bold text-white/50 uppercase tracking-widest mb-3 border-b border-white/5 pb-2">
+            {isScheduled ? "Ймовірний склад" : "Стартовий склад"}
+          </h4>
+          {renderPlayerList(home.starters, false)}
+          <h4 className="text-xs font-bold text-white/50 uppercase tracking-widest mt-6 mb-3 border-b border-white/5 pb-2">
+            {isScheduled ? "Ймовірні запасні" : "Запасні"}
+          </h4>
+          {renderPlayerList(home.subs, false)}
+        </div>
+
+        {/* Away */}
+        <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5">
+          <div className="flex items-center justify-end gap-3 mb-4">
+            <h3 className="text-sm font-bold text-white">{match.awayTeam.name}</h3>
+            <div className="w-6 h-6 bg-white/10 rounded-full overflow-hidden shrink-0">
+               {match.awayTeam.logo ? <img src={match.awayTeam.logo} alt="" className="w-full h-full object-cover"/> : null}
+            </div>
+          </div>
+          <h4 className="text-xs font-bold text-white/50 uppercase tracking-widest mb-3 border-b border-white/5 pb-2 text-right">
+            {isScheduled ? "Ймовірний склад" : "Стартовий склад"}
+          </h4>
+          {renderPlayerList(away.starters, true)}
+          <h4 className="text-xs font-bold text-white/50 uppercase tracking-widest mt-6 mb-3 border-b border-white/5 pb-2 text-right">
+            {isScheduled ? "Ймовірні запасні" : "Запасні"}
+          </h4>
+          {renderPlayerList(away.subs, true)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NewsTab({ match }: { match: any }) {
+  // Mock news since we don't store it in DB for matches yet
+  const news = [
+    { id: 1, title: `Тренер ${match.homeTeam.name} прокоментував підготовку до матчу`, time: "2 години тому", source: "Sport.ua" },
+    { id: 2, title: `Ключовий гравець ${match.awayTeam.name} може пропустити гру через травму`, time: "5 годин тому", source: "Football.ua" },
+    { id: 3, title: `Історія протистоянь: хто вийде переможцем?`, time: "1 день тому", source: "MySports" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {news.map(n => (
+        <a key={n.id} href="#" className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5 block hover:bg-white/[0.04] transition-colors no-underline group">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[10px] uppercase font-bold tracking-widest text-[#ee2e24]">{n.source}</span>
+            <span className="w-1 h-1 rounded-full bg-white/20" />
+            <span className="text-xs text-white/40">{n.time}</span>
+          </div>
+          <h3 className="text-white font-bold text-base group-hover:text-[#ee2e24] transition-colors">{n.title}</h3>
+        </a>
+      ))}
     </div>
   );
 }
@@ -231,9 +472,25 @@ function PredictionTab({ match }: { match: any }) {
   const [userPick, setUserPick] = useState<"home" | "draw" | "away" | null>(null);
   const [voted, setVoted] = useState(false);
 
-  const handleVote = (pick: "home" | "draw" | "away") => {
+  const isFinished = match.status === "FINISHED";
+
+  const handleVote = (pick: "home" | "draw" | "away", pickLabel: string) => {
     setUserPick(pick);
     setVoted(true);
+    
+    // Save to localStorage
+    try {
+      const existing = JSON.parse(localStorage.getItem("userPredictions") || "[]");
+      existing.unshift({
+        matchId: match.id,
+        homeTeam: match.homeTeam.name,
+        awayTeam: match.awayTeam.name,
+        pick,
+        pickLabel,
+        timestamp: Date.now()
+      });
+      localStorage.setItem("userPredictions", JSON.stringify(existing.slice(0, 10)));
+    } catch(e) {}
   };
 
   // Generate deterministic prediction based on standings diff
@@ -244,7 +501,24 @@ function PredictionTab({ match }: { match: any }) {
   let domLabel = "Рівні суперники";
   let domTeam = "equal";
   
-  if (homeStanding && awayStanding) {
+  if (isFinished) {
+    const homeWon = match.homeScore > match.awayScore;
+    const awayWon = match.awayScore > match.homeScore;
+    
+    if (homeWon) {
+      homeChance = 78; drawChance = 15; awayChance = 7;
+      domLabel = `Фактичний переможець: ${match.homeTeam.name}`;
+      domTeam = "home";
+    } else if (awayWon) {
+      homeChance = 9; drawChance = 21; awayChance = 70;
+      domLabel = `Фактичний переможець: ${match.awayTeam.name}`;
+      domTeam = "away";
+    } else {
+      homeChance = 25; drawChance = 55; awayChance = 20;
+      domLabel = `Матч завершився внічию`;
+      domTeam = "equal";
+    }
+  } else if (homeStanding && awayStanding) {
     const diff = awayStanding.position - homeStanding.position; // positive means home is better
     if (diff > 5) { homeChance = 65; drawChance = 20; awayChance = 15; domLabel = `Домінант: ${match.homeTeam.name}`; domTeam = "home"; }
     else if (diff < -5) { homeChance = 15; drawChance = 20; awayChance = 65; domLabel = `Домінант: ${match.awayTeam.name}`; domTeam = "away"; }
@@ -288,52 +562,56 @@ function PredictionTab({ match }: { match: any }) {
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5">
-        <div className="flex items-center gap-2 mb-4">
-          <MessageCircle className="h-4 w-4 text-[#ee2e24]" />
-          <h3 className="text-sm font-bold text-white">Твій прогноз</h3>
-        </div>
-        <p className="text-xs text-white/50 mb-4">Хто виграє цей матч на твою думку?</p>
+      {!isFinished && (
+        <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <MessageCircle className="h-4 w-4 text-[#ee2e24]" />
+            <h3 className="text-sm font-bold text-white">Твій прогноз</h3>
+          </div>
+          <p className="text-xs text-white/50 mb-4">Хто виграє цей матч на твою думку?</p>
 
-        {!voted ? (
-          <div className="grid grid-cols-3 gap-2">
-            {options.map(opt => (
-              <button key={opt.id} onClick={() => handleVote(opt.id)}
-                className={cn(
-                  "py-3 px-2 rounded-xl border text-xs font-bold text-center transition-all hover:scale-105",
-                  opt.id === "home" ? "border-[#ee2e24]/30 hover:bg-[#ee2e24]/10 hover:border-[#ee2e24] text-white/80" :
-                  opt.id === "draw" ? "border-yellow-500/30 hover:bg-yellow-500/10 hover:border-yellow-500 text-white/80" :
-                  "border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-500 text-white/80"
-                )}>
-                <p className="truncate">{opt.shortLabel}</p>
-                <p className="text-[10px] text-white/40 mt-0.5">{opt.chance}%</p>
+          {!voted ? (
+            <div className="grid grid-cols-3 gap-2">
+              {options.map(opt => (
+                <button key={opt.id} onClick={() => handleVote(opt.id, opt.label)}
+                  className={cn(
+                    "py-3 px-2 rounded-xl border text-xs font-bold text-center transition-all hover:scale-105",
+                    opt.id === "home" ? "border-[#ee2e24]/30 hover:bg-[#ee2e24]/10 hover:border-[#ee2e24] text-white/80" :
+                    opt.id === "draw" ? "border-yellow-500/30 hover:bg-yellow-500/10 hover:border-yellow-500 text-white/80" :
+                    "border-blue-500/30 hover:bg-blue-500/10 hover:border-blue-500 text-white/80"
+                  )}>
+                  <p className="truncate">{opt.shortLabel}</p>
+                  <p className="text-[10px] text-white/40 mt-0.5">{opt.chance}%</p>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-4">
+              <div className="text-3xl mb-2">🎯</div>
+              <p className="text-white font-bold">
+                Твій вибір: {options.find(o => o.id === userPick)?.label}
+              </p>
+              <p className="text-white/40 text-xs mt-1">Дякуємо за прогноз!</p>
+              <button onClick={() => { setVoted(false); setUserPick(null); }}
+                className="mt-3 text-xs text-white/30 hover:text-white/60 transition-colors underline">
+                Змінити прогноз
               </button>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-4">
-            <div className="text-3xl mb-2">🎯</div>
-            <p className="text-white font-bold">
-              Твій вибір: {options.find(o => o.id === userPick)?.label}
-            </p>
-            <p className="text-white/40 text-xs mt-1">Дякуємо за прогноз!</p>
-            <button onClick={() => { setVoted(false); setUserPick(null); }}
-              className="mt-3 text-xs text-white/30 hover:text-white/60 transition-colors underline">
-              Змінити прогноз
-            </button>
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 const TABS = [
   { id: "overview",    label: "Огляд"      },
+  { id: "lineups",     label: "Склади"     },
   { id: "stats",       label: "Статистика" },
   { id: "table",       label: "Таблиця"    },
   { id: "h2h",         label: "H2H"        },
-  { id: "prediction",  label: "Прогноз"    },
+  { id: "prediction",  label: "Коефіцієнти"},
+  { id: "news",        label: "Новини"     },
 ];
 
 export function MatchDetailClient({ match }: { match: any }) {
@@ -343,14 +621,14 @@ export function MatchDetailClient({ match }: { match: any }) {
     <>
       {/* Tab bar */}
       <div className="sticky top-[57px] z-20 bg-[#001018] border-b border-white/[0.06]">
-        <div className="flex overflow-x-auto scrollbar-none">
+        <div className="flex overflow-x-auto scrollbar-none max-w-3xl mx-auto px-4">
           {TABS.map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "px-4 py-3 text-sm font-bold whitespace-nowrap border-b-2 transition-all shrink-0",
                 activeTab === tab.id
                   ? "text-[#ee2e24] border-[#ee2e24]"
-                  : "text-white/40 border-transparent hover:text-white/70"
+                  : "text-white/40 border-transparent hover:text-white/70 hover:border-white/10"
               )}>
               {tab.label}
             </button>
@@ -359,12 +637,14 @@ export function MatchDetailClient({ match }: { match: any }) {
       </div>
 
       {/* Tab content */}
-      <div className="px-4 py-6">
+      <div className="px-4 py-6 max-w-3xl mx-auto">
         {activeTab === "overview"   && <OverviewTab   match={match} />}
+        {activeTab === "lineups"    && <LineupsTab    match={match} />}
         {activeTab === "stats"      && <StatsTab      match={match} />}
         {activeTab === "table"      && <TableTab      match={match} />}
         {activeTab === "h2h"        && <H2HTab        match={match} />}
         {activeTab === "prediction" && <PredictionTab match={match} />}
+        {activeTab === "news"       && <NewsTab       match={match} />}
       </div>
     </>
   );

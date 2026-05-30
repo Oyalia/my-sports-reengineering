@@ -108,7 +108,7 @@ async function main() {
     },
   });
 
-  const KEPT_ROUNDS = 15; // last N rounds to store in DB
+  const KEPT_ROUNDS = 40; // store all rounds
   const FUTURE_ROUNDS = 2; // of those, last N are SCHEDULED
 
   for (const league of leagues) {
@@ -192,9 +192,9 @@ async function main() {
     const keptMatches = allSimulated.filter(m => m.round > startRound);
     const futureThreshold = totalRounds - FUTURE_ROUNDS;
 
-    // Date calculation: spread kept rounds from ~Feb to June 2026
-    const seasonStart = new Date('2026-02-01T15:00:00Z');
-    const daysBetweenRounds = 7;
+    // Date calculation: center kept rounds around today
+    // futureThreshold round happens TODAY (LIVE), previous are FINISHED, next are SCHEDULED
+    const daysBetweenRounds = 2;
 
     const matchBatch: any[] = [];
     const eventBatch: any[] = [];
@@ -203,7 +203,11 @@ async function main() {
     for (const m of keptMatches) {
       const roundIdx = m.round - startRound - 1; // 0-based within kept
       const isFuture = m.round > futureThreshold;
-      const matchDate = new Date(seasonStart.getTime() + roundIdx * daysBetweenRounds * 86400000);
+      const isLive = m.round === futureThreshold;
+      
+      const daysOffset = (m.round - futureThreshold) * daysBetweenRounds;
+      const matchDate = new Date(Date.now() + daysOffset * 86400000);
+      
       // Randomize kickoff time
       matchDate.setHours(r(14, 21), r(0, 1) === 0 ? 0 : 30, 0, 0);
 
@@ -211,23 +215,26 @@ async function main() {
       const homeTeam = teamMap.get(m.home)!;
       const awayTeam = teamMap.get(m.away)!;
 
+      const finalStatus = isFuture ? MatchStatus.SCHEDULED : isLive ? MatchStatus.LIVE : MatchStatus.FINISHED;
+      const matchMinute = isFuture ? null : (isLive ? r(1, 89) : 90);
+
       matchBatch.push({
         id: matchId,
         sportType: SportType.FOOTBALL,
-        status: isFuture ? MatchStatus.SCHEDULED : MatchStatus.FINISHED,
+        status: finalStatus,
         leagueId: league.id,
         seasonId: season.id,
         homeTeamId: m.home,
         awayTeamId: m.away,
         homeScore: isFuture ? null : m.hg,
         awayScore: isFuture ? null : m.ag,
-        minute: isFuture ? null : 90,
+        minute: matchMinute,
         round: `Тур ${m.round}`,
         venue: STADIUMS[homeTeam.name] ?? `${homeTeam.name} Стадіон`,
         attendance: r(15000, 85000),
         referee: faker.helpers.arrayElement(REFEREES),
         startTime: matchDate,
-        isLiveHighlight: false,
+        isLiveHighlight: isLive && r(0, 1) === 1,
       });
 
       if (!isFuture) {
@@ -257,31 +264,26 @@ async function main() {
           return (pool.length > 0 ? pool : players)[r(0, Math.max(0, (pool.length || players.length) - 1))];
         };
 
-        let minute = 0;
+        const maxMinute = matchMinute ?? 90;
+        
         // Goals
-        for (let g = 0; g < m.hg; g++) {
-          minute = r(minute + 1, Math.min(90, minute + 25));
-          const scorer = pickPlayer(homePlayers, ['FORWARD','MIDFIELDER']);
-          const assister = pickPlayer(homePlayers.filter(p => p.id !== scorer?.id));
-          if (scorer) eventBatch.push({
-            id: faker.string.uuid(), matchId, type: 'GOAL', minute,
-            playerName: scorer.name, playerId: scorer.id,
-            player2Name: assister?.name ?? null, player2Id: assister?.id ?? null,
-            team: 'HOME',
-          });
-        }
-        minute = 0;
-        for (let g = 0; g < m.ag; g++) {
-          minute = r(minute + 1, Math.min(90, minute + 25));
-          const scorer = pickPlayer(awayPlayers, ['FORWARD','MIDFIELDER']);
-          const assister = pickPlayer(awayPlayers.filter(p => p.id !== scorer?.id));
-          if (scorer) eventBatch.push({
-            id: faker.string.uuid(), matchId, type: 'GOAL', minute,
-            playerName: scorer.name, playerId: scorer.id,
-            player2Name: assister?.name ?? null, player2Id: assister?.id ?? null,
-            team: 'AWAY',
-          });
-        }
+        const generateGoals = (count: number, team: 'HOME' | 'AWAY') => {
+          const minutes = Array.from({ length: count }, () => r(1, maxMinute)).sort((a, b) => a - b);
+          for (const minute of minutes) {
+            const players = team === 'HOME' ? homePlayers : awayPlayers;
+            const scorer = pickPlayer(players, ['FORWARD','MIDFIELDER']);
+            const assister = pickPlayer(players.filter(p => p.id !== scorer?.id));
+            if (scorer) eventBatch.push({
+              id: faker.string.uuid(), matchId, type: 'GOAL', minute,
+              playerName: scorer.name, playerId: scorer.id,
+              player2Name: assister?.name ?? null, player2Id: assister?.id ?? null,
+              team,
+            });
+          }
+        };
+        
+        generateGoals(m.hg, 'HOME');
+        generateGoals(m.ag, 'AWAY');
         // Yellow cards (2-5 per match)
         const yellowCount = r(2, 5);
         for (let y = 0; y < yellowCount; y++) {
@@ -289,7 +291,7 @@ async function main() {
           const p = pickPlayer(isHome ? homePlayers : awayPlayers, ['DEFENDER','MIDFIELDER']);
           if (p) eventBatch.push({
             id: faker.string.uuid(), matchId, type: 'YELLOW_CARD',
-            minute: r(10, 89), playerName: p.name, playerId: p.id,
+            minute: r(1, maxMinute), playerName: p.name, playerId: p.id,
             team: isHome ? 'HOME' : 'AWAY',
           });
         }
@@ -299,22 +301,25 @@ async function main() {
           const p = pickPlayer(isHome ? homePlayers : awayPlayers);
           if (p) eventBatch.push({
             id: faker.string.uuid(), matchId, type: 'RED_CARD',
-            minute: r(30, 88), playerName: p.name, playerId: p.id,
+            minute: r(Math.min(30, maxMinute), Math.min(88, maxMinute)), playerName: p.name, playerId: p.id,
             team: isHome ? 'HOME' : 'AWAY',
           });
         }
-        // Substitutions (3 per team)
+        // Substitutions
         for (const side of ['HOME', 'AWAY'] as const) {
           const pl = side === 'HOME' ? homePlayers : awayPlayers;
           const used = new Set<string>();
-          for (let s = 0; s < 3; s++) {
+          const subCount = maxMinute < 45 ? r(0, 1) : maxMinute < 70 ? r(1, 3) : r(3, 5);
+          const subMinutes = Array.from({ length: subCount }, () => r(Math.min(45, maxMinute), maxMinute)).sort((a, b) => a - b);
+          
+          for (const minute of subMinutes) {
             const out = pl.find(p => !used.has(p.id));
             const inn = pl.find(p => !used.has(p.id) && p.id !== out?.id);
             if (out && inn) {
               used.add(out.id); used.add(inn.id);
               eventBatch.push({
                 id: faker.string.uuid(), matchId, type: 'SUBSTITUTION',
-                minute: r(55, 89), playerName: out.name, playerId: out.id,
+                minute, playerName: out.name, playerId: out.id,
                 player2Name: inn.name, player2Id: inn.id, team: side,
               });
             }

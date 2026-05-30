@@ -65,8 +65,8 @@ function MockFeed({
     homeScore: m.homeScore,
     awayScore: m.awayScore,
     minute: m.minute ?? null,
-    homeTeam: { id: m.homeTeam.id, name: m.homeTeam.name, shortName: m.homeTeam.shortName, logo: null },
-    awayTeam: { id: m.awayTeam.id, name: m.awayTeam.name, shortName: m.awayTeam.shortName, logo: null },
+    homeTeam: { id: m.homeTeam.id, name: m.homeTeam.name, shortName: m.homeTeam.shortName, logo: m.homeTeam.logo || null },
+    awayTeam: { id: m.awayTeam.id, name: m.awayTeam.name, shortName: m.awayTeam.shortName, logo: m.awayTeam.logo || null },
     league:   { id: leagueId, name: "", country: "", countryCode: null },
     season: null,
   });

@@ -36,28 +36,21 @@ function ScoreChip({ match }: { match: ScheduleMatch }) {
 }
 
 // ─── MatchResultCard — full card with logos ────────────────────────
-export function MatchResultCard({ match }: { match: ScheduleMatch }) {
+export function MatchResultCard({ match, clickable = true }: { match: ScheduleMatch, clickable?: boolean }) {
   const isLive     = match.status === "LIVE" || match.status === "HALFTIME";
   const isFinished = match.status === "FINISHED";
   const homeWon = isFinished && (match.homeScore ?? 0) > (match.awayScore ?? 0);
   const awayWon = isFinished && (match.awayScore ?? 0) > (match.homeScore ?? 0);
 
-  return (
-    <Link href={`/matches/${match.id}`}
-      className={cn(
-        "group flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200 no-underline",
-        "bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.06] hover:border-white/[0.12]",
-        isLive && "border-[#ee2e24]/20 bg-[#ee2e24]/[0.03]"
-      )}
-    >
+  const content = (
+    <>
       {/* Home team */}
-      <div className="flex items-center gap-2 flex-1 min-w-0 justify-end">
-        <span className={cn("text-sm font-semibold truncate text-right", homeWon ? "text-white" : "text-white/70")}>
-          {match.homeTeam.shortName ?? match.homeTeam.name}
+      <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
+        <span className={cn("text-sm font-bold truncate text-right", homeWon ? "text-white" : "text-white/70")}>
+          {match.homeTeam.name}
         </span>
-        {/* Logo placeholder */}
-        <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white/50 shrink-0">
-          {match.homeTeam.name.charAt(0)}
+        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white/50 shrink-0 overflow-hidden">
+          {match.homeTeam.logo ? <img src={match.homeTeam.logo} alt={match.homeTeam.name} className="w-full h-full object-cover" /> : match.homeTeam.name.charAt(0)}
         </div>
       </div>
 
@@ -67,21 +60,36 @@ export function MatchResultCard({ match }: { match: ScheduleMatch }) {
       </div>
 
       {/* Away team */}
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white/50 shrink-0">
-          {match.awayTeam.name.charAt(0)}
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white/50 shrink-0 overflow-hidden">
+          {match.awayTeam.logo ? <img src={match.awayTeam.logo} alt={match.awayTeam.name} className="w-full h-full object-cover" /> : match.awayTeam.name.charAt(0)}
         </div>
-        <span className={cn("text-sm font-semibold truncate", awayWon ? "text-white" : "text-white/70")}>
-          {match.awayTeam.shortName ?? match.awayTeam.name}
+        <span className={cn("text-sm font-bold truncate", awayWon ? "text-white" : "text-white/70")}>
+          {match.awayTeam.name}
         </span>
       </div>
 
       {/* Arrow */}
-      <svg className="h-4 w-4 text-white/20 group-hover:text-white/50 transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-      </svg>
-    </Link>
+      {clickable && (
+        <svg className="h-4 w-4 text-white/20 group-hover:text-white/50 transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      )}
+    </>
   );
+
+  const className = cn(
+    "group flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200 no-underline",
+    "bg-white/[0.03] border-white/[0.06]",
+    clickable && "hover:bg-white/[0.06] hover:border-white/[0.12] cursor-pointer",
+    isLive && "border-[#ee2e24]/20 bg-[#ee2e24]/[0.03]"
+  );
+
+  if (clickable) {
+    return <Link href={`/matches/${match.id}`} className={className}>{content}</Link>;
+  }
+
+  return <div className={className}>{content}</div>;
 }
 
 // ─── ScheduleMatchRow — compact list row with link ────────────────
@@ -100,13 +108,23 @@ export function ScheduleMatchRow({ match }: { match: ScheduleMatch }) {
         isLive && "bg-[#ee2e24]/[0.03]"
       )}
     >
-      <div className="flex-1 min-w-0 space-y-0.5">
-        <p className={cn("text-[13px] font-semibold truncate", homeWon ? "text-white" : "text-white/80")}>
-          {match.homeTeam.name}
-        </p>
-        <p className={cn("text-[13px] font-semibold truncate", awayWon ? "text-white" : "text-white/80")}>
-          {match.awayTeam.name}
-        </p>
+      <div className="flex-1 min-w-0 space-y-1">
+        <div className="flex items-center gap-2">
+          <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] font-bold text-white/50 shrink-0 overflow-hidden">
+            {match.homeTeam.logo ? <img src={match.homeTeam.logo} alt="" className="w-full h-full object-cover" /> : match.homeTeam.name.charAt(0)}
+          </div>
+          <p className={cn("text-[13px] font-semibold truncate", homeWon ? "text-white" : "text-white/80")}>
+            {match.homeTeam.name}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] font-bold text-white/50 shrink-0 overflow-hidden">
+            {match.awayTeam.logo ? <img src={match.awayTeam.logo} alt="" className="w-full h-full object-cover" /> : match.awayTeam.name.charAt(0)}
+          </div>
+          <p className={cn("text-[13px] font-semibold truncate", awayWon ? "text-white" : "text-white/80")}>
+            {match.awayTeam.name}
+          </p>
+        </div>
       </div>
       <ScoreChip match={match} />
     </Link>
@@ -114,12 +132,22 @@ export function ScheduleMatchRow({ match }: { match: ScheduleMatch }) {
 }
 
 // ─── ScheduleLeagueHeader ─────────────────────────────────────────
+import { Twemoji } from "@/components/ui/Twemoji";
+import { getCountryEmoji } from "@/lib/countries";
+
 export function ScheduleLeagueHeader({ name, country }: { name: string; country: string }) {
+  // Strip any pre-existing emoji from country string if present
+  const rawCountry = country.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]/gu, '').trim() || country.trim();
+  const cleanCountry = country.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
+
   return (
     <div className="flex items-center gap-3 px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.06]">
-      <div className="min-w-0">
-        <p className="text-[10px] font-bold text-white/30 uppercase tracking-wider">{country}</p>
-        <p className="text-sm font-bold text-white/85">{name}</p>
+      <div className="min-w-0 flex items-center gap-2">
+        {cleanCountry && <Twemoji emoji={getCountryEmoji(cleanCountry)} className="w-4 h-4 shrink-0" />}
+        <div>
+          <p className="text-[10px] font-bold text-white/30 uppercase tracking-wider">{cleanCountry}</p>
+          <p className="text-sm font-bold text-white/85">{name}</p>
+        </div>
       </div>
     </div>
   );
