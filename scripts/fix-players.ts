@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { prisma } from './lib/prisma';
+import { prisma } from '../lib/prisma';
 import { faker } from '@faker-js/faker';
 
 async function main() {
@@ -54,3 +54,4 @@ async function main() {
 main()
   .catch(e => console.error(e))
   .finally(() => prisma.$disconnect());
+

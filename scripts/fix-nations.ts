@@ -1,4 +1,4 @@
-import { prisma } from "./lib/prisma";
+import { prisma } from "../lib/prisma";
 
 const MAJOR_NATIONS = ["Англія", "Іспанія", "Франція", "Італія", "Німеччина", "Бразилія", "Аргентина", "Нідерланди", "Португалія"];
 
@@ -58,3 +58,4 @@ async function main() {
 main()
   .catch(console.error)
   .finally(() => prisma.$disconnect());
+

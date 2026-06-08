@@ -21,7 +21,7 @@ export function TeamHeader({ name, country, logoUrl, isFavorite, onToggleFavorit
         {logoUrl ? (
           <img src={logoUrl} alt={name} className="w-full h-full object-contain" />
         ) : (
-          <TeamLogo name={name} className="w-full h-full" />
+          <TeamLogo teamId={name} teamName={name} className="w-full h-full" />
         )}
       </div>
       

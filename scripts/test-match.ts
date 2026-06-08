@@ -1,6 +1,6 @@
 import "dotenv/config";
-import { getMatchById } from "./actions/catalog";
-import { prisma } from "./lib/prisma";
+import { getMatchById } from "../actions/catalog";
+import { prisma } from "../lib/prisma";
 
 async function test() {
   const match = await prisma.match.findFirst();
@@ -15,3 +15,4 @@ async function test() {
 }
 
 test().catch(console.error).finally();
+

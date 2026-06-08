@@ -1,7 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production');
 
-import { prisma } from "./lib/prisma";
+import { prisma } from "../lib/prisma";
 
 async function main() {
   await prisma.match.updateMany({
@@ -17,3 +17,4 @@ async function main() {
 }
 
 main().finally(() => process.exit(0));
+

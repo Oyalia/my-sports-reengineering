@@ -1,7 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production');
 
-import { prisma } from "./lib/prisma";
+import { prisma } from "../lib/prisma";
 
 async function main() {
   const matches = await prisma.match.findMany({ take: 5 });
@@ -15,3 +15,4 @@ async function main() {
 }
 
 main().finally(() => process.exit(0));
+

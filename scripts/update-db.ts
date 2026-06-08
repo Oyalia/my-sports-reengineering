@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { prisma } from './lib/prisma';
+import { prisma } from '../lib/prisma';
 
 async function main() {
   console.log("Updating teams countries...");
@@ -41,3 +41,4 @@ async function main() {
 main()
   .catch(e => console.error(e))
   .finally(() => prisma.$disconnect());
+

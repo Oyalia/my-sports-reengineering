@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { prisma } from "./lib/prisma";
+import { prisma } from "../lib/prisma";
 
 function randomInt(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -63,3 +63,4 @@ async function main() {
 }
 
 main().catch(console.error).finally();
+

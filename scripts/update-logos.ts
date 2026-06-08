@@ -1,4 +1,4 @@
-import { prisma } from "./lib/prisma";
+import { prisma } from "../lib/prisma";
 
 async function main() {
   const teams = await prisma.team.findMany({
@@ -25,3 +25,4 @@ async function main() {
 main()
   .catch(console.error)
   .finally(() => prisma.$disconnect());
+
