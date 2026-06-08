@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { MatchStatus, SportType } from '@prisma/client';
-import { prisma } from './lib/prisma';
+import { prisma } from '../lib/prisma';
 import { faker } from '@faker-js/faker';
 const r = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 
