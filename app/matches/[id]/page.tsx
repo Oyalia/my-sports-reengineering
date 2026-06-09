@@ -7,15 +7,29 @@ import { notFound } from "next/navigation";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
 
-export const dynamic = 'force-dynamic';
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 
-// Component moved to MatchDetailClient.tsx
+export const dynamic = 'force-dynamic';
 
 export default async function MatchDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await getMatchById(id);
   
-  if (!res.success || !res.data) {
+  const queryClient = new QueryClient();
+
+  await queryClient.prefetchQuery({
+    queryKey: ['match', id],
+    queryFn: async () => {
+      const res = await getMatchById(id);
+      if (!res.success || !res.data) throw new Error("Match not found");
+      return res.data;
+    },
+  });
+
+  const state = dehydrate(queryClient);
+  
+  // Check if we found the match on the server
+  const matchQuery = state.queries.find(q => q.queryKey[0] === 'match' && q.queryKey[1] === id);
+  if (matchQuery?.state?.status === 'error' || !matchQuery?.state?.data) {
     return (
       <div className="min-h-screen bg-[#00131b] flex flex-col">
         <Header />
@@ -28,23 +42,23 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
     );
   }
 
-  const match = res.data;
-
   return (
-    <div className="min-h-screen bg-[#00131b] flex flex-col">
-      <Header />
+    <HydrationBoundary state={state}>
+      <div className="min-h-screen bg-[#00131b] flex flex-col">
+        <Header />
 
-      {/* Back */}
-      <div className="max-w-3xl mx-auto w-full px-4 pt-4">
-        <Link href="/matches" className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white transition-colors no-underline mb-2">
-          <ChevronLeft className="h-4 w-4" /> До розкладу
-        </Link>
-      </div>
+        {/* Back */}
+        <div className="max-w-3xl mx-auto w-full px-4 pt-4">
+          <Link href="/matches" className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white transition-colors no-underline mb-2">
+            <ChevronLeft className="h-4 w-4" /> До розкладу
+          </Link>
+        </div>
 
-      <div className="max-w-3xl mx-auto w-full">
-        {/* Client Tabs Component (now includes header) */}
-        <MatchDetailClient match={match} />
+        <div className="max-w-3xl mx-auto w-full">
+          {/* Client Tabs Component */}
+          <MatchDetailClient matchId={id} />
+        </div>
       </div>
-    </div>
+    </HydrationBoundary>
   );
 }

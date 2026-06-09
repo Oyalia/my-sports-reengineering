@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { Sidebar } from "@/components/layout/Sidebar";
+import QueryProvider from "@/components/providers/QueryProvider";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -40,18 +41,20 @@ export default function RootLayout({
   return (
     <html lang="uk" className={`${inter.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col antialiased">
-        <AuthProvider>
-          <ThemeProvider>
-            <TooltipProvider delayDuration={300}>
-              <div className="flex h-screen w-full overflow-hidden">
-                <Sidebar />
-                <div className="flex-1 overflow-y-auto">
-                  {children}
+        <QueryProvider>
+          <AuthProvider>
+            <ThemeProvider>
+              <TooltipProvider delayDuration={300}>
+                <div className="flex h-screen w-full overflow-hidden">
+                  <Sidebar />
+                  <div className="flex-1 overflow-y-auto">
+                    {children}
+                  </div>
                 </div>
-              </div>
-            </TooltipProvider>
-          </ThemeProvider>
-        </AuthProvider>
+              </TooltipProvider>
+            </ThemeProvider>
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

@@ -11,6 +11,8 @@ import { getSocket } from "@/lib/socket";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
 import Link from "next/link";
+import { useQuery } from '@tanstack/react-query';
+import { getMatchById } from '@/actions/catalog';
 
 // ─── Helpers ─────────────────────────────────────────────────────
 function FormBadge({ char }: { char: string }) {
@@ -918,15 +920,32 @@ function EventBadge({ event }: { event: any }) {
   );
 }
 
-export function MatchDetailClient({ match: initialMatch }: { match: any }) {
+export function MatchDetailClient({ matchId }: { matchId: string }) {
+  const { data: serverMatch } = useQuery({
+    queryKey: ['match', matchId],
+    queryFn: async () => {
+      const res = await getMatchById(matchId);
+      if (!res.success) throw new Error("Match not found");
+      return res.data;
+    },
+    refetchInterval: 30000,
+  });
+
   const [activeTab, setActiveTab] = useState("overview");
-  const [match, setMatch] = useState(initialMatch);
+  const [match, setMatch] = useState(serverMatch);
+  
+  useEffect(() => {
+    if (serverMatch) {
+      setMatch(serverMatch);
+    }
+  }, [serverMatch]);
+
   const [scoreChanged, setScoreChanged] = useState<"HOME" | "AWAY" | null>(null);
   const [flashEvent, setFlashEvent] = useState<any | null>(null);
   
   // DEBUG: Trigger random animations every 30 seconds
   useEffect(() => {
-    if (initialMatch.status === "FINISHED") return;
+    if (serverMatch?.status === "FINISHED") return;
     
     const interval = setInterval(() => {
       setMatch((prev: any) => {
@@ -976,7 +995,7 @@ export function MatchDetailClient({ match: initialMatch }: { match: any }) {
       });
     }, 30000);
     return () => clearInterval(interval);
-  }, [initialMatch.status]);
+  }, [serverMatch?.status]);
 
   useEffect(() => {
     // Only connect if the match is live or scheduled
@@ -1035,7 +1054,9 @@ export function MatchDetailClient({ match: initialMatch }: { match: any }) {
         socket.off('match-finished');
       };
     }
-  }, [match.id, match.status]);
+  }, [match?.id, match?.status]);
+
+  if (!match) return null;
 
   const isLive = match.status === "LIVE";
   const isFinished = match.status === "FINISHED";
