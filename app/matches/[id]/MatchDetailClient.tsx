@@ -945,11 +945,11 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
   
   // DEBUG: Trigger random animations every 30 seconds
   useEffect(() => {
-    if (serverMatch?.status === "FINISHED") return;
+    if (serverMatch?.status === "FINISHED" || serverMatch?.status === "SCHEDULED") return;
     
     const interval = setInterval(() => {
       setMatch((prev: any) => {
-        if (prev.status === "FINISHED") return prev;
+        if (prev.status === "FINISHED" || prev.status === "SCHEDULED") return prev;
 
         const types = ["GOAL", "YELLOW_CARD", "RED_CARD", "SUBSTITUTION"];
         const randomType = types[Math.floor(Math.random() * types.length)];
