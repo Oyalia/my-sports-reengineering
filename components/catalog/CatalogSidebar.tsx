@@ -234,7 +234,7 @@ function FavoritesSection() {
                 {teams.map(f => (
                   <div key={f.id} className="flex items-center gap-1.5 pl-4 pr-2 py-1 hover:bg-white/5 rounded-r-md group">
                     <Link
-                      href={`/catalog/teams/${f.id}`}
+                      href={`/catalog/teams/${f.slug || f.id}`}
                       className="flex items-center gap-1.5 flex-1 min-w-0 no-underline text-white/60 hover:text-white transition-colors text-xs truncate"
                     >
                       {f.logo ? (
@@ -260,7 +260,7 @@ function FavoritesSection() {
                 {players.map(f => (
                   <div key={f.id} className="flex items-center gap-1.5 pl-4 pr-2 py-1 hover:bg-white/5 rounded-r-md group">
                     <Link
-                      href={f.teamId ? `/catalog/teams/${f.teamId}/players/${f.id}` : "#"}
+                      href={f.teamId ? `/catalog/teams/${f.team?.slug || f.teamId}/players/${f.slug || f.id}` : "#"}
                       className="flex items-center gap-1.5 flex-1 min-w-0 no-underline text-white/60 hover:text-white transition-colors text-xs truncate"
                     >
                       <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 flex items-center justify-center">

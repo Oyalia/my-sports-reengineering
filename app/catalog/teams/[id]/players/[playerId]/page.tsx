@@ -12,6 +12,8 @@ import { getCountryEmoji } from "@/lib/countries";
 import { Badge } from "@/components/ui/badge";
 import { SportIcon } from "@/components/catalog/SportIcon";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
+import { PlayerRadarChart } from "@/components/charts/PlayerRadarChart";
+import { PlayerValueChart } from "@/components/charts/PlayerValueChart";
 interface Props {
   params: Promise<{ id: string; playerId: string }>;
   searchParams: Promise<{ tab?: string }>;
@@ -48,46 +50,54 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
   if (!result.success || !result.data) notFound();
 
   const player = result.data;
-  const currentStats = player.stats?.[0] ?? null;
-  const position = POSITION_META[player.position ?? "UNKNOWN"] ?? POSITION_META["UNKNOWN"];
-
+  
+  if (player.slug && playerId !== player.slug) {
+    const { redirect } = await import("next/navigation");
+    redirect(`/catalog/teams/${player.team?.slug || teamId}/players/${player.slug}`);
+  }
   // Extended Data (from JSON)
   const ext = player.extendedData as any;
+  const position = POSITION_META[player.position ?? "UNKNOWN"] ?? POSITION_META["UNKNOWN"];
+
   const detailedAttributes = ext?.detailedAttributes;
   const positionSuitability = ext?.positionSuitability;
-  const transferHistory = ext?.careerStats?.length ? [] : []; // We generate career stats in fake data
   const careerStats = ext?.careerStats ?? [];
+  const transferHistory = ext?.transfers ?? [];
   const achievements = ext?.achievements ?? [];
   const rating = ext?.overallRating ?? 85; // Default rating if none
   const marketValueHistory = ext?.marketValueHistory ?? [];
+
+  const dbStats = player.stats?.[0] ?? null;
+  const careerStatsLatest = careerStats[0] ?? null;
+
+  const currentStats = {
+    seasonName: careerStatsLatest?.season || dbStats?.seasonName || "2024/25",
+    appearances: careerStatsLatest?.apps ?? dbStats?.appearances ?? 0,
+    goals: careerStatsLatest?.goals ?? dbStats?.goals ?? 0,
+    assists: careerStatsLatest?.assists ?? dbStats?.assists ?? 0,
+    saves: careerStatsLatest?.saves ?? 0,
+    penaltySaves: careerStatsLatest?.penaltySaves ?? 0,
+    minutesPlayed: dbStats?.minutesPlayed ?? (careerStatsLatest?.apps ? careerStatsLatest.apps * 85 : 0),
+    yellowCards: dbStats?.yellowCards ?? Math.floor((careerStatsLatest?.apps || 0) * 0.15),
+    redCards: dbStats?.redCards ?? 0,
+  };
   
   // Chart calculation
-  let chartPath = "";
-  let areaPath = "";
-  let points: {x: number, y: number, value: number, date: string}[] = [];
   const maxValue = marketValueHistory.length ? Math.max(...marketValueHistory.map((h: any) => h.value)) : 0;
   
-  if (marketValueHistory.length > 0 && maxValue > 0) {
-    const width = 318;
-    const xStep = marketValueHistory.length > 1 ? width / (marketValueHistory.length - 1) : 0;
-    
-    points = marketValueHistory.map((h: any, i: number) => {
-      const x = 10 + (i * xStep);
-      // y=125 is bottom, y=10 is top (max value)
-      const y = 125 - ((h.value / maxValue) * 115);
-      return { x, y, value: h.value, date: h.date };
-    });
-    
-    const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-    chartPath = pathD;
-    areaPath = `${pathD} L${points[points.length-1].x.toFixed(1)},125 L10,125 Z`;
-  }
+  const chartData = marketValueHistory.map((h: any) => {
+    return {
+      date: h.date,
+      value: h.value,
+      formattedValue: h.value >= 1000 ? `€${(h.value / 1000).toFixed(1)}M` : `€${h.value}K`
+    };
+  });
 
   return (
     <div className="space-y-8">
       {/* ── Back navigation ────────────────────────────────────────── */}
       <Link
-        href={`/catalog/teams/${teamId}`}
+        href={`/catalog/teams/${player.team?.slug || teamId}`}
         className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white transition-colors no-underline"
       >
         <ChevronLeft className="h-4 w-4" /> Назад до команди
@@ -200,7 +210,7 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
               </span>
               {player.team && (
                 <Link
-                  href={`/catalog/teams/${player.team.id}`}
+                  href={`/catalog/teams/${player.team.slug || player.team.id}`}
                   className="stat-chip text-xs no-underline hover:border-white/30 transition-colors flex items-center gap-1"
                 >
                   <SportImage src={player.team.logo} alt={player.team.name} fallback="" className="w-3.5 h-3.5 object-contain" />
@@ -255,7 +265,7 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
         ].map((t) => (
           <Link
             key={t.id}
-            href={`/catalog/teams/${teamId}/players/${playerId}?tab=${t.id}`}
+            href={`/catalog/teams/${player.team?.slug || teamId}/players/${player.slug || playerId}?tab=${t.id}`}
             className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors no-underline ${
               currentTab === t.id
                 ? "text-white border-b-2 border-[${position.color}]"
@@ -398,34 +408,8 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
               </div>
             </div>
             
-            <div className="lg:col-span-2 relative h-40 w-full overflow-hidden flex items-end">
-              <svg viewBox="0 0 338 135" className="w-full h-[135px] drop-shadow-xl overflow-visible">
-                {/* Area Background */}
-                <path d={areaPath} fill="url(#chart-gradient)" opacity="0.3" />
-                
-                {/* Line */}
-                <path d={chartPath} fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                
-                {/* Points */}
-                {points.map((p, i) => (
-                  <g key={i} className="group cursor-pointer">
-                    <circle cx={p.x} cy={p.y} r="4" fill="#00131a" stroke="#10b981" strokeWidth="2" className="transition-all duration-300 group-hover:r-6 group-hover:fill-[#10b981]" />
-                    <text x={p.x} y={p.y - 15} fill="white" fontSize="10" fontWeight="bold" textAnchor="middle" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                      €{(p.value / 1000).toFixed(1)}M
-                    </text>
-                    <text x={p.x} y={p.y - 28} fill="rgba(255,255,255,0.4)" fontSize="8" textAnchor="middle" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                      {p.date}
-                    </text>
-                  </g>
-                ))}
-
-                <defs>
-                  <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#10b981" stopOpacity="0.8" />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-              </svg>
+            <div className="lg:col-span-2 relative h-[180px] w-full flex items-end">
+              <PlayerValueChart data={chartData} color="#10b981" />
             </div>
           </div>
         </section>
@@ -470,23 +454,31 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
           </div>
 
           <div className="glass-card overflow-hidden">
-            <div className="grid grid-cols-[5rem_1.5fr_1.5fr_repeat(3,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 text-xs font-bold text-white/30 uppercase tracking-wider">
+            <div className="grid grid-cols-[5rem_1.5fr_1.5fr_repeat(4,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 text-xs font-bold text-white/30 uppercase tracking-wider">
               <span>Сезон</span>
               <span>Клуб</span>
               <span>Турнір</span>
               <span className="text-center">Матчі</span>
-              <span className="text-center">Голи / Очки</span>
-              <span className="text-center">Асисти / Підб.</span>
+              <span className="text-center">{player.position === "GOALKEEPER" ? "Сейви" : "Голи / Очки"}</span>
+              <span className="text-center">{player.position === "GOALKEEPER" ? "Відб. пен." : "Асисти / Підб."}</span>
+              <span className="text-center">Оцінка</span>
             </div>
 
             {careerStats.map((s: any, idx: number) => (
-              <div key={idx} className="grid grid-cols-[5rem_1.5fr_1.5fr_repeat(3,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 last:border-0 text-sm items-center hover:bg-white/5 transition-colors">
+              <div key={idx} className="grid grid-cols-[5rem_1.5fr_1.5fr_repeat(4,1fr)] gap-x-2 px-5 py-3 border-b border-white/5 last:border-0 text-sm items-center hover:bg-white/5 transition-colors">
                 <span className="font-bold text-white/70">{s.season}</span>
                 <span className="text-white font-medium">{s.club}</span>
                 <span className="text-white/50 text-xs">{s.competition}</span>
                 <span className="text-center text-white/80">{s.apps}</span>
-                <span className="text-center font-bold text-[#ee2e24]">{s.goals ?? s.points ?? 0}</span>
-                <span className="text-center font-bold text-[#10b981]">{s.assists ?? s.rebounds ?? 0}</span>
+                <span className="text-center font-bold text-[#ee2e24]">
+                  {player.position === "GOALKEEPER" ? (s.saves ?? 0) : (s.goals ?? s.points ?? 0)}
+                </span>
+                <span className="text-center font-bold text-[#10b981]">
+                  {player.position === "GOALKEEPER" ? (s.penaltySaves ?? 0) : (s.assists ?? s.rebounds ?? 0)}
+                </span>
+                <span className="text-center font-black text-[#3b82f6]">
+                  {s.rating ? Number(s.rating).toFixed(2) : "-"}
+                </span>
               </div>
             ))}
           </div>
@@ -523,8 +515,8 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
             })()}
             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-center text-xs">
               <div><div className="text-[#10b981] font-black text-lg">{currentStats.appearances}</div><div className="text-white/30">Матчів</div></div>
-              <div><div className="text-[#ee2e24] font-black text-lg">{currentStats.goals}</div><div className="text-white/30">Голів</div></div>
-              <div><div className="text-[#10b981] font-black text-lg">{currentStats.assists}</div><div className="text-white/30">Асистів</div></div>
+              <div><div className="text-[#ee2e24] font-black text-lg">{player.position === "GOALKEEPER" ? (currentStats.saves ?? 0) : (currentStats.goals ?? 0)}</div><div className="text-white/30">{player.position === "GOALKEEPER" ? "Сейвів" : "Голів"}</div></div>
+              <div><div className="text-[#10b981] font-black text-lg">{player.position === "GOALKEEPER" ? (currentStats.penaltySaves ?? 0) : (currentStats.assists ?? 0)}</div><div className="text-white/30">{player.position === "GOALKEEPER" ? "Відбиті пен." : "Асистів"}</div></div>
             </div>
           </div>
 
@@ -543,45 +535,12 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                 SHT:"КИД",FIN:"ФІН",PLY:"ГРА",REB:"ПІД",ATH:"АТЛ",SKA:"КОВ",
                 PUC:"ШАЙ",GLO:"РУК",BLK:"БЛО",SRV:"ПОД",FOR:"ФОР",BCK:"БЕК",VOL:"ЛЬО",MOV:"РУХ",MEN:"МЕН",
               };
-              const n = cats.length;
-              const cx = 110; const cy = 110; const R = 85;
-              const pts = cats.map(([, v], i) => {
-                const angle = (2 * Math.PI * i / n) - Math.PI / 2;
-                const val = Math.min(99, v.overall) / 99;
-                return { x: cx + R * val * Math.cos(angle), y: cy + R * val * Math.sin(angle), label: ALL_LABELS[cats[i][0]] ?? cats[i][0], val: v.overall, fullX: cx + R * Math.cos(angle), fullY: cy + R * Math.sin(angle) };
-              });
-              const polyPts = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-              const gridLevels = [0.25, 0.5, 0.75, 1];
-              return (
-                <svg viewBox="0 0 220 220" className="w-full max-w-[220px] mx-auto">
-                  {/* Grid */}
-                  {gridLevels.map((lvl, li) => {
-                    const gPts = cats.map((_, i) => {
-                      const angle = (2 * Math.PI * i / n) - Math.PI / 2;
-                      return `${(cx + R * lvl * Math.cos(angle)).toFixed(1)},${(cy + R * lvl * Math.sin(angle)).toFixed(1)}`;
-                    }).join(" ");
-                    return <polygon key={li} points={gPts} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />;
-                  })}
-                  {/* Spokes */}
-                  {pts.map((p, i) => (
-                    <line key={i} x1={cx} y1={cy} x2={p.fullX.toFixed(1)} y2={p.fullY.toFixed(1)} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-                  ))}
-                  {/* Data polygon */}
-                  <polygon points={polyPts} fill={`${position.color}30`} stroke={position.color} strokeWidth="2" />
-                  {/* Labels */}
-                  {pts.map((p, i) => (
-                    <text key={i} x={p.fullX.toFixed(1)} y={p.fullY.toFixed(1)} textAnchor="middle" dominantBaseline="middle"
-                      fill="rgba(255,255,255,0.6)" fontSize="9" fontWeight="bold"
-                      dx={p.fullX > cx ? 10 : p.fullX < cx ? -10 : 0}
-                      dy={p.fullY > cy ? 10 : p.fullY < cy ? -10 : 0}
-                    >{p.label}</text>
-                  ))}
-                  {/* Value dots */}
-                  {pts.map((p, i) => (
-                    <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="3" fill={position.color} />
-                  ))}
-                </svg>
-              );
+              const radarData = cats.map(([k, v]) => ({
+                subject: ALL_LABELS[k] ?? k,
+                A: v.overall,
+                fullMark: 99
+              }));
+              return <PlayerRadarChart data={radarData} color={position.color} />;
             })() : <p className="text-white/30 text-sm">Дані відсутні</p>}
           </div>
         </section>
@@ -599,8 +558,8 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <StatCard icon={<Activity className="h-4 w-4" />} label="Матчів" value={currentStats.appearances} color="#3b82f6" />
-            <StatCard icon={<Target className="h-4 w-4" />} label="Голів/Очок" value={currentStats.goals} color="#ee2e24" highlight />
-            <StatCard icon={<Zap className="h-4 w-4" />} label="Асистів" value={currentStats.assists} color="#10b981" />
+            <StatCard icon={<Target className="h-4 w-4" />} label={player.position === "GOALKEEPER" ? "Сейвів" : "Голів"} value={player.position === "GOALKEEPER" ? currentStats.saves : currentStats.goals} color="#ee2e24" highlight />
+            <StatCard icon={<Zap className="h-4 w-4" />} label={player.position === "GOALKEEPER" ? "Відбиті пен." : "Асистів"} value={player.position === "GOALKEEPER" ? currentStats.penaltySaves : currentStats.assists} color="#10b981" />
             <StatCard icon={<Clock className="h-4 w-4" />} label="Хвилин" value={currentStats.minutesPlayed} color="#8b5cf6" />
             <StatCard icon={<Award className="h-4 w-4" />} label="Жовтих" value={currentStats.yellowCards} color="#f59e0b" />
             <StatCard icon={<Shield className="h-4 w-4" />} label="Червоних" value={currentStats.redCards} color="#ef4444" />

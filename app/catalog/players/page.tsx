@@ -62,7 +62,7 @@ function PlayerCard({
   };
 }) {
   return (
-    <Link href={player.teamId ? `/catalog/teams/${player.teamId}/players/${player.id}` : "#"} className="block group no-underline">
+    <Link href={player.teamId ? `/catalog/teams/${player.team?.slug || player.teamId}/players/${player.slug || player.id}` : "#"} className="block group no-underline">
       <article className="glass-card p-5 h-full flex flex-col gap-4 relative overflow-hidden">
         {/* Subtle gradient overlay on hover */}
         <div className="absolute inset-0 bg-gradient-to-br from-green-400/0 to-green-400/0 group-hover:from-green-400/5 group-hover:to-transparent transition-all duration-300 rounded-2xl pointer-events-none" />

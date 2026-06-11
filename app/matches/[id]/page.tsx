@@ -3,7 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { getMatchById } from "@/actions/catalog";
 import { ChevronLeft, Trophy } from "lucide-react";
 import { MatchDetailClient } from "./MatchDetailClient";
-import { notFound } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
 
@@ -40,6 +40,11 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
         </div>
       </div>
     );
+  }
+
+  const matchData = matchQuery.state.data as any;
+  if (matchData.slug && id !== matchData.slug) {
+    redirect(`/matches/${matchData.slug}`);
   }
 
   return (

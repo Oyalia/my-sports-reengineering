@@ -116,7 +116,7 @@ export function SportLeaguesSection({ leagues }: { leagues: League[] }) {
 function LeagueCard({ league }: { league: League }) {
   return (
     <Link
-      href={`/catalog/leagues/${league.id}`}
+      href={`/catalog/leagues/${league.slug || league.id}`}
       className="no-underline flex-shrink-0"
       style={{ scrollSnapAlign: "start", width: "220px" }}
     >

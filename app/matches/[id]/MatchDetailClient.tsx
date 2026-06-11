@@ -487,7 +487,7 @@ function H2HTab({ match }: { match: any }) {
             const homeWon = m.homeScore > m.awayScore;
             const awayWon = m.awayScore > m.homeScore;
             return (
-              <a key={m.id} href={`/matches/${m.id}`} className="group flex items-center gap-3 py-3 border-b border-white/[0.04] last:border-0 hover:bg-white/[0.02] -mx-5 px-5 transition-colors no-underline">
+              <a key={m.id} href={`/matches/${m.slug || m.id}`} className="group flex items-center gap-3 py-3 border-b border-white/[0.04] last:border-0 hover:bg-white/[0.02] -mx-5 px-5 transition-colors no-underline">
                 <span className="text-white/30 text-xs w-16 shrink-0 tabular-nums">
                   {new Date(m.startTime).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit", year: "2-digit" })}
                 </span>
@@ -591,10 +591,43 @@ function LineupsTab({ match }: { match: any }) {
     );
   };
 
+  const getMatchRating = (pName: string, pId: string) => {
+    if (match.status === "SCHEDULED") return null;
+    const seed = pId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    let rating = 6.0 + (seed % 15) / 10;
+    
+    if (match.events) {
+      const goals = match.events.filter((e: any) => (e.type === "GOAL" || e.type === "PENALTY_SCORED") && e.playerName === pName).length;
+      const assists = match.events.filter((e: any) => (e.type === "GOAL" || e.type === "PENALTY_SCORED") && e.player2Name === pName).length;
+      const yellows = match.events.filter((e: any) => e.type === "YELLOW_CARD" && e.playerName === pName).length;
+      const reds = match.events.filter((e: any) => e.type === "RED_CARD" && e.playerName === pName).length;
+      
+      rating += goals * 0.8;
+      rating += assists * 0.5;
+      rating -= yellows * 0.3;
+      rating -= reds * 1.5;
+    }
+    
+    rating = Math.max(4.0, Math.min(10.0, rating));
+    
+    // Color coding
+    let colorClass = "bg-white/10 text-white/60";
+    if (rating >= 8.5) colorClass = "bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/30";
+    else if (rating >= 7.5) colorClass = "bg-[#3b82f6]/20 text-[#3b82f6] border border-[#3b82f6]/30";
+    else if (rating >= 6.5) colorClass = "bg-white/10 text-white border border-white/10";
+    else if (rating < 5.5) colorClass = "bg-[#ee2e24]/20 text-[#ee2e24] border border-[#ee2e24]/30";
+
+    return (
+      <div className={cn("px-1.5 py-0.5 rounded text-[10px] font-black shrink-0", colorClass)}>
+        {rating.toFixed(1)}
+      </div>
+    );
+  };
+
   const renderPlayerList = (players: any[], isAway: boolean) => (
     <div className="space-y-1">
       {players.map((p: any) => (
-        <a key={p.id} href={`/catalog/teams/${isAway ? match.awayTeam.id : match.homeTeam.id}/players/${p.id}`} className={cn("flex items-center gap-3 py-1.5 px-2 hover:bg-white/5 rounded-lg no-underline transition-colors", isAway && "flex-row-reverse text-right")}>
+        <a key={p.id} href={`/catalog/teams/${isAway ? (match.awayTeam.slug || match.awayTeam.id) : (match.homeTeam.slug || match.homeTeam.id)}/players/${p.slug || p.id}`} className={cn("flex items-center gap-3 py-1.5 px-2 hover:bg-white/5 rounded-lg no-underline transition-colors", isAway && "flex-row-reverse text-right")}>
           <span className="w-6 text-center text-xs font-black text-white/30">{p.shirtNumber}</span>
           <div className="w-8 h-8 rounded-full bg-white/10 shrink-0 overflow-hidden">
             <PlayerAvatar
@@ -607,9 +640,11 @@ function LineupsTab({ match }: { match: any }) {
           </div>
           <div className={cn("flex-1", isAway && "text-right")}>
             <div className={cn("flex items-center gap-1.5", isAway && "justify-end")}>
+              {!isAway && getMatchRating(p.name, p.id)}
               {!isAway && getPlayerEventIcons(p.name)}
               <p className="text-sm font-bold text-white">{p.name}</p>
               {isAway && getPlayerEventIcons(p.name)}
+              {isAway && getMatchRating(p.name, p.id)}
             </div>
             <p className="text-[10px] text-white/40 uppercase tracking-widest">{p.position}</p>
           </div>
@@ -618,8 +653,8 @@ function LineupsTab({ match }: { match: any }) {
     </div>
   );
 
-  const renderPitchPlayer = (p: any, color: string) => (
-    <a href={`/catalog/teams/${p.teamId}/players/${p.id}`} title={p.name} className="flex flex-col items-center group no-underline relative z-10 w-12 hover:scale-110 transition-transform">
+  const renderPitchPlayer = (p: any, color: string, isAway: boolean) => (
+    <a href={`/catalog/teams/${isAway ? (match.awayTeam.slug || match.awayTeam.id) : (match.homeTeam.slug || match.homeTeam.id)}/players/${p.slug || p.id}`} title={p.name} className="flex flex-col items-center group no-underline relative z-10 w-12 hover:scale-110 transition-transform">
       <div className="relative">
         <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black text-white border-2 border-white/20 shadow-lg" style={{ backgroundColor: color }}>
           {p.shirtNumber}
@@ -1081,7 +1116,7 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
           <div className="flex items-center justify-between gap-6 md:gap-12 relative z-10 max-w-3xl mx-auto">
             {/* Home */}
             <div className="flex-1 text-center space-y-4 relative">
-              <Link href={`/catalog/teams/${match.homeTeam.id}`} className={cn(
+              <Link href={`/catalog/teams/${match.homeTeam.slug || match.homeTeam.id}`} className={cn(
                 "block w-20 h-20 md:w-28 md:h-28 rounded-full bg-white/5 flex items-center justify-center text-3xl font-black text-white mx-auto overflow-hidden border-2 border-white/10 shadow-2xl p-2 md:p-3 transition-all duration-500 no-underline",
                 flashEvent?.team === "HOME" && flashEvent.type === "GOAL" ? "scale-125 border-[#10b981] shadow-[0_0_40px_#10b981]" :
                 flashEvent?.team === "HOME" && flashEvent.type === "YELLOW_CARD" ? "scale-110 border-yellow-400 shadow-[0_0_30px_#facc15]" :
@@ -1095,7 +1130,7 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
                   match.homeTeam.name.charAt(0)
                 )}
               </Link>
-              <Link href={`/catalog/teams/${match.homeTeam.id}`} className="block text-base md:text-xl font-black text-white leading-tight tracking-wide hover:text-[#ee2e24] transition-colors no-underline">
+              <Link href={`/catalog/teams/${match.homeTeam.slug || match.homeTeam.id}`} className="block text-base md:text-xl font-black text-white leading-tight tracking-wide hover:text-[#ee2e24] transition-colors no-underline">
                 {match.homeTeam.name}
               </Link>
               
@@ -1151,7 +1186,7 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
 
             {/* Away */}
             <div className="flex-1 text-center space-y-4 relative">
-              <Link href={`/catalog/teams/${match.awayTeam.id}`} className={cn(
+              <Link href={`/catalog/teams/${match.awayTeam.slug || match.awayTeam.id}`} className={cn(
                 "block w-20 h-20 md:w-28 md:h-28 rounded-full bg-white/5 flex items-center justify-center text-3xl font-black text-white mx-auto overflow-hidden border-2 border-white/10 shadow-2xl p-2 md:p-3 transition-all duration-500 no-underline",
                 flashEvent?.team === "AWAY" && flashEvent.type === "GOAL" ? "scale-125 border-[#10b981] shadow-[0_0_40px_#10b981]" :
                 flashEvent?.team === "AWAY" && flashEvent.type === "YELLOW_CARD" ? "scale-110 border-yellow-400 shadow-[0_0_30px_#facc15]" :
@@ -1165,7 +1200,7 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
                   match.awayTeam.name.charAt(0)
                 )}
               </Link>
-              <Link href={`/catalog/teams/${match.awayTeam.id}`} className="block text-base md:text-xl font-black text-white leading-tight tracking-wide hover:text-blue-400 transition-colors no-underline">
+              <Link href={`/catalog/teams/${match.awayTeam.slug || match.awayTeam.id}`} className="block text-base md:text-xl font-black text-white leading-tight tracking-wide hover:text-blue-400 transition-colors no-underline">
                 {match.awayTeam.name}
               </Link>
 

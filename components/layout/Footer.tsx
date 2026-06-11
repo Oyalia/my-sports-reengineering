@@ -25,8 +25,8 @@ export function Footer() {
     {
       title: "Live",
       links: [
-        { label: "Live матчі",       href: "/matches" },
-        { label: "Розклад матчів",   href: "/matches" },
+        { label: "Live матчі",       href: "/matches?status=live" },
+        { label: "Розклад матчів",   href: "/matches?status=scheduled" },
         { label: "Таблиці",          href: "/catalog/leagues" },
         { label: "Статистика",       href: "/catalog/teams" },
       ],

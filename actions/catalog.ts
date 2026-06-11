@@ -3,12 +3,14 @@
 import { prisma } from "@/lib/prisma";
 import { SportType, PlayerPosition } from "@prisma/client";
 
+import { unstable_cache } from "next/cache";
+
 // --- LEAGUE ACTIONS ---
 
 /**
  * Fetch leagues with optional filtering by sport type or pin status.
  */
-export async function getLeagues(params?: {
+async function _getLeagues(params?: {
   sportType?: SportType;
   isPinned?: boolean;
 }) {
@@ -43,18 +45,27 @@ export async function getLeagues(params?: {
   }
 }
 
+export const getLeagues = unstable_cache(_getLeagues, ['leagues-list'], { revalidate: 300 });
+
 /**
  * Fetch detailed league info including standings for current season and member teams.
  */
-export async function getLeagueById(idOrName: string) {
+async function _getLeagueById(idOrName: string) {
   if (!idOrName) return { success: false, error: "League ID or Name is required" };
   const decoded = decodeURIComponent(idOrName);
 
   try {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decoded);
     const league = await prisma.league.findFirst({
-      where: {
+      where: isUuid ? {
         OR: [
           { id: decoded },
+          { slug: decoded },
+          { name: decoded }
+        ]
+      } : { 
+        OR: [
+          { slug: decoded },
           { name: decoded }
         ]
       },
@@ -66,8 +77,7 @@ export async function getLeagueById(idOrName: string) {
               include: {
                 team: {
                   select: {
-                    id: true,
-                    name: true,
+                    id: true, slug: true, name: true,
                     shortName: true,
                     logo: true,
                   },
@@ -81,8 +91,8 @@ export async function getLeagueById(idOrName: string) {
             },
             matches: {
               include: {
-                homeTeam: { select: { id: true, name: true, logo: true } },
-                awayTeam: { select: { id: true, name: true, logo: true } }
+                homeTeam: { select: { id: true, slug: true, name: true, logo: true } },
+                awayTeam: { select: { id: true, slug: true, name: true, logo: true } }
               },
               orderBy: { startTime: 'desc' }
             }
@@ -90,11 +100,15 @@ export async function getLeagueById(idOrName: string) {
         },
         teams: {
           select: {
-            id: true,
-            name: true,
+            id: true, slug: true, name: true,
             shortName: true,
             logo: true,
             city: true,
+            players: {
+              select: {
+                id: true, slug: true, name: true, position: true, image: true, extendedData: true
+              }
+            }
           },
         },
       },
@@ -111,12 +125,14 @@ export async function getLeagueById(idOrName: string) {
   }
 }
 
+export const getLeagueById = unstable_cache(_getLeagueById, ['league-by-id'], { revalidate: 300 });
+
 // --- TEAM ACTIONS ---
 
 /**
  * Fetch teams with search query, league filtering, and pagination.
  */
-export async function getTeams(params?: {
+async function _getTeams(params?: {
   leagueId?: string;
   search?: string;
   page?: number;
@@ -175,23 +191,25 @@ export async function getTeams(params?: {
   }
 }
 
+export const getTeams = unstable_cache(_getTeams, ['teams-list'], { revalidate: 300 });
+
 /**
  * Fetch detailed team information including players, coaches, current standings, and recent matches.
  */
-export async function getTeamById(id: string) {
+async function _getTeamById(id: string) {
   if (!id) return { success: false, error: "Team ID is required" };
 
   try {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
     const team = await prisma.team.findFirst({
-      where: {
+      where: isUuid ? {
         OR: [
           { id: id },
           { slug: id }
         ]
-      },
+      } : { slug: id },
       select: {
-        id: true,
-        name: true,
+        id: true, slug: true, name: true,
         shortName: true,
         slug: true,
         logo: true,
@@ -204,8 +222,7 @@ export async function getTeamById(id: string) {
         coaches: { select: { id: true, name: true, nationality: true, image: true } },
         players: {
           select: {
-            id: true,
-            name: true,
+            id: true, slug: true, name: true,
             slug: true,
             position: true,
             shirtNumber: true,
@@ -275,12 +292,14 @@ export async function getTeamById(id: string) {
   }
 }
 
+export const getTeamById = unstable_cache(_getTeamById, ['team-by-id'], { revalidate: 300 });
+
 // --- PLAYER ACTIONS ---
 
 /**
  * Fetch players with search query, team filtering, position filtering, and pagination.
  */
-export async function getPlayers(params?: {
+async function _getPlayers(params?: {
   teamId?: string;
   position?: PlayerPosition;
   search?: string;
@@ -310,7 +329,7 @@ export async function getPlayers(params?: {
         take: pageSize,
         include: {
           team: {
-            select: { name: true, logo: true },
+            select: { id: true, slug: true, name: true, logo: true },
           },
         },
         orderBy: { name: "asc" },
@@ -336,25 +355,27 @@ export async function getPlayers(params?: {
   }
 }
 
+export const getPlayers = unstable_cache(_getPlayers, ['players-list'], { revalidate: 300 });
+
 /**
  * Fetch detailed player info, their team, and performance statistics across seasons.
  */
-export async function getPlayerById(id: string) {
+async function _getPlayerById(id: string) {
   if (!id) return { success: false, error: "Player ID is required" };
 
   try {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
     const player = await prisma.player.findFirst({
-      where: {
+      where: isUuid ? {
         OR: [
           { id: id },
           { slug: id }
         ]
-      },
+      } : { slug: id },
       include: {
         team: {
           select: {
-            id: true,
-            name: true,
+            id: true, slug: true, name: true,
             logo: true,
           },
         },
@@ -375,28 +396,36 @@ export async function getPlayerById(id: string) {
   }
 }
 
+export const getPlayerById = unstable_cache(_getPlayerById, ['player-by-id'], { revalidate: 300 });
+
 // --- MATCH ACTIONS ---
 
 /**
  * Fetch detailed match info, events, results, H2H, and current league standings.
  */
-export async function getMatchById(id: string) {
+async function _getMatchById(id: string) {
   if (!id) return { success: false, error: "Match ID is required" };
 
   try {
-    const match = await prisma.match.findUnique({
-      where: { id },
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    const match = await prisma.match.findFirst({
+      where: isUuid ? {
+        OR: [
+          { id: id },
+          { slug: id }
+        ]
+      } : { slug: id },
       include: {
         homeTeam: { 
           select: { 
-            id: true, name: true, shortName: true, logo: true,
-            players: { select: { id: true, name: true, position: true, shirtNumber: true, image: true }, orderBy: { shirtNumber: 'asc' } }
+            id: true, slug: true, name: true, shortName: true, logo: true,
+            players: { select: { id: true, slug: true, name: true, position: true, shirtNumber: true, image: true }, orderBy: { shirtNumber: 'asc' } }
           } 
         },
         awayTeam: { 
           select: { 
-            id: true, name: true, shortName: true, logo: true,
-            players: { select: { id: true, name: true, position: true, shirtNumber: true, image: true }, orderBy: { shirtNumber: 'asc' } }
+            id: true, slug: true, name: true, shortName: true, logo: true,
+            players: { select: { id: true, slug: true, name: true, position: true, shirtNumber: true, image: true }, orderBy: { shirtNumber: 'asc' } }
           } 
         },
         league: { select: { id: true, name: true, country: true, countryCode: true } },
@@ -453,3 +482,5 @@ export async function getMatchById(id: string) {
     return { success: false, error: error.message || "Failed to fetch match" };
   }
 }
+
+export const getMatchById = unstable_cache(_getMatchById, ['match-by-id'], { revalidate: 60 });

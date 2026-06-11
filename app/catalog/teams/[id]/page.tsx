@@ -24,6 +24,7 @@ import { SportImage } from "@/components/catalog/SportImage";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 import { FavoriteButton } from "@/components/catalog/FavoriteButton";
 import { MatchResultCard } from "@/components/schedule/ScheduleRow";
+import { TeamFormChart } from "@/components/charts/TeamFormChart";
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +57,11 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
 
   if (!result.success || !result.data) notFound();
 
+  if (result.data.slug && id !== result.data.slug) {
+    const { redirect } = await import("next/navigation");
+    redirect(`/catalog/teams/${result.data.slug}`);
+  }
+
   const team = result.data;
   const coaches = team.coaches ?? [];
   const players = team.players ?? [];
@@ -72,6 +78,32 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
 
   const finishedMatches = team.matches?.filter((m: any) => m.status === "FINISHED") || [];
   const futureMatches = team.matches?.filter((m: any) => m.status === "SCHEDULED").reverse() || [];
+
+  // Calculate accumulated points for the form chart
+  let currentPoints = 0;
+  const teamFormChartData = [...finishedMatches].reverse().map((m: any, idx: number) => {
+    let pts = 0;
+    let result: "W" | "D" | "L" = "D";
+    const isHome = m.homeTeamId === team.id;
+    if (m.homeScore > m.awayScore) {
+      result = isHome ? "W" : "L";
+      pts = isHome ? 3 : 0;
+    } else if (m.homeScore < m.awayScore) {
+      result = isHome ? "L" : "W";
+      pts = isHome ? 0 : 3;
+    } else {
+      result = "D";
+      pts = 1;
+    }
+    currentPoints += pts;
+    return {
+      matchDay: idx + 1,
+      points: currentPoints,
+      result,
+      opponent: isHome ? m.awayTeam?.name : m.homeTeam?.name,
+      score: `${m.homeScore}:${m.awayScore}`
+    };
+  });
 
   return (
     <div className="space-y-6">
@@ -96,7 +128,7 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
               <span className="badge-live">{team.shortName}</span>
             )}
             {leagues.map((l) => (
-              <Link key={l.id} href={`/catalog/leagues/${l.id}`} className="no-underline">
+              <Link key={l.id} href={`/catalog/leagues/${l.slug || l.id}`} className="no-underline">
                 <span className="stat-chip text-xs hover:border-white/30 transition-colors">
                   {l.name}
                 </span>
@@ -158,7 +190,7 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
         ].map((t) => (
           <Link
             key={t.id}
-            href={`/catalog/teams/${team.id}?tab=${t.id}`}
+            href={`/catalog/teams/${team.slug || team.id}?tab=${t.id}`}
             className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors no-underline ${
               currentTab === t.id
                 ? "text-white border-b-2 border-[#ee2e24]"
@@ -199,6 +231,18 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                   )}
                 </div>
               </div>
+              
+              {/* Form Chart */}
+              {teamFormChartData.length > 0 && (
+                <div className="glass-card overflow-hidden">
+                  <div className="px-6 py-4 border-b border-white/10 bg-white/5">
+                    <h3 className="text-white font-bold flex items-center gap-2"><TrendingUp className="h-4 w-4 text-[#3b82f6]" /> Форма команди (набрані очки)</h3>
+                  </div>
+                  <div className="p-4">
+                    <TeamFormChart data={teamFormChartData} />
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="space-y-6">
@@ -252,7 +296,7 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                       {group.map((player) => (
                         <Link
                           key={player.id}
-                          href={`/catalog/teams/${team.id}/players/${player.id}`}
+                          href={`/catalog/teams/${team.slug || team.id}/players/${player.slug || player.id}`}
                           className="glass-card px-3 py-2.5 flex items-center gap-3 no-underline hover:border-white/20 transition-all group"
                         >
                           {/* Player avatar */}
@@ -420,7 +464,7 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                           const meta = TYPE_META[item.transfer.type] ?? TYPE_META.transfer;
                           return (
                             <div key={i} className="grid grid-cols-[1fr_1.2fr_1.2fr_auto] gap-3 px-5 py-3 border-b border-white/5 last:border-0 items-center hover:bg-white/5 transition-colors text-sm">
-                              <Link href={`/catalog/teams/${team.id}/players/${(players.find(p => p.name === item.playerName) as any)?.id ?? '#'}`} className="text-white font-bold truncate hover:text-[#ee2e24] no-underline transition-colors">
+                              <Link href={`/catalog/teams/${team.slug || team.id}/players/${(players.find(p => p.name === item.playerName) as any)?.slug ?? (players.find(p => p.name === item.playerName) as any)?.id ?? '#'}`} className="text-white font-bold truncate hover:text-[#ee2e24] no-underline transition-colors">
                                 {item.playerName}
                               </Link>
                               <div className="text-white/50 truncate flex items-center gap-1.5">

@@ -86,7 +86,7 @@ export function MatchResultCard({ match, clickable = true }: { match: ScheduleMa
   );
 
   if (clickable) {
-    return <Link href={`/matches/${match.id}`} className={className}>{content}</Link>;
+    return <Link href={`/matches/${match.slug || match.id}`} className={className}>{content}</Link>;
   }
 
   return <div className={className}>{content}</div>;
@@ -100,7 +100,7 @@ export function ScheduleMatchRow({ match }: { match: ScheduleMatch }) {
   const awayWon = isFinished && (match.awayScore ?? 0) > (match.homeScore ?? 0);
 
   return (
-    <Link href={`/matches/${match.id}`}
+    <Link href={`/matches/${match.slug || match.id}`}
       className={cn(
         "flex items-center gap-3 px-5 py-2.5 no-underline",
         "border-b border-white/[0.04] last:border-0",

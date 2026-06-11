@@ -95,7 +95,7 @@ export default function FavoritesPage() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <Link href={`/catalog/teams/${team.id}`} className="text-white font-bold hover:text-[#ee2e24] transition-colors truncate block">
+                          <Link href={`/catalog/teams/${team.slug || team.id}`} className="text-white font-bold hover:text-[#ee2e24] transition-colors truncate block">
                             {team.name}
                           </Link>
                           <span className="text-xs text-white/40">Команда</span>
@@ -143,7 +143,7 @@ export default function FavoritesPage() {
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <Link href={player.teamId ? `/catalog/teams/${player.teamId}/players/${player.id}` : "#"} className="text-white font-bold hover:text-[#ee2e24] transition-colors truncate block">
+                          <Link href={player.teamId ? `/catalog/teams/${player.team?.slug || player.teamId}/players/${player.slug || player.id}` : "#"} className="text-white font-bold hover:text-[#ee2e24] transition-colors truncate block">
                             {player.name}
                           </Link>
                           <span className="text-xs text-white/40">Гравець</span>

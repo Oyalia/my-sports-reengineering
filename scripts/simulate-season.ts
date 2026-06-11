@@ -87,13 +87,17 @@ function simulateScore(hStr: number, aStr: number): { hg: number; ag: number } {
 }
 
 async function main() {
-  console.log("🗑️  Clearing old match data...");
-  await prisma.matchEvent.deleteMany();
-  await prisma.matchResult.deleteMany();
-  await prisma.favoriteMatch.deleteMany();
-  await prisma.match.deleteMany();
-  await prisma.standing.deleteMany();
-  console.log("✅ Cleared.");
+  console.log("🗑️  Clearing old football match data...");
+  const fLeagues = await prisma.league.findMany({ where: { sportType: 'FOOTBALL' }, include: { seasons: true } });
+  const fLeagueIds = fLeagues.map(l => l.id);
+  const fSeasonIds = fLeagues.flatMap(l => l.seasons.map(s => s.id));
+
+  await prisma.matchEvent.deleteMany({ where: { match: { leagueId: { in: fLeagueIds } } } });
+  await prisma.matchResult.deleteMany({ where: { match: { leagueId: { in: fLeagueIds } } } });
+  await prisma.favoriteMatch.deleteMany({ where: { match: { leagueId: { in: fLeagueIds } } } });
+  await prisma.match.deleteMany({ where: { leagueId: { in: fLeagueIds } } });
+  await prisma.standing.deleteMany({ where: { seasonId: { in: fSeasonIds } } });
+  console.log("✅ Cleared football data.");
 
   // Get all football leagues with their teams and players
   const leagues = await prisma.league.findMany({

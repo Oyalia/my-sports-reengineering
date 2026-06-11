@@ -1,9 +1,10 @@
 import { getLeagueById } from "@/actions/catalog";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft, MapPin, Users, Calendar, Trophy, ChevronRight, PlayCircle } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 import { Twemoji } from "@/components/ui/Twemoji";
+import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -28,6 +29,13 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
   if (!result.success || !result.data) notFound();
 
   const league = result.data;
+  
+  // Canonical URL redirect
+  if (league.slug && id !== league.slug) {
+    const searchString = new URLSearchParams(search as any).toString();
+    redirect(`/catalog/leagues/${league.slug}${searchString ? `?${searchString}` : ''}`);
+  }
+
   const seasons = league.seasons?.sort((a, b) => b.name.localeCompare(a.name)) ?? [];
   const currentSeason = seasonParam 
     ? seasons.find(s => s.name === seasonParam) 
@@ -79,8 +87,47 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
     { id: "results", label: "Результати" },
     { id: "fixtures", label: "Матчі" },
     { id: "standings", label: "Турнірна таблиця" },
+    { id: "stats", label: "Статистика" },
     { id: "archive", label: "Архів" }
   ];
+
+  const STATS_SUBTABS = league.sportType === 'BASKETBALL'
+    ? [
+        { id: "goals", label: "Очки" },
+        { id: "assists", label: "Підбирання" },
+      ]
+    : league.sportType === 'HOCKEY'
+    ? [
+        { id: "goals", label: "Шайби" },
+        { id: "assists", label: "Асисти" },
+        { id: "saves", label: "Сейви" },
+      ]
+    : [
+        { id: "goals", label: "Голи" },
+        { id: "assists", label: "Асисти" },
+        { id: "saves", label: "Сейви" },
+        { id: "penaltySaves", label: "Відбиті пен." },
+      ];
+
+  // Prepare stats
+  const allPlayers = league.teams?.flatMap(t => 
+    t.players?.map(p => ({
+      ...p,
+      team: t,
+      currentStats: (p.extendedData as any)?.careerStats?.[0] || { goals: 0, assists: 0, saves: 0, penaltySaves: 0 }
+    })) || []
+  ) || [];
+
+  const getStat = (p: any, type: string) => {
+    if (type === 'goals') return league.sportType === 'BASKETBALL' ? p.currentStats.points ?? 0 : p.currentStats.goals ?? 0;
+    if (type === 'assists') return league.sportType === 'BASKETBALL' ? p.currentStats.rebounds ?? 0 : p.currentStats.assists ?? 0;
+    if (type === 'saves') return p.currentStats.saves ?? 0;
+    if (type === 'penaltySaves') return p.currentStats.penaltySaves ?? 0;
+    return 0;
+  };
+
+  const currentStatTab = STATS_SUBTABS.some(s => s.id === subtab) ? subtab : "goals";
+  const topPlayers = [...allPlayers].sort((a, b) => getStat(b, currentStatTab) - getStat(a, currentStatTab)).slice(0, 10);
 
   const SUBTABS = [
     { id: "overall", label: "Загалом" },
@@ -119,7 +166,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
         {TABS.map(t => (
           <Link
             key={t.id}
-            href={`/catalog/leagues/${league.id}?tab=${t.id}${seasonParam ? '&season='+seasonParam : ''}`}
+            href={`/catalog/leagues/${league.slug || league.id}?tab=${t.id}${seasonParam ? '&season='+seasonParam : ''}`}
             className={`px-5 py-4 text-sm font-bold uppercase tracking-wider whitespace-nowrap transition-colors border-b-2 ${tab === t.id ? 'text-[#ee2e24] border-[#ee2e24]' : 'text-white/40 border-transparent hover:text-white'}`}
           >
             {t.label}
@@ -168,7 +215,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                     </div>
                   ))}
                 </div>
-                <Link href={`/catalog/leagues/${league.id}?tab=results${seasonParam ? '&season='+seasonParam : ''}`} className="mt-4 block text-center text-sm font-medium text-[#ee2e24] hover:text-[#ff4444] transition-colors">
+                <Link href={`/catalog/leagues/${league.slug || league.id}?tab=results${seasonParam ? '&season='+seasonParam : ''}`} className="mt-4 block text-center text-sm font-medium text-[#ee2e24] hover:text-[#ff4444] transition-colors">
                   Дивитись усі результати
                 </Link>
               </div>
@@ -242,7 +289,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                 {SUBTABS.map(st => (
                   <Link
                     key={st.id}
-                    href={`/catalog/leagues/${league.id}?tab=standings&subtab=${st.id}${seasonParam ? '&season='+seasonParam : ''}`}
+                    href={`/catalog/leagues/${league.slug || league.id}?tab=standings&subtab=${st.id}${seasonParam ? '&season='+seasonParam : ''}`}
                     className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors border ${subtab === st.id ? 'bg-[#ee2e24]/10 text-[#ee2e24] border-[#ee2e24]/30' : 'bg-transparent text-white/40 border-white/10 hover:border-white/20 hover:text-white'}`}
                   >
                     {st.label}
@@ -257,11 +304,15 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                 <span className="text-center">В</span>
                 <span className="text-center">Н</span>
                 <span className="text-center">П</span>
-                <span className="text-center">Мячі</span>
+                <span className="text-center">
+                  {league.sportType === 'HOCKEY' ? 'Шайби' : league.sportType === 'TENNIS' ? 'Сети' : 'Мячі'}
+                </span>
                 <span className="text-center text-white/50">О</span>
               </div>
 
-              {displayedStandings.map((row, idx) => {
+              {displayedStandings.length === 0 ? (
+                <div className="p-8 text-center text-white/40">Таблиця формується...</div>
+              ) : displayedStandings.map((row, idx) => {
                 const isTop4 = idx < 4;
                 const isRelegation = idx > displayedStandings.length - 4;
                 const accentColor = isTop4 ? "#3b82f6" : isRelegation ? "#ee2e24" : "transparent";
@@ -273,7 +324,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                       {idx + 1}
                     </span>
                     <div className="flex items-center gap-2 min-w-0 pl-1">
-                      <Link href={`/catalog/teams/${row.team.id}`} className="text-white text-xs sm:text-sm font-semibold truncate hover:text-[#ee2e24] transition-colors no-underline">
+                      <Link href={`/catalog/teams/${row.team.slug || row.team.id}`} className="text-white text-xs sm:text-sm font-semibold truncate hover:text-[#ee2e24] transition-colors no-underline">
                         {row.team.name}
                       </Link>
                     </div>
@@ -289,6 +340,53 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
             </div>
           )}
 
+          {/* STATS TAB */}
+          {tab === "stats" && (
+            <div className="glass-card overflow-hidden">
+              <div className="px-4 py-3 border-b border-white/10 bg-white/5 flex gap-2 overflow-x-auto scrollbar-hide">
+                {STATS_SUBTABS.map(st => (
+                  <Link
+                    key={st.id}
+                    href={`/catalog/leagues/${league.slug || league.id}?tab=stats&subtab=${st.id}${seasonParam ? '&season='+seasonParam : ''}`}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors border ${subtab === st.id || (!STATS_SUBTABS.some(s => s.id === subtab) && st.id === "goals") ? 'bg-[#ee2e24]/10 text-[#ee2e24] border-[#ee2e24]/30' : 'bg-transparent text-white/40 border-white/10 hover:border-white/20 hover:text-white'}`}
+                  >
+                    {st.label}
+                  </Link>
+                ))}
+              </div>
+              
+              <div className="grid grid-cols-[2rem_1fr_4rem] gap-x-2 px-6 py-3 border-b border-white/10 text-xs text-white/30 font-bold uppercase tracking-wider">
+                <span className="text-center">#</span>
+                <span>Гравець</span>
+                <span className="text-right">Кількість</span>
+              </div>
+
+              <div className="divide-y divide-white/5">
+                {topPlayers.map((p, idx) => (
+                  <div key={p.id} className="grid grid-cols-[2rem_1fr_4rem] gap-x-2 px-6 py-3 items-center hover:bg-white/5 transition-colors">
+                    <span className="text-center text-sm font-black text-white/40">{idx + 1}</span>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-white/10 shrink-0 overflow-hidden border border-white/10">
+                        <PlayerAvatar src={p.image} alt={p.name} seed={p.id} className="w-full h-full object-cover" iconClassName="w-5 h-5" />
+                      </div>
+                      <div>
+                        <Link href={`/catalog/teams/${p.team.slug || p.team.id}/players/${p.slug || p.id}`} className="text-white font-bold hover:text-[#ee2e24] transition-colors no-underline block">
+                          {p.name}
+                        </Link>
+                        <Link href={`/catalog/teams/${p.team.slug || p.team.id}`} className="text-[10px] text-white/40 hover:text-white/80 transition-colors uppercase tracking-widest no-underline flex items-center gap-1 mt-0.5">
+                          {p.team.name}
+                        </Link>
+                      </div>
+                    </div>
+                    <div className="text-right font-black text-[#ee2e24] text-xl">
+                      {getStat(p, currentStatTab)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* ARCHIVE TAB */}
           {tab === "archive" && (
             <div className="glass-card p-6">
@@ -297,7 +395,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                 {seasons.map(s => (
                   <Link
                     key={s.id}
-                    href={`/catalog/leagues/${league.id}?season=${encodeURIComponent(s.name)}`}
+                    href={`/catalog/leagues/${league.slug || league.id}?season=${encodeURIComponent(s.name)}`}
                     className={`p-4 rounded-xl border text-center transition-all ${s.name === currentSeason.name ? 'border-[#ee2e24] bg-[#ee2e24]/10 text-white' : 'border-white/10 bg-white/5 text-white/50 hover:bg-white/10 hover:text-white hover:border-white/20'}`}
                   >
                     <div className="text-lg font-black">{s.name}</div>
@@ -315,7 +413,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
             <h3 className="text-white font-bold flex items-center gap-2 mb-4"><Users className="h-4 w-4 text-[#ee2e24]" /> Команди ліги</h3>
             <div className="space-y-1.5 max-h-[800px] overflow-y-auto pr-1 scrollbar-thin">
               {league.teams.map((team) => (
-                <Link key={team.id} href={`/catalog/teams/${team.id}`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors group">
+                <Link key={team.id} href={`/catalog/teams/${team.slug || team.id}`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors group">
                   <SportImage src={team.logo} alt={team.name} fallback="T" className="w-6 h-6 object-contain" />
                   <span className="text-white/70 text-sm group-hover:text-white transition-colors truncate">{team.name}</span>
                 </Link>

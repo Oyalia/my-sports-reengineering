@@ -189,7 +189,7 @@ function LeagueCard({
   const sportMeta = SPORT_LABELS[league.sportType] ?? { label: league.sportType, emoji: "🏆", color: "#6b7280" };
 
   return (
-    <Link href={`/catalog/leagues/${league.id}`} className="block group no-underline">
+    <Link href={`/catalog/leagues/${league.slug || league.id}`} className="block group no-underline">
       <article className="glass-card p-4 h-full flex flex-col gap-3 relative overflow-hidden">
         {pinned && (
           <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#ee2e24] to-transparent" />
