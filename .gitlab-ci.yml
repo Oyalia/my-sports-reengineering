@@ -49,7 +49,7 @@ node_build:
     NEXTAUTH_URL: "http://localhost:3000"
   script:
     - npm ci --prefer-offline --no-audit --no-fund
-    - npx prisma generate
+    - node node_modules/prisma/build/index.js generate
     - npx tsc --noEmit --skipLibCheck
   artifacts:
     paths:
