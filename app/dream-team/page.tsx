@@ -234,6 +234,7 @@ export default function DreamTeamPage() {
         <div className="w-full flex-1 p-4 sm:p-8 flex items-center justify-center relative overflow-y-auto scrollbar-thin">
           <DreamTeamPitch 
             onSlotClick={(index, position, type) => {
+              toast.info(`Оберіть гравця зі списку!`);
               setActiveSlot({ index, position, type });
             }}
           />
