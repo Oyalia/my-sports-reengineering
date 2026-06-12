@@ -241,7 +241,11 @@ export default function DreamTeamPage() {
       </div>
 
       {/* Sidebar for Player Selection */}
-      <div className="w-full lg:w-[400px] xl:w-[450px] shrink-0 bg-[#00141e] flex flex-col h-[600px] lg:h-auto border-t lg:border-t-0 border-white/10">
+      <div className={`w-full lg:w-[400px] xl:w-[450px] shrink-0 bg-[#00141e] flex flex-col border-t lg:border-t-0 border-white/10 transition-all ${
+        activeSlot 
+          ? "fixed inset-0 z-50 lg:relative lg:z-auto h-full lg:h-auto" 
+          : "hidden lg:flex h-[600px] lg:h-auto"
+      }`}>
         <PlayerSelectorSidebar 
           activeSlot={activeSlot} 
           onClose={() => setActiveSlot(null)} 
