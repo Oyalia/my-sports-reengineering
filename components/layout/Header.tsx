@@ -202,6 +202,9 @@ export function Header() {
               <Link href="/catalog/leagues?sport=TENNIS" className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
                 <SportIcon sportType="TENNIS" className="w-5 h-5" /> Теніс
               </Link>
+              <Link href="/pricing" className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white/80 hover:text-white transition-colors uppercase tracking-wide">
+                <Star className="w-5 h-5" /> Ціни
+              </Link>
             </nav>
           </div>
 
