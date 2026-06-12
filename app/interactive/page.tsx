@@ -15,13 +15,13 @@ export default async function InteractiveDashboardPage() {
   
   let hasAccess = false;
   
-  if (session?.user?.id) {
+  if ((session?.user as any)?.id) {
     const dbUser = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: (session.user as any).id },
       select: { tier: true, role: true }
     });
     // Give access if PREMIUM or ADMIN/ANALYST
-    if (dbUser && (dbUser.tier === "PREMIUM" || dbUser.role === "ADMIN" || dbUser.role === "ANALYST")) {
+    if (dbUser && (dbUser.tier === "PREMIUM" || (dbUser.role as string) === "ADMIN" || (dbUser.role as string) === "ANALYST")) {
       hasAccess = true;
     }
   }

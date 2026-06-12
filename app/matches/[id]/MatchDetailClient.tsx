@@ -687,7 +687,7 @@ function LineupsTab({ match }: { match: any }) {
         <div className="h-1/2 flex flex-col justify-between pt-8 pb-4 relative z-10">
           {away.lines.map((line, i) => (
             <div key={i} className="flex justify-evenly w-full px-4">
-              {line.map((p: any) => renderPitchPlayer(p, "#3b82f6"))}
+              {line.map((p: any) => renderPitchPlayer(p, "#3b82f6", true))}
             </div>
           ))}
           <div className="absolute top-2 left-2 text-white/50 font-black text-xl opacity-40">{away.formation}</div>
@@ -697,7 +697,7 @@ function LineupsTab({ match }: { match: any }) {
         <div className="h-1/2 flex flex-col-reverse justify-between pb-8 pt-4 relative z-10">
           {home.lines.map((line, i) => (
             <div key={i} className="flex justify-evenly w-full px-4">
-              {line.map((p: any) => renderPitchPlayer(p, "#ee2e24"))}
+              {line.map((p: any) => renderPitchPlayer(p, "#ee2e24", false))}
             </div>
           ))}
           <div className="absolute bottom-2 left-2 text-white/50 font-black text-xl opacity-40">{home.formation}</div>
