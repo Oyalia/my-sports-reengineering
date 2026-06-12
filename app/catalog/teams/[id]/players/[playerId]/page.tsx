@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
   const result = await getPlayerById(playerId);
   if (!result.success || !result.data) return { title: "Гравець не знайдений" };
   return {
-    title: `${result.data.name} — Профіль гравця`,
+    title: `${result.data.name} | Профіль гравця`,
     description: `Статистика та профіль гравця ${result.data.name}`,
   };
 }
@@ -57,6 +57,10 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
   }
   // Extended Data (from JSON)
   const ext = player.extendedData as any;
+  const isBasketball = player.team?.leagues?.[0]?.sportType === "BASKETBALL";
+  const isHockey = player.team?.leagues?.[0]?.sportType === "HOCKEY";
+  const isTennis = player.team?.leagues?.[0]?.sportType === "TENNIS";
+
   const position = POSITION_META[player.position ?? "UNKNOWN"] ?? POSITION_META["UNKNOWN"];
 
   const detailedAttributes = ext?.detailedAttributes;
@@ -71,13 +75,13 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
   const careerStatsLatest = careerStats[0] ?? null;
 
   const currentStats = {
-    seasonName: careerStatsLatest?.season || dbStats?.seasonName || "2024/25",
+    seasonName: careerStatsLatest?.season || dbStats?.seasonName || "2025/26",
     appearances: careerStatsLatest?.apps ?? dbStats?.appearances ?? 0,
     goals: careerStatsLatest?.goals ?? dbStats?.goals ?? 0,
     assists: careerStatsLatest?.assists ?? dbStats?.assists ?? 0,
     saves: careerStatsLatest?.saves ?? 0,
     penaltySaves: careerStatsLatest?.penaltySaves ?? 0,
-    minutesPlayed: dbStats?.minutesPlayed ?? (careerStatsLatest?.apps ? careerStatsLatest.apps * 85 : 0),
+    minutesPlayed: dbStats?.minutesPlayed ?? (careerStatsLatest?.apps ? careerStatsLatest.apps * (isBasketball ? 30 : 85) : 0),
     yellowCards: dbStats?.yellowCards ?? Math.floor((careerStatsLatest?.apps || 0) * 0.15),
     redCards: dbStats?.redCards ?? 0,
   };
@@ -163,7 +167,7 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                 {player.name.split(' ').pop()}
               </div>
               
-              {/* Attributes Grid (FUT Style Header) — auto-detect sport by keys */}
+              {/* Attributes Grid (FUT Style Header) | auto-detect sport by keys */}
               <div className="w-full grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-bold text-white">
                 {detailedAttributes ? (
                   Object.entries(detailedAttributes)
@@ -174,7 +178,8 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                         PAC: "ШВД", SHO: "УДР", PAS: "ПАС", DRI: "ДРИ", DEF: "ЗАХ", PHY: "ФІЗ",
                         DIV: "ПІР", HAN: "РУК", KIC: "ВИБ", REF: "РЕФ", SPD: "ШВД", POS: "ПОЗ",
                         SHT: "КИД", FIN: "ФІН", PLY: "ПАС", DEF2: "ЗАХ", REB: "ПІД", ATH: "АТЛ",
-                        SKA: "КОВ", PUC: "ШАЙ", GLO: "ПАС", BLK: "БЛО",
+                        SKA: "КОВ", PUC: "ШАЙ", GLO: "ЛОВ", BLK: "БЛК",
+                        SRV: "ПОД", FOR: "ФОР", BCK: "БЕК", VOL: "ЛЬО", MOV: "РУХ", MEN: "МЕН",
                       };
                       return (
                         <div key={key} className="flex justify-between">
@@ -330,7 +335,8 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                             offReb: "Підбирання в нап.", defReb: "Підбирання в зах.", speed: "Швидкість", vertical: "Стрибок",
                             gloveHand: "Ловити", blocker: "Блокувати", gloveSave: "Сейв пасткою", pokeSave: "Вибивання", crease: "Площа", rebound: "Відскок", readingGame: "Читання гри",
                             edgework: "Ковзани", wristShot: "Кистьовий", slapShot: "Щелчок", accuracy: "Точність", stickHandling: "Володіння ключкою", passingAcc: "Точність пасу", puckControl: "Контроль шайби",
-                            checking: "Сил. прийоми", gapControl: "Контроль дистанції", toughness: "Міцність"
+                            checking: "Сил. прийоми", gapControl: "Контроль дистанції", toughness: "Міцність",
+                            firstServe: "1-ша подача", secondServe: "2-га подача", aceAbility: "Ейси", power: "Сила", topspin: "Топспін", slice: "Різаний", downTheLine: "По лінії", netPlay: "Гра біля сітки", dropShot: "Дропшот", smash: "Смеш", footwork: "Робота ніг", clutch: "Рішучість", focus: "Фокус"
                           };
                           
                           const attrLabel = SUBSTAT_LABELS[attrKey] ?? attrKey.replace(/([A-Z])/g, ' $1').trim().toLowerCase();
@@ -459,8 +465,8 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
               <span>Клуб</span>
               <span>Турнір</span>
               <span className="text-center">Матчі</span>
-              <span className="text-center">{player.position === "GOALKEEPER" ? "Сейви" : "Голи / Очки"}</span>
-              <span className="text-center">{player.position === "GOALKEEPER" ? "Відб. пен." : "Асисти / Підб."}</span>
+              <span className="text-center">{player.position === "GOALKEEPER" ? (isHockey ? "Сейви" : "Сейви") : isBasketball ? "Очки" : isHockey ? "Голи" : isTennis ? "Перемоги" : "Голи"}</span>
+              <span className="text-center">{player.position === "GOALKEEPER" ? (isHockey ? "Очки" : "Відб. пен.") : isBasketball ? "Підбирання" : isHockey ? "Асисти" : isTennis ? "Поразки" : "Асисти"}</span>
               <span className="text-center">Оцінка</span>
             </div>
 
@@ -471,10 +477,10 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
                 <span className="text-white/50 text-xs">{s.competition}</span>
                 <span className="text-center text-white/80">{s.apps}</span>
                 <span className="text-center font-bold text-[#ee2e24]">
-                  {player.position === "GOALKEEPER" ? (s.saves ?? 0) : (s.goals ?? s.points ?? 0)}
+                  {player.position === "GOALKEEPER" ? (s.saves ?? 0) : isBasketball ? (s.points ?? s.goals ?? 0) : (s.goals ?? 0)}
                 </span>
                 <span className="text-center font-bold text-[#10b981]">
-                  {player.position === "GOALKEEPER" ? (s.penaltySaves ?? 0) : (s.assists ?? s.rebounds ?? 0)}
+                  {player.position === "GOALKEEPER" ? (isHockey ? (s.points ?? 0) : (s.penaltySaves ?? 0)) : isBasketball ? (s.rebounds ?? s.assists ?? 0) : (s.assists ?? 0)}
                 </span>
                 <span className="text-center font-black text-[#3b82f6]">
                   {s.rating ? Number(s.rating).toFixed(2) : "-"}
@@ -515,8 +521,8 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
             })()}
             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-center text-xs">
               <div><div className="text-[#10b981] font-black text-lg">{currentStats.appearances}</div><div className="text-white/30">Матчів</div></div>
-              <div><div className="text-[#ee2e24] font-black text-lg">{player.position === "GOALKEEPER" ? (currentStats.saves ?? 0) : (currentStats.goals ?? 0)}</div><div className="text-white/30">{player.position === "GOALKEEPER" ? "Сейвів" : "Голів"}</div></div>
-              <div><div className="text-[#10b981] font-black text-lg">{player.position === "GOALKEEPER" ? (currentStats.penaltySaves ?? 0) : (currentStats.assists ?? 0)}</div><div className="text-white/30">{player.position === "GOALKEEPER" ? "Відбиті пен." : "Асистів"}</div></div>
+              <div><div className="text-[#ee2e24] font-black text-lg">{player.position === "GOALKEEPER" ? (currentStats.saves ?? 0) : (currentStats.goals ?? 0)}</div><div className="text-white/30">{player.position === "GOALKEEPER" ? "Сейвів" : isBasketball ? "Очок" : isHockey ? "Голів" : isTennis ? "Перемог" : "Голів"}</div></div>
+              <div><div className="text-[#10b981] font-black text-lg">{player.position === "GOALKEEPER" ? (isHockey ? (careerStatsLatest?.points ?? 0) : (currentStats.penaltySaves ?? 0)) : (currentStats.assists ?? 0)}</div><div className="text-white/30">{player.position === "GOALKEEPER" ? (isHockey ? "Очок" : "Відбиті пен.") : isBasketball ? "Підбирань" : isTennis ? "Поразок" : "Асистів"}</div></div>
             </div>
           </div>
 
@@ -558,11 +564,29 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <StatCard icon={<Activity className="h-4 w-4" />} label="Матчів" value={currentStats.appearances} color="#3b82f6" />
-            <StatCard icon={<Target className="h-4 w-4" />} label={player.position === "GOALKEEPER" ? "Сейвів" : "Голів"} value={player.position === "GOALKEEPER" ? currentStats.saves : currentStats.goals} color="#ee2e24" highlight />
-            <StatCard icon={<Zap className="h-4 w-4" />} label={player.position === "GOALKEEPER" ? "Відбиті пен." : "Асистів"} value={player.position === "GOALKEEPER" ? currentStats.penaltySaves : currentStats.assists} color="#10b981" />
-            <StatCard icon={<Clock className="h-4 w-4" />} label="Хвилин" value={currentStats.minutesPlayed} color="#8b5cf6" />
-            <StatCard icon={<Award className="h-4 w-4" />} label="Жовтих" value={currentStats.yellowCards} color="#f59e0b" />
-            <StatCard icon={<Shield className="h-4 w-4" />} label="Червоних" value={currentStats.redCards} color="#ef4444" />
+            <StatCard icon={<Target className="h-4 w-4" />} label={player.position === "GOALKEEPER" ? "Сейвів" : isBasketball ? "Очок" : isHockey ? "Голів" : isTennis ? "Перемог" : "Голів"} value={player.position === "GOALKEEPER" ? currentStats.saves : currentStats.goals} color="#ee2e24" highlight />
+            <StatCard icon={<Zap className="h-4 w-4" />} label={player.position === "GOALKEEPER" ? (isHockey ? "Очок" : "Відбиті пен.") : isBasketball ? "Підбирань" : isTennis ? "Поразок" : "Асистів"} value={player.position === "GOALKEEPER" ? (isHockey ? careerStatsLatest?.points : currentStats.penaltySaves) : currentStats.assists} color="#10b981" />
+            {!isTennis && <StatCard icon={<Clock className="h-4 w-4" />} label="Хвилин" value={currentStats.minutesPlayed} color="#8b5cf6" />}
+            {isBasketball ? (
+              <>
+                <StatCard icon={<Award className="h-4 w-4" />} label="Асистів" value={careerStatsLatest?.assists ?? currentStats.assists} color="#f59e0b" />
+                <StatCard icon={<Shield className="h-4 w-4" />} label="Перехоплень" value={careerStatsLatest?.steals ?? 0} color="#ef4444" />
+              </>
+            ) : isHockey ? (
+              <>
+                <StatCard icon={<Award className="h-4 w-4" />} label="Очок" value={careerStatsLatest?.points ?? 0} color="#f59e0b" />
+                <StatCard icon={<Shield className="h-4 w-4" />} label="Відсот. Сейвів" value={careerStatsLatest?.savePct ? `${(careerStatsLatest.savePct * 100).toFixed(1)}%` : "-"} color="#ef4444" />
+              </>
+            ) : isTennis ? (
+              <>
+                <StatCard icon={<Award className="h-4 w-4" />} label="Турнірів" value={currentStats.appearances > 0 ? Math.ceil(currentStats.appearances / 5) : 0} color="#f59e0b" />
+              </>
+            ) : (
+              <>
+                <StatCard icon={<Award className="h-4 w-4" />} label="Жовтих" value={currentStats.yellowCards} color="#f59e0b" />
+                <StatCard icon={<Shield className="h-4 w-4" />} label="Червоних" value={currentStats.redCards} color="#ef4444" />
+              </>
+            )}
           </div>
         </section>
       )}

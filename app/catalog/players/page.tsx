@@ -6,7 +6,7 @@ import { getCountryEmoji } from "@/lib/countries";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 export const metadata = {
-  title: "Гравці — Спортивний каталог",
+  title: "Гравці | Спортивний каталог",
   description: "Перегляд усіх гравців: склади, статистика",
 };
 
@@ -57,7 +57,8 @@ function PlayerCard({
     position?: string | null;
     nationality?: string | null;
     jerseyNumber?: number | null;
-    logo?: string | null;
+    image?: string | null;
+    slug?: string | null;
     team?: { name: string; logo?: string | null };
   };
 }) {
@@ -71,7 +72,7 @@ function PlayerCard({
         <div className="flex items-start justify-between relative">
           <div className="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center text-2xl flex-shrink-0 transition-transform group-hover:scale-105 overflow-hidden">
             <PlayerAvatar
-              src={player.logo}
+              src={player.image}
               alt={player.name}
               seed={player.id}
               className="w-full h-full object-cover"
@@ -87,8 +88,11 @@ function PlayerCard({
 
         {/* Name & meta */}
         <div className="flex-1 relative">
-          <h3 className="text-white font-bold text-base leading-tight mb-0.5 group-hover:text-green-400 transition-colors">
-            {player.name}
+          <h3 className="text-white font-bold text-base leading-tight mb-0.5 group-hover:text-green-400 transition-colors flex items-center gap-2">
+            {player.nationality && (
+              <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-4 h-4 flex-shrink-0" />
+            )}
+            <span className="truncate">{player.name}</span>
           </h3>
           {player.position && (
             <span className="text-xs text-white/40 font-semibold tracking-wider uppercase">
@@ -96,13 +100,7 @@ function PlayerCard({
             </span>
           )}
 
-          {/* Nationality */}
-          {player.nationality && (
-            <div className="flex items-center gap-1.5 mt-2 text-xs text-white/40">
-              <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-3.5 h-3.5" />
-              <span className="truncate">{player.nationality}</span>
-            </div>
-          )}
+
 
           {/* Team */}
           {player.team && (

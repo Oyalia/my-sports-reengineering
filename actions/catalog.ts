@@ -7,6 +7,14 @@ import { unstable_cache } from "next/cache";
 
 // --- LEAGUE ACTIONS ---
 
+// --- Local override for tennis logos to avoid DB rate limits ---
+function overrideLeagueLogo(league: any) {
+  if (!league) return league;
+  if (league.name === 'ATP Tour') league.logo = '/images/tennis/atp.svg';
+  if (league.name === 'WTA Tour') league.logo = '/images/tennis/wta.svg';
+  return league;
+}
+
 /**
  * Fetch leagues with optional filtering by sport type or pin status.
  */
@@ -38,14 +46,18 @@ async function _getLeagues(params?: {
       },
     });
 
-    return { success: true, data: leagues };
+    return { success: true, data: leagues.map(overrideLeagueLogo) };
   } catch (error: any) {
     console.error("[GET_LEAGUES_ERROR]", error);
     return { success: false, error: error.message || "Failed to fetch leagues" };
   }
 }
 
-export const getLeagues = unstable_cache(_getLeagues, ['leagues-list'], { revalidate: 300 });
+export async function getLeagues(params?: { sportType?: SportType; isPinned?: boolean }) {
+  const key = `all-leagues-v28-${params?.sportType || 'all'}-${params?.isPinned ?? 'all'}`;
+  const cachedGetLeagues = unstable_cache(() => _getLeagues(params), [key], { revalidate: 300 });
+  return cachedGetLeagues();
+}
 
 /**
  * Fetch detailed league info including standings for current season and member teams.
@@ -118,14 +130,16 @@ async function _getLeagueById(idOrName: string) {
       return { success: false, error: "League not found" };
     }
 
-    return { success: true, data: league };
+    return { success: true, data: overrideLeagueLogo(league) };
   } catch (error: any) {
     console.error("[GET_LEAGUE_BY_ID_ERROR]", error);
     return { success: false, error: error.message || "Failed to fetch league" };
   }
 }
 
-export const getLeagueById = unstable_cache(_getLeagueById, ['league-by-id'], { revalidate: 300 });
+export async function getLeagueById(id: string) {
+  return _getLeagueById(id);
+}
 
 // --- TEAM ACTIONS ---
 
@@ -164,6 +178,7 @@ async function _getTeams(params?: {
         skip,
         take: pageSize,
         include: {
+          leagues: { select: { name: true } },
           _count: {
             select: { players: true },
           },
@@ -191,7 +206,10 @@ async function _getTeams(params?: {
   }
 }
 
-export const getTeams = unstable_cache(_getTeams, ['teams-list'], { revalidate: 300 });
+const cachedGetTeams = unstable_cache(_getTeams, ['all-teams-v33'], { revalidate: 300 });
+export async function getTeams(params?: { leagueId?: string; search?: string; limit?: number }) {
+  return cachedGetTeams(params);
+}
 
 /**
  * Fetch detailed team information including players, coaches, current standings, and recent matches.
@@ -292,7 +310,10 @@ async function _getTeamById(id: string) {
   }
 }
 
-export const getTeamById = unstable_cache(_getTeamById, ['team-by-id'], { revalidate: 300 });
+const cachedGetTeamById = unstable_cache(_getTeamById, ['team-by-id-v33'], { revalidate: 300 });
+export async function getTeamById(id: string) {
+  return cachedGetTeamById(id);
+}
 
 // --- PLAYER ACTIONS ---
 
@@ -302,12 +323,13 @@ export const getTeamById = unstable_cache(_getTeamById, ['team-by-id'], { revali
 async function _getPlayers(params?: {
   teamId?: string;
   position?: PlayerPosition;
+  sportType?: SportType;
   search?: string;
   page?: number;
   pageSize?: number;
 }) {
   try {
-    const { teamId, position, search, page = 1, pageSize = 12 } = params || {};
+    const { teamId, position, sportType, search, page = 1, pageSize = 12 } = params || {};
     const skip = (page - 1) * pageSize;
 
     const where: any = {};
@@ -321,6 +343,13 @@ async function _getPlayers(params?: {
     if (search) {
       where.name = { contains: search, mode: "insensitive" };
     }
+    if (sportType) {
+      where.team = {
+        leagues: {
+          some: { sportType }
+        }
+      };
+    }
 
     const [players, totalCount] = await prisma.$transaction([
       prisma.player.findMany({
@@ -332,7 +361,10 @@ async function _getPlayers(params?: {
             select: { id: true, slug: true, name: true, logo: true },
           },
         },
-        orderBy: { name: "asc" },
+        orderBy: [
+          { marketValue: "desc" },
+          { name: "asc" }
+        ],
       }),
       prisma.player.count({ where }),
     ]);
@@ -355,7 +387,10 @@ async function _getPlayers(params?: {
   }
 }
 
-export const getPlayers = unstable_cache(_getPlayers, ['players-list'], { revalidate: 300 });
+const cachedGetPlayers = unstable_cache(_getPlayers, ['all-players-v30'], { revalidate: 300 });
+export async function getPlayers(params?: { teamId?: string; position?: PlayerPosition; sportType?: SportType; search?: string; page?: number; pageSize?: number; }) {
+  return cachedGetPlayers(params);
+}
 
 /**
  * Fetch detailed player info, their team, and performance statistics across seasons.
@@ -377,6 +412,7 @@ async function _getPlayerById(id: string) {
           select: {
             id: true, slug: true, name: true,
             logo: true,
+            leagues: { select: { sportType: true } }
           },
         },
         stats: {
@@ -396,7 +432,10 @@ async function _getPlayerById(id: string) {
   }
 }
 
-export const getPlayerById = unstable_cache(_getPlayerById, ['player-by-id'], { revalidate: 300 });
+const cachedGetPlayerById = unstable_cache(_getPlayerById, ['player-by-id-v30'], { revalidate: 300 });
+export async function getPlayerById(id: string) {
+  return cachedGetPlayerById(id);
+}
 
 // --- MATCH ACTIONS ---
 
@@ -483,4 +522,7 @@ async function _getMatchById(id: string) {
   }
 }
 
-export const getMatchById = unstable_cache(_getMatchById, ['match-by-id'], { revalidate: 60 });
+const cachedGetMatchById = unstable_cache(_getMatchById, ['match-by-id'], { revalidate: 60 });
+export async function getMatchById(id: string) {
+  return cachedGetMatchById(id);
+}

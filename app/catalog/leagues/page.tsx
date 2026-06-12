@@ -6,7 +6,7 @@ import { Twemoji } from "@/components/ui/Twemoji";
 import { SportIcon } from "@/components/catalog/SportIcon";
 
 export const metadata = {
-  title: "Ліги — Спортивний каталог",
+  title: "Ліги | Спортивний каталог",
   description: "Перегляд усіх ліг: Прем'єр-ліга, Ла Ліга, Ліга чемпіонів та інших",
 };
 
@@ -152,7 +152,7 @@ export default async function LeaguesPage({ searchParams }: PageProps) {
           <div className="flex items-center gap-2">
             <Globe2 className="h-4 w-4 text-white/40" />
             <h2 className="text-sm font-bold text-white/70 uppercase tracking-widest">
-              {currentSportInfo ? `Ліги — ${currentSportInfo.label}` : "Результати пошуку"}
+              {currentSportInfo ? `Ліги | ${currentSportInfo.label}` : "Результати пошуку"}
             </h2>
           </div>
           {leagues.length === 0 ? (

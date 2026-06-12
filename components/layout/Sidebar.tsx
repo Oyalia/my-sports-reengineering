@@ -14,7 +14,10 @@ import {
   Star,
   Newspaper,
   LayoutDashboard,
-  Zap
+  Zap,
+  Gamepad2,
+  ListOrdered,
+  Trophy as TrophyIcon
 } from "lucide-react";
 
 interface NavGroup {
@@ -50,6 +53,14 @@ const navGroups: NavGroup[] = [
     items: [
       { title: "Обране", href: "/favorites", icon: Star },
       { title: "Панель управління", href: "/dashboard", icon: LayoutDashboard },
+    ],
+  },
+  {
+    title: "Інтерактив",
+    items: [
+      { title: "Dream Team", href: "/dream-team", icon: Gamepad2 },
+      { title: "Тир-листи", href: "/tier-lists", icon: ListOrdered },
+      { title: "Голосування", href: "/ballon-dor", icon: TrophyIcon },
     ],
   }
 ];

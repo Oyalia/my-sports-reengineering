@@ -403,7 +403,7 @@ function TableTab({ match }: { match: any }) {
     <div className="glass-card rounded-2xl border border-white/5 bg-white/[0.02] overflow-hidden">
       <div className="px-5 py-3 border-b border-white/5">
         <h3 className="text-sm font-bold text-white">
-          {match.league.name} — {match.season?.name}
+          {match.league.name} | {match.season?.name}
         </h3>
       </div>
       <div className="overflow-x-auto">

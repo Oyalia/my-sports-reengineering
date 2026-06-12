@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props) {
   const { id } = await params;
   const result = await getLeagueById(id);
   if (!result.success || !result.data) return { title: "Ліга не знайдена" };
-  return { title: `${result.data.name} — Ліга` };
+  return { title: `${result.data.name} | Ліга` };
 }
 
 export default async function LeagueDetailPage({ params, searchParams }: Props) {
@@ -233,7 +233,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                 {finishedMatches.map(m => (
                   <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-transparent hover:border-white/10 transition-colors">
                     <div className="text-white/30 text-xs w-24">
-                      {m.startTime.toLocaleDateString('uk-UA')}
+                      {new Date(m.startTime).toLocaleDateString('uk-UA')}
                     </div>
                     <div className="flex-1 flex justify-end items-center gap-3">
                       <span className={`text-sm ${(m.homeScore || 0) > (m.awayScore || 0) ? 'text-white font-bold' : 'text-white/70'}`}>{m.homeTeam.name}</span>
@@ -263,7 +263,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                 {scheduledMatches.map(m => (
                   <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-transparent hover:border-white/10 transition-colors">
                     <div className="text-white/30 text-xs w-24">
-                      {m.startTime.toLocaleDateString('uk-UA')}
+                      {new Date(m.startTime).toLocaleDateString('uk-UA')}
                     </div>
                     <div className="flex-1 flex justify-end items-center gap-3">
                       <span className="text-white text-sm">{m.homeTeam.name}</span>

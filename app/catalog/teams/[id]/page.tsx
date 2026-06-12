@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props) {
   const { id } = await params;
   const result = await getTeamById(id);
   if (!result.success || !result.data) return { title: "Команда не знайдена" };
-  return { title: `${result.data.name} — Команда` };
+  return { title: `${result.data.name} | Команда` };
 }
 
 const POSITION_LABELS: Record<string, { label: string; color: string }> = {
@@ -293,7 +293,12 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {group.map((player) => (
+                      {group.map((player) => {
+                        const ext = (player as any).extendedData as any;
+                        const rating = ext?.overallRating ?? (player.marketValue ? Math.min(99, Math.round(60 + (player.marketValue / 5000))) : null);
+                        const playerNationality = player.nationality || ext?.nationality || null;
+                        
+                        return (
                         <Link
                           key={player.id}
                           href={`/catalog/teams/${team.slug || team.id}/players/${player.slug || player.id}`}
@@ -309,19 +314,19 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                               iconClassName="w-5 h-5"
                             />
                           </div>
-                          {/* Shirt number */}
+                          {/* Rating badge */}
                           <div
-                            className="w-6 h-6 rounded-md flex items-center justify-center text-xs font-black flex-shrink-0"
+                            className="w-7 h-7 rounded-md flex items-center justify-center text-[10px] font-black flex-shrink-0"
                             style={{ background: `${meta.color}22`, color: meta.color }}
                           >
-                            {player.shirtNumber ?? "?"}
+                            {rating ?? meta.label}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-white text-sm font-semibold truncate group-hover:text-[#ee2e24] transition-colors">{player.name}</p>
-                            {player.nationality && (
+                            {playerNationality && (
                               <p className="text-white/30 text-xs truncate flex items-center gap-1.5 mt-0.5">
-                                <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-3.5 h-3.5" />
-                                {player.nationality}
+                                <Twemoji emoji={getCountryEmoji(playerNationality)} className="w-3.5 h-3.5" />
+                                {playerNationality}
                               </p>
                             )}
                           </div>
@@ -331,7 +336,8 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                             </span>
                           )}
                         </Link>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 );

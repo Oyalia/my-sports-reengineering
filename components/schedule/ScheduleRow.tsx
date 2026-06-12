@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { ScheduleMatch } from "@/lib/schedule";
 import { formatKickoff } from "@/lib/schedule";
+import { SaveMatchButton } from "@/components/schedule/SaveMatchButton";
 
 // ─── Score / Status chip ──────────────────────────────────────────
 function ScoreChip({ match }: { match: ScheduleMatch }) {
@@ -75,6 +76,11 @@ export function MatchResultCard({ match, clickable = true }: { match: ScheduleMa
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>
       )}
+
+      {/* Save Match Button */}
+      <div className="ml-2 z-10">
+        <SaveMatchButton match={match} />
+      </div>
     </>
   );
 
@@ -127,6 +133,9 @@ export function ScheduleMatchRow({ match }: { match: ScheduleMatch }) {
         </div>
       </div>
       <ScoreChip match={match} />
+      <div className="ml-2">
+        <SaveMatchButton match={match} />
+      </div>
     </Link>
   );
 }

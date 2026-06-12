@@ -88,7 +88,7 @@ export function NewsCard({ article, size = "md" }: { article: NewsArticle; size?
       <article
         id={`news-card-${article.id}`}
         className={cn(
-          "h-full rounded-xl overflow-hidden bg-card border border-border/50 cursor-pointer",
+          "h-full rounded-xl overflow-hidden glass-card cursor-pointer",
           "transition-all duration-300 hover:border-[#ee2e24]/30 hover:shadow-lg hover:shadow-[#ee2e24]/5",
           "hover:-translate-y-0.5 flex flex-col"
         )}
@@ -123,17 +123,17 @@ export function NewsCard({ article, size = "md" }: { article: NewsArticle; size?
           {article.sport}
         </div>
         <h3 className={cn(
-          "font-bold text-foreground leading-snug mb-2 group-hover:text-[#ee2e24] transition-colors line-clamp-2",
+          "font-bold text-white leading-snug mb-2 group-hover:text-[#ee2e24] transition-colors line-clamp-2",
           isSm ? "text-sm" : isLg ? "text-lg" : "text-base"
         )}>
           {article.title}
         </h3>
         {!isSm && (
-          <p className="text-muted-foreground text-[13px] leading-relaxed line-clamp-2 mb-3">
+          <p className="text-white/60 text-[13px] leading-relaxed line-clamp-2 mb-3">
             {article.excerpt}
           </p>
         )}
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-auto pt-2">
+        <div className="flex items-center justify-between text-[11px] text-white/50 mt-auto pt-2">
           <span className="font-medium truncate mr-2">{article.author}</span>
           <div className="flex items-center gap-2.5 shrink-0">
             <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{formatViews(article.views)}</span>
@@ -152,10 +152,10 @@ export function NewsListItem({ article }: { article: NewsArticle }) {
   const relTime = useRelativeTime(article.publishedAt);
 
   return (
-    <Link href={`/news/${article.id}`} className="block group no-underline border-b border-border/40 last:border-0">
+    <Link href={`/news/${article.id}`} className="block group no-underline border-b border-white/10 last:border-0">
       <article
         id={`news-list-${article.id}`}
-        className="flex gap-3 p-3 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+        className="flex gap-3 p-3 rounded-lg cursor-pointer hover:bg-white/5 transition-colors"
       >
       <div className="relative w-20 h-14 rounded-md overflow-hidden shrink-0">
         <Image src={article.image} alt={article.title} fill sizes="80px" className="object-cover" />
@@ -169,10 +169,10 @@ export function NewsListItem({ article }: { article: NewsArticle }) {
             </span>
           )}
         </div>
-        <h4 className="text-[13px] font-semibold text-foreground leading-tight line-clamp-2 group-hover:text-[#ee2e24] transition-colors">
+        <h4 className="text-[13px] font-semibold text-white leading-tight line-clamp-2 group-hover:text-[#ee2e24] transition-colors">
           {article.title}
         </h4>
-        <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-2 mt-1 text-[10px] text-white/50">
           <span className="flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" />{relTime}</span>
           <span className="flex items-center gap-0.5"><Heart className="h-2.5 w-2.5" />{Math.floor(article.views / 150)}</span>
           <span className="flex items-center gap-0.5"><MessageCircle className="h-2.5 w-2.5" />{Math.floor(article.views / 300)}</span>

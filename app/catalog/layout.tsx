@@ -6,7 +6,7 @@ import { CatalogSidebar } from "@/components/catalog/CatalogSidebar";
 import { Header } from "@/components/layout/Header";
 
 export const metadata: Metadata = {
-  title: "Каталог — Ліги, Команди, Гравці",
+  title: "Каталог | Ліги, Команди, Гравці",
   description: "Переглядайте ліги, команди та гравців у нашій спортивній базі даних",
 };
 

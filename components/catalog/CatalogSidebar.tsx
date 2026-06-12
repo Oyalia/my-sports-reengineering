@@ -67,6 +67,7 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
       { href: "/catalog",         label: "Огляд",    exact: true },
       { href: "/catalog/leagues", label: "Ліги",     exact: true },
       { href: "/catalog/teams",   label: "Команди",  exact: true },
+      { href: "/tier-lists",      label: "Тир-листи", exact: false, badge: "Нове" },
     ],
   },
   {
@@ -112,8 +113,8 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
     color: "#f59e0b",
     items: [
       { href: "/catalog/leagues?sport=TENNIS",                 label: "Всі тенісні ліги",  exact: true },
-      { href: "/catalog/leagues/ATP%20Masters%201000",         emoji: "🌍", label: "ATP Masters",        exact: true },
-      { href: "/catalog/leagues/Grand%20Slam",                 emoji: "🌍", label: "Grand Slam",         exact: true },
+      { href: "/catalog/leagues/atp-tour",                     emoji: "🎾", label: "ATP Tour",           exact: true },
+      { href: "/catalog/leagues/wta-tour",                     emoji: "🎾", label: "WTA Tour",           exact: true },
     ],
   },
 ];

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { Trophy, Users, ChevronRight, Zap, Star } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 import { SportIcon } from "@/components/catalog/SportIcon";
+import { Twemoji } from "@/components/ui/Twemoji";
+import { getCountryEmoji } from "@/lib/countries";
 
 export const metadata = {
-  title: "Каталог — Ліги, Команди, Гравці | MYSPORTS",
+  title: "Каталог | Ліги, Команди, Гравці | MYSPORTS",
   description: "Всі ліги, команди та гравці: Premier League, NBA, Formula 1 та інші",
 };
 
@@ -43,19 +45,14 @@ export default async function CatalogPage() {
         <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-blue-500/8 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative px-8 py-16 sm:py-20 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 text-sm text-white/60 mb-2">
-            <Zap className="h-3.5 w-3.5 text-[#ee2e24]" />
-            Спортивна аналітика
-          </div>
-
-          <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-tight">
+          <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-tight mt-4">
             Всі ліги.<br />
             <span className="bg-gradient-to-r from-[#ee2e24] to-[#ff6b5b] bg-clip-text text-transparent">
               Один каталог.
             </span>
           </h1>
           <p className="text-white/50 max-w-xl mx-auto text-lg">
-            Premier League, NBA, ATP Tour, NHL та Formula 1 — вся статистика, склади та результати
+            Premier League, NBA, ATP Tour, NHL та Formula 1 | вся статистика, склади та результати
           </p>
 
           <div className="flex items-center justify-center gap-4 flex-wrap pt-2">
@@ -177,7 +174,12 @@ export default async function CatalogPage() {
                       {player.shirtNumber ?? "?"}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-white text-sm font-bold truncate">{player.name}</p>
+                      <p className="text-white text-sm font-bold truncate flex items-center gap-1.5">
+                        {player.nationality && (
+                          <Twemoji emoji={getCountryEmoji(player.nationality)} className="w-3.5 h-3.5 flex-shrink-0" />
+                        )}
+                        <span className="truncate">{player.name}</span>
+                      </p>
                       <p className="text-white/40 text-xs truncate">
                         {player.team?.name ?? "—"}
                       </p>
@@ -193,7 +195,7 @@ export default async function CatalogPage() {
                         fallback={<SportIcon sportType="FOOTBALL" className="w-4 h-4" />}
                         className="w-4 h-4 object-contain"
                       />
-                      <span className="text-white/30 text-xs truncate">{player.nationality}</span>
+                      <span className="text-white/30 text-xs truncate">{player.team.name}</span>
                     </div>
                   )}
                 </div>

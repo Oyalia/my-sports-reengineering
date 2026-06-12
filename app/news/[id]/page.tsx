@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { newsArticles } from "@/lib/news-data";
 import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { Clock, Eye, MessageCircle, Heart, Share2, ChevronLeft, Calendar, UserCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -190,7 +189,6 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ id
           
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
 
 export const metadata = {
-  title: "Команди — Спортивний каталог",
+  title: "Команди | Спортивний каталог",
   description: "Перегляд усіх команд: склади, тренери, статистика",
 };
 

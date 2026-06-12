@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 import "@/app/catalog/catalog.css";
 
 export const metadata = {
-  title: "Live матчі та розклад — MySports UA",
+  title: "Live матчі та розклад | MySports UA",
   description: "Розклад матчів за датою, live результати та завершені поєдинки",
 };
 
@@ -40,7 +40,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
         <CatalogSidebar />
 
         <main className="flex-1 min-w-0 py-8 lg:pl-8">
-          {/* Client date/filter controls — updates URL → triggers server re-render */}
+          {/* Client date/filter controls | updates URL → triggers server re-render */}
           <Suspense fallback={null}>
             <ScheduleControls />
           </Suspense>

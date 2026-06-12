@@ -4,9 +4,19 @@ import { cn } from "@/lib/utils";
 import { Activity, Flag } from "lucide-react";
 import Link from "next/link";
 
-export function LiveTicker() {
-  // Hardcoded Ukrainian values
-    const items = [
+export interface TickerMatch {
+  id: string;
+  home: string;
+  away: string;
+  score: string;
+  minute: string;
+  league: string;
+  isHot: boolean;
+}
+
+export function LiveTicker({ matches = [] }: { matches?: TickerMatch[] }) {
+  // Hardcoded fallback values
+  const defaultItems = [
     { id: "t1", home: "Бернлі",   away: "Ман Сіті",    score: "0:1", minute: "56'", league: "АПЛ",       isHot: true },
     { id: "t2", home: "Реал",      away: "Барса",      score: "2:2", minute: "78'", league: "Ла Ліга",    isHot: true },
     { id: "t3", home: "Шахтар",  away: "Динамо",     score: "1:1", minute: "67'", league: "УПЛ" },
@@ -14,6 +24,8 @@ export function LiveTicker() {
     { id: "t5", home: "БВБ",       away: "РБ Лейпциг",  score: "2:1", minute: "45'", league: "Бундесліга" },
     { id: "t6", home: "ПСЖ",       away: "Марсель",  score: "3:1", minute: "89'", league: "Ліга 1" },
   ];
+
+  const items = matches.length > 0 ? matches : defaultItems;
 
   return (
     <div className="bg-[#001e28] border-b border-white/10 overflow-hidden">
