@@ -54,8 +54,8 @@ async function _getLeagues(params?: {
 }
 
 export async function getLeagues(params?: { sportType?: SportType; isPinned?: boolean }) {
-  const key = `all-leagues-v28-${params?.sportType || 'all'}-${params?.isPinned ?? 'all'}`;
-  const cachedGetLeagues = unstable_cache(() => _getLeagues(params), [key], { revalidate: 300 });
+  const key = `all-leagues-v31-${params?.sportType || 'all'}-${params?.isPinned ?? 'all'}`;
+  const cachedGetLeagues = unstable_cache(async () => _getLeagues(params), [key], { revalidate: 300 });
   return cachedGetLeagues();
 }
 
@@ -92,6 +92,7 @@ async function _getLeagueById(idOrName: string) {
                     id: true, slug: true, name: true,
                     shortName: true,
                     logo: true,
+                    country: true,
                   },
                 },
               },
@@ -118,7 +119,7 @@ async function _getLeagueById(idOrName: string) {
             city: true,
             players: {
               select: {
-                id: true, slug: true, name: true, position: true, image: true, extendedData: true
+                id: true, slug: true, name: true, position: true, image: true, extendedData: true, nationality: true
               }
             }
           },
@@ -206,9 +207,10 @@ async function _getTeams(params?: {
   }
 }
 
-const cachedGetTeams = unstable_cache(_getTeams, ['all-teams-v33'], { revalidate: 300 });
-export async function getTeams(params?: { leagueId?: string; search?: string; limit?: number }) {
-  return cachedGetTeams(params);
+export async function getTeams(params?: { leagueId?: string; search?: string; page?: number; pageSize?: number }) {
+  const key = `all-teams-v34-${JSON.stringify(params || {})}`;
+  const cachedGetTeams = unstable_cache(async () => _getTeams(params), [key], { revalidate: 300 });
+  return cachedGetTeams();
 }
 
 /**
@@ -216,16 +218,22 @@ export async function getTeams(params?: { leagueId?: string; search?: string; li
  */
 async function _getTeamById(id: string) {
   if (!id) return { success: false, error: "Team ID is required" };
+  const decoded = decodeURIComponent(id);
 
   try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decoded);
     const team = await prisma.team.findFirst({
       where: isUuid ? {
         OR: [
-          { id: id },
-          { slug: id }
+          { id: decoded },
+          { slug: decoded }
         ]
-      } : { slug: id },
+      } : { 
+        OR: [
+          { slug: decoded },
+          { name: decoded }
+        ]
+      },
       select: {
         id: true, slug: true, name: true,
         shortName: true,
@@ -385,9 +393,10 @@ async function _getPlayers(params?: {
   }
 }
 
-const cachedGetPlayers = unstable_cache(_getPlayers, ['all-players-v30'], { revalidate: 300 });
 export async function getPlayers(params?: { teamId?: string; position?: PlayerPosition; sportType?: SportType; search?: string; page?: number; pageSize?: number; }) {
-  return cachedGetPlayers(params);
+  const key = `all-players-v32-${JSON.stringify(params || {})}`;
+  const cachedGetPlayers = unstable_cache(async () => _getPlayers(params), [key], { revalidate: 300 });
+  return cachedGetPlayers();
 }
 
 /**
@@ -395,16 +404,22 @@ export async function getPlayers(params?: { teamId?: string; position?: PlayerPo
  */
 async function _getPlayerById(id: string) {
   if (!id) return { success: false, error: "Player ID is required" };
+  const decoded = decodeURIComponent(id);
 
   try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decoded);
     const player = await prisma.player.findFirst({
       where: isUuid ? {
         OR: [
-          { id: id },
-          { slug: id }
+          { id: decoded },
+          { slug: decoded }
         ]
-      } : { slug: id },
+      } : { 
+        OR: [
+          { slug: decoded },
+          { name: decoded }
+        ]
+      },
       include: {
         team: {
           select: {

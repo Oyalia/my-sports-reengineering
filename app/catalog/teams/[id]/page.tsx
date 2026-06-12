@@ -296,7 +296,7 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
                       {group.map((player) => {
                         const ext = (player as any).extendedData as any;
                         const rating = ext?.overallRating ?? (player.marketValue ? Math.min(99, Math.round(60 + (player.marketValue / 5000))) : null);
-                        const playerNationality = player.nationality || ext?.nationality || null;
+                        const playerNationality = player.nationality || ext?.nationality || team.country || null;
                         
                         return (
                         <Link

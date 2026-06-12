@@ -5,6 +5,7 @@ import { ChevronLeft, MapPin, Users, Calendar, Trophy, ChevronRight, PlayCircle 
 import { SportImage } from "@/components/catalog/SportImage";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
+import { getCountryEmoji } from "@/lib/countries";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -373,9 +374,17 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
                         <Link href={`/catalog/teams/${p.team.slug || p.team.id}/players/${p.slug || p.id}`} className="text-white font-bold hover:text-[#ee2e24] transition-colors no-underline block">
                           {p.name}
                         </Link>
-                        <Link href={`/catalog/teams/${p.team.slug || p.team.id}`} className="text-[10px] text-white/40 hover:text-white/80 transition-colors uppercase tracking-widest no-underline flex items-center gap-1 mt-0.5">
-                          {p.team.name}
-                        </Link>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <Link href={`/catalog/teams/${p.team.slug || p.team.id}`} className="text-[10px] text-white/40 hover:text-white/80 transition-colors uppercase tracking-widest no-underline flex items-center gap-1">
+                            {p.team.name}
+                          </Link>
+                          {p.nationality && (
+                            <span className="text-[10px] text-white/30 flex items-center gap-1 border-l border-white/10 pl-2">
+                              <Twemoji emoji={getCountryEmoji(p.nationality)} className="w-3 h-3 flex-shrink-0" />
+                              {p.nationality}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div className="text-right font-black text-[#ee2e24] text-xl">
