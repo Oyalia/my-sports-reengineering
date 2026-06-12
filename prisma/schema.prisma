@@ -6,23 +6,20 @@ datasource db {
   provider = "postgresql"
 }
 
-// ─── AUTH MODELS ──────────────────────────────────────────────────
-
 model Account {
   id                String  @id @default(cuid())
   userId            String
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
@@ -36,19 +33,21 @@ model Session {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  password      String?
-  accounts      Account[]
-  sessions      Session[]
-
-  // User Preferences
+  id              String           @id @default(cuid())
+  name            String?
+  email           String?          @unique
+  emailVerified   DateTime?
+  image           String?
+  password        String?
+  role            UserRole         @default(USER)
+  tier            SubscriptionTier @default(FREE)
+  accounts        Account[]
+  sessions        Session[]
+  fantasyTeams    FantasyTeam[]
   favoriteMatches FavoriteMatch[]
-  followedTeams   FollowedTeam[]
   followedPlayers FollowedPlayer[]
+  followedTeams   FollowedTeam[]
+  news            News[]
 }
 
 model VerificationToken {
@@ -59,7 +58,368 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-// ─── SPORTS CATALOG MODELS ────────────────────────────────────────
+model SportEntity {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  type      SportType
+  slug      String    @unique
+  icon      String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  leagues   League[]
+
+  @@map("sports")
+}
+
+model Season {
+  id        String     @id @default(cuid())
+  name      String
+  startDate DateTime
+  endDate   DateTime
+  isCurrent Boolean    @default(false)
+  leagueId  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  matches   Match[]
+  league    League     @relation(fields: [leagueId], references: [id])
+  standings Standing[]
+
+  @@map("seasons")
+}
+
+model League {
+  id          String       @id @default(cuid())
+  name        String
+  shortName   String?
+  country     String
+  countryCode String?
+  logo        String?
+  isPinned    Boolean      @default(false)
+  sportId     String?
+  sportType   SportType    @default(FOOTBALL)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  slug        String?      @unique
+  sport       SportEntity? @relation(fields: [sportId], references: [id])
+  matches     Match[]
+  seasons     Season[]
+  teams       Team[]       @relation("LeagueTeams")
+
+  @@map("leagues")
+}
+
+model Team {
+  id          String         @id @default(cuid())
+  name        String
+  shortName   String?
+  slug        String?        @unique
+  logo        String?
+  country     String?
+  city        String?
+  stadium     String?
+  foundedYear Int?
+  website     String?
+  description String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  coaches     Coach[]
+  followers   FollowedTeam[]
+  awayMatches Match[]        @relation("AwayTeam")
+  homeMatches Match[]        @relation("HomeTeam")
+  players     Player[]
+  standings   Standing[]
+  leagues     League[]       @relation("LeagueTeams")
+
+  @@map("teams")
+}
+
+model Coach {
+  id          String    @id @default(cuid())
+  name        String
+  nationality String?
+  birthDate   DateTime?
+  image       String?
+  bio         String?
+  teamId      String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  team        Team?     @relation(fields: [teamId], references: [id])
+
+  @@map("coaches")
+}
+
+model Player {
+  id           String           @id @default(cuid())
+  name         String
+  slug         String?          @unique
+  position     PlayerPosition   @default(UNKNOWN)
+  nationality  String?
+  birthDate    DateTime?
+  image        String?
+  shirtNumber  Int?
+  height       Int?
+  weight       Int?
+  marketValue  Int?
+  bio          String?
+  teamId       String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  extendedData Json?
+  fantasyPicks FantasyPick[]
+  followers    FollowedPlayer[]
+  stats        PlayerStats[]
+  team         Team?            @relation(fields: [teamId], references: [id])
+
+  @@index([teamId])
+  @@index([position])
+  @@index([teamId, position])
+  @@map("players")
+}
+
+model PlayerStats {
+  id            String   @id @default(cuid())
+  seasonName    String
+  appearances   Int      @default(0)
+  minutesPlayed Int      @default(0)
+  goals         Int      @default(0)
+  assists       Int      @default(0)
+  yellowCards   Int      @default(0)
+  redCards      Int      @default(0)
+  cleanSheets   Int?
+  saves         Int?
+  xG            Float?
+  xA            Float?
+  passAccuracy  Float?
+  points        Int?
+  rebounds      Int?
+  blocks        Int?
+  steals        Int?
+  playerId      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  player        Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, seasonName])
+  @@map("player_stats")
+}
+
+model Match {
+  id              String          @id @default(cuid())
+  sportType       SportType       @default(FOOTBALL)
+  status          MatchStatus     @default(SCHEDULED)
+  leagueId        String
+  seasonId        String?
+  homeTeamId      String
+  awayTeamId      String
+  homeScore       Int?
+  awayScore       Int?
+  minute          Int?
+  round           String?
+  venue           String?
+  startTime       DateTime
+  isLiveHighlight Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  attendance      Int?
+  awayExtraTime   Int?
+  awayPenalties   Int?
+  homeExtraTime   Int?
+  homePenalties   Int?
+  referee         String?
+  slug            String?         @unique
+  favoritedBy     FavoriteMatch[]
+  events          MatchEvent[]
+  result          MatchResult?
+  awayTeam        Team            @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  homeTeam        Team            @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  league          League          @relation(fields: [leagueId], references: [id])
+  season          Season?         @relation(fields: [seasonId], references: [id])
+
+  @@index([leagueId])
+  @@index([seasonId])
+  @@index([homeTeamId])
+  @@index([awayTeamId])
+  @@index([status])
+  @@index([startTime])
+  @@map("matches")
+}
+
+model MatchResult {
+  id            String   @id @default(cuid())
+  matchId       String   @unique
+  homeScore     Int
+  awayScore     Int
+  homePenalties Int?
+  awayPenalties Int?
+  homeExtraTime Int?
+  awayExtraTime Int?
+  winner        String?
+  extendedStats Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  match         Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@map("match_results")
+}
+
+model MatchEvent {
+  id          String         @id @default(cuid())
+  matchId     String
+  type        MatchEventType
+  minute      Int?
+  addedTime   Int?
+  playerId    String?
+  playerName  String?
+  player2Id   String?
+  player2Name String?
+  team        String?
+  detail      String?
+  createdAt   DateTime       @default(now())
+  match       Match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
+  @@index([type])
+  @@map("match_events")
+}
+
+model Standing {
+  id             String   @id @default(cuid())
+  position       Int
+  teamId         String
+  seasonId       String
+  played         Int      @default(0)
+  won            Int      @default(0)
+  drawn          Int      @default(0)
+  lost           Int      @default(0)
+  goalsFor       Int      @default(0)
+  goalsAgainst   Int      @default(0)
+  goalDifference Int      @default(0)
+  points         Int      @default(0)
+  form           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  season         Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  team           Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, seasonId])
+  @@map("standings")
+}
+
+model News {
+  id        String     @id @default(cuid())
+  title     String
+  content   String
+  image     String?
+  status    NewsStatus @default(PENDING)
+  sportType SportType?
+  authorId  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  author    User       @relation(fields: [authorId], references: [id])
+
+  @@index([authorId])
+  @@index([status])
+  @@map("news")
+}
+
+model NewsArticle {
+  id          String       @id @default(cuid())
+  title       String
+  excerpt     String
+  content     String?
+  category    NewsCategory @default(ALL)
+  image       String
+  author      String
+  publishedAt DateTime     @default(now())
+  views       Int          @default(0)
+  readTime    Int?
+  isBreaking  Boolean      @default(false)
+  isFeatured  Boolean      @default(false)
+  tags        String[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("news_articles")
+}
+
+model FavoriteMatch {
+  userId  String
+  matchId String
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, matchId])
+  @@map("favorite_matches")
+}
+
+model FollowedTeam {
+  userId    String
+  teamId    String
+  createdAt DateTime @default(now())
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, teamId])
+  @@map("followed_teams")
+}
+
+model FollowedPlayer {
+  userId    String
+  playerId  String
+  createdAt DateTime @default(now())
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, playerId])
+  @@map("followed_players")
+}
+
+model FantasyTeam {
+  id        String        @id @default(cuid())
+  name      String        @default("Моя Команда")
+  budget    Int           @default(100000)
+  formation String        @default("4-3-3")
+  points    Int           @default(0)
+  userId    String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  picks     FantasyPick[]
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("fantasy_teams")
+}
+
+model FantasyPick {
+  id            String      @id @default(cuid())
+  fantasyTeamId String
+  playerId      String
+  positionIndex Int
+  isCaptain     Boolean     @default(false)
+  isViceCaptain Boolean     @default(false)
+  isBench       Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  fantasyTeam   FantasyTeam @relation(fields: [fantasyTeamId], references: [id], onDelete: Cascade)
+  player        Player      @relation(fields: [playerId], references: [id])
+
+  @@unique([fantasyTeamId, playerId])
+  @@index([fantasyTeamId])
+  @@map("fantasy_picks")
+}
+
+enum UserRole {
+  USER
+  CONTENT_MANAGER
+  ADMIN
+}
+
+enum NewsStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
 
 enum SportType {
   FOOTBALL
@@ -82,289 +442,17 @@ enum MatchStatus {
 }
 
 enum PlayerPosition {
-  // Football
   GOALKEEPER
   DEFENDER
   MIDFIELDER
   FORWARD
-  // Basketball
   POINT_GUARD
   SHOOTING_GUARD
   SMALL_FORWARD
   POWER_FORWARD
   CENTER
-  // Universal
   UNKNOWN
 }
-
-// ─── Sport (top-level catalog entity) ─────────────────────────────
-model SportEntity {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  type        SportType
-  slug        String   @unique
-  icon        String?  // emoji or icon name
-  isActive    Boolean  @default(true)
-
-  leagues     League[]
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("sports")
-}
-
-// ─── Season ───────────────────────────────────────────────────────
-model Season {
-  id          String   @id @default(cuid())
-  name        String                     // e.g. "2024/25"
-  startDate   DateTime
-  endDate     DateTime
-  isCurrent   Boolean  @default(false)
-
-  leagueId    String
-  league      League   @relation(fields: [leagueId], references: [id])
-
-  matches     Match[]
-  standings   Standing[]
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("seasons")
-}
-
-// ─── League ───────────────────────────────────────────────────────
-model League {
-  id          String      @id @default(cuid())
-  name        String
-  slug        String?     @unique
-  shortName   String?
-  country     String
-  countryCode String?     // ISO 3166-1 alpha-2, e.g. "UA"
-  logo        String?
-  isPinned    Boolean     @default(false)
-
-  sportId     String?
-  sport       SportEntity? @relation(fields: [sportId], references: [id])
-  sportType   SportType   @default(FOOTBALL)
-
-  seasons     Season[]
-  teams       Team[]      @relation("LeagueTeams")
-  matches     Match[]
-
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-
-  @@map("leagues")
-}
-
-// ─── Team ─────────────────────────────────────────────────────────
-model Team {
-  id          String   @id @default(cuid())
-  name        String
-  shortName   String?  // e.g. "FCB"
-  slug        String?  @unique
-  logo        String?
-  country     String?
-  city        String?
-  stadium     String?
-  foundedYear Int?
-  website     String?
-  description String?  @db.Text
-
-  leagues     League[] @relation("LeagueTeams")
-  homeMatches Match[]  @relation("HomeTeam")
-  awayMatches Match[]  @relation("AwayTeam")
-  players     Player[]
-  coaches     Coach[]
-  standings   Standing[]
-
-  followers   FollowedTeam[]
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("teams")
-}
-
-// ─── Coach ────────────────────────────────────────────────────────
-model Coach {
-  id          String    @id @default(cuid())
-  name        String
-  nationality String?
-  birthDate   DateTime?
-  image       String?
-  bio         String?   @db.Text
-
-  teamId      String?
-  team        Team?     @relation(fields: [teamId], references: [id], onDelete: SetNull)
-
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  @@map("coaches")
-}
-
-// ─── Player ───────────────────────────────────────────────────────
-model Player {
-  id          String         @id @default(cuid())
-  name        String
-  slug        String?        @unique
-  position    PlayerPosition @default(UNKNOWN)
-  nationality String?
-  birthDate   DateTime?
-  image       String?
-  shirtNumber Int?
-  height      Int?           // cm
-  weight      Int?           // kg
-  marketValue Int?           // in thousands EUR
-  bio         String?        @db.Text
-  extendedData Json?         // For FUT attributes, transfer history, career stats
-
-  teamId      String?
-  team        Team?          @relation(fields: [teamId], references: [id], onDelete: SetNull)
-
-  stats       PlayerStats[]
-  followers   FollowedPlayer[]
-
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-
-  @@index([teamId])
-  @@index([position])
-  @@index([teamId, position])
-  @@map("players")
-}
-
-// ─── PlayerStats ──────────────────────────────────────────────────
-model PlayerStats {
-  id            String   @id @default(cuid())
-  seasonName    String   // e.g. "2024/25"
-
-  // Universal stats
-  appearances   Int      @default(0)
-  minutesPlayed Int      @default(0)
-  goals         Int      @default(0)
-  assists       Int      @default(0)
-  yellowCards   Int      @default(0)
-  redCards      Int      @default(0)
-
-  // Football-specific
-  cleanSheets   Int?
-  saves         Int?
-  xG            Float?   // expected goals
-  xA            Float?   // expected assists
-  passAccuracy  Float?   // percentage
-
-  // Basketball-specific
-  points        Int?
-  rebounds      Int?
-  blocks        Int?
-  steals        Int?
-
-  playerId      String
-  player        Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
-
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@unique([playerId, seasonName])
-  @@map("player_stats")
-}
-
-// ─── Match ────────────────────────────────────────────────────────
-model Match {
-  id              String      @id @default(cuid())
-  slug            String?     @unique
-  sportType       SportType   @default(FOOTBALL)
-  status          MatchStatus @default(SCHEDULED)
-
-  leagueId        String
-  league          League      @relation(fields: [leagueId], references: [id])
-
-  seasonId        String?
-  season          Season?     @relation(fields: [seasonId], references: [id])
-
-  homeTeamId      String
-  homeTeam        Team        @relation("HomeTeam", fields: [homeTeamId], references: [id])
-
-  awayTeamId      String
-  awayTeam        Team        @relation("AwayTeam", fields: [awayTeamId], references: [id])
-
-  homeScore       Int?
-  awayScore       Int?
-
-  // Penalty shootout (football)
-  homePenalties   Int?
-  awayPenalties   Int?
-
-  // Extra time scores
-  homeExtraTime   Int?
-  awayExtraTime   Int?
-
-  minute          Int?
-  round           String?     // e.g. "Matchday 23"
-  venue           String?
-  attendance      Int?        // stadium attendance
-  referee         String?
-  startTime       DateTime
-  isLiveHighlight Boolean     @default(false)
-
-  result          MatchResult?
-  events          MatchEvent[]
-  favoritedBy     FavoriteMatch[]
-
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-
-  @@index([leagueId])
-  @@index([seasonId])
-  @@index([homeTeamId])
-  @@index([awayTeamId])
-  @@index([status])
-  @@index([startTime])
-  @@map("matches")
-}
-
-// ─── MatchResult ──────────────────────────────────────────────────
-// Stores the final, confirmed result of a finished match.
-model MatchResult {
-  id              String   @id @default(cuid())
-
-  matchId         String   @unique
-  match           Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
-
-  // Final scores
-  homeScore       Int
-  awayScore       Int
-
-  // Penalty shootout result (if applicable)
-  homePenalties   Int?
-  awayPenalties   Int?
-
-  // Extra time result (if applicable)
-  homeExtraTime   Int?
-  awayExtraTime   Int?
-
-  // Winner: "HOME" | "AWAY" | "DRAW"
-  winner          String?
-
-  // Sport-specific extended result data (JSON)
-  // Football: possession, shots, xG, etc.
-  // Basketball: quarters, rebounds, etc.
-  // Hockey: periods, powerplay goals, etc.
-  // Tennis: sets, games, tiebreaks
-  extendedStats   Json?
-
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  @@map("match_results")
-}
-
-// ─── MatchEvent ───────────────────────────────────────────────────
-// Individual in-match events: goals, assists, cards, substitutions, etc.
 
 enum MatchEventType {
   GOAL
@@ -376,73 +464,10 @@ enum MatchEventType {
   YELLOW_RED_CARD
   SUBSTITUTION
   VAR_DECISION
-  // Basketball / Hockey
   POINT
   FOUL
   TIMEOUT
 }
-
-model MatchEvent {
-  id          String         @id @default(cuid())
-
-  matchId     String
-  match       Match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
-
-  type        MatchEventType
-  minute      Int?           // match minute the event occurred
-  addedTime  Int?           // stoppage time (e.g. 90+3)
-
-  // Player involved (optional — some events may not have a player)
-  playerId    String?
-  playerName  String?        // denormalized for display
-
-  // Secondary player (e.g. assist, substituted player)
-  player2Id   String?
-  player2Name String?
-
-  // Which side: "HOME" | "AWAY"
-  team        String?
-
-  // Extra context (VAR decision text, substitution reason, etc.)
-  detail      String?
-
-  createdAt   DateTime       @default(now())
-
-  @@index([matchId])
-  @@index([type])
-  @@map("match_events")
-}
-
-
-// ─── Standing ─────────────────────────────────────────────────────
-model Standing {
-  id             String   @id @default(cuid())
-  position       Int
-
-  teamId         String
-  team           Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-
-  seasonId       String
-  season         Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
-
-  played         Int      @default(0)
-  won            Int      @default(0)
-  drawn          Int      @default(0)
-  lost           Int      @default(0)
-  goalsFor       Int      @default(0)
-  goalsAgainst   Int      @default(0)
-  goalDifference Int      @default(0)
-  points         Int      @default(0)
-  form           String?  // e.g. "WWDLW"
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  @@unique([teamId, seasonId])
-  @@map("standings")
-}
-
-// ─── CONTENT MODELS ───────────────────────────────────────────────
 
 enum NewsCategory {
   ALL
@@ -455,59 +480,7 @@ enum NewsCategory {
   TRANSFERS
 }
 
-model NewsArticle {
-  id            String       @id @default(cuid())
-  title         String
-  excerpt       String       @db.Text
-  content       String?      @db.Text
-  category      NewsCategory @default(ALL)
-  image         String
-  author        String
-  publishedAt   DateTime     @default(now())
-  views         Int          @default(0)
-  readTime      Int?
-  isBreaking    Boolean      @default(false)
-  isFeatured    Boolean      @default(false)
-  tags          String[]
-
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-
-  @@map("news_articles")
-}
-
-// ─── USER PREFERENCE RELATIONS ────────────────────────────────────
-
-model FavoriteMatch {
-  userId  String
-  matchId String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
-
-  @@id([userId, matchId])
-  @@map("favorite_matches")
-}
-
-model FollowedTeam {
-  userId    String
-  teamId    String
-  createdAt DateTime @default(now())
-
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
-
-  @@id([userId, teamId])
-  @@map("followed_teams")
-}
-
-model FollowedPlayer {
-  userId    String
-  playerId  String
-  createdAt DateTime @default(now())
-
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
-
-  @@id([userId, playerId])
-  @@map("followed_players")
+enum SubscriptionTier {
+  FREE
+  PREMIUM
 }
