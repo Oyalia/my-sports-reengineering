@@ -15,7 +15,7 @@ export function UserStatsClient({ fantasyCount }: { fantasyCount: number }) {
       const favs = getFavorites();
       setClubsCount(favs.filter(f => f.type === "team").length);
       setPlayersCount(favs.filter(f => f.type === "player").length);
-      setMatchesCount(favs.filter(f => f.type === "match").length);
+      setMatchesCount(favs.filter(f => (f.type as string) === "match").length);
     };
 
     updateStats();

@@ -15,9 +15,10 @@ export default async function InteractiveDashboardPage() {
   
   let hasAccess = false;
   
-  if ((session?.user as any)?.id) {
+  const userId = (session?.user as any)?.id;
+  if (userId) {
     const dbUser = await prisma.user.findUnique({
-      where: { id: (session.user as any).id },
+      where: { id: userId },
       select: { tier: true, role: true }
     });
     // Give access if PREMIUM or ADMIN/ANALYST

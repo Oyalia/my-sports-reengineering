@@ -9,12 +9,13 @@ import { DeleteTeamButton } from "@/components/fantasy/DeleteTeamButton";
 export default async function SavedTeamsPage() {
   const session = await getServerSession(authOptions);
 
-  if (!session?.user?.id) {
+  const userId = (session?.user as any)?.id;
+  if (!userId) {
     redirect("/auth/signin");
   }
 
   const teams = await prisma.fantasyTeam.findMany({
-    where: { userId: session.user.id },
+    where: { userId },
     orderBy: { createdAt: "desc" },
     include: {
       picks: {
