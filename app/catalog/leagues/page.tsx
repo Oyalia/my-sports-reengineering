@@ -182,6 +182,7 @@ function LeagueCard({
     countryCode?: string | null;
     logo?: string | null;
     sportType: string;
+    slug?: string | null;
     _count?: { teams: number; matches: number };
   };
   pinned?: boolean;

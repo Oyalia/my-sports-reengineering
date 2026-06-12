@@ -392,7 +392,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
             <div className="glass-card p-6">
               <h3 className="text-white font-bold mb-4">Архів сезонів</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                {seasons.map(s => (
+                {seasons.map((s: any) => (
                   <Link
                     key={s.id}
                     href={`/catalog/leagues/${league.slug || league.id}?season=${encodeURIComponent(s.name)}`}
@@ -412,7 +412,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
           <div className="glass-card p-5">
             <h3 className="text-white font-bold flex items-center gap-2 mb-4"><Users className="h-4 w-4 text-[#ee2e24]" /> Команди ліги</h3>
             <div className="space-y-1.5 max-h-[800px] overflow-y-auto pr-1 scrollbar-thin">
-              {league.teams.map((team) => (
+              {league.teams.map((team: any) => (
                 <Link key={team.id} href={`/catalog/teams/${team.slug || team.id}`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors group">
                   <SportImage src={team.logo} alt={team.name} fallback="T" className="w-6 h-6 object-contain" />
                   <span className="text-white/70 text-sm group-hover:text-white transition-colors truncate">{team.name}</span>
