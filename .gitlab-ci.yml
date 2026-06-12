@@ -41,7 +41,7 @@ node_build:
   timeout: 15 minutes
   cache: []  # Disable cache archiving — shell executor persists node_modules locally
   variables:
-    NODE_OPTIONS: "--max-old-space-size=512"
+    NODE_OPTIONS: "--max-old-space-size=2048"
     NEXT_TELEMETRY_DISABLED: "1"
     # Dummy values for CI — prisma generate reads schema only, does NOT connect to DB
     DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci?schema=public"
