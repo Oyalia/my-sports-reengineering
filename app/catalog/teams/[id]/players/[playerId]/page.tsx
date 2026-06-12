@@ -739,7 +739,7 @@ export default async function PlayerProfilePage({ params, searchParams }: Props)
   );
 }
 
-function StatCard({ icon, label, value, color, highlight = false }: { icon: React.ReactNode; label: string; value: number; color: string; highlight?: boolean }) {
+function StatCard({ icon, label, value, color, highlight = false }: { icon: React.ReactNode; label: string; value: number | string; color: string; highlight?: boolean }) {
   return (
     <div
       className="rounded-2xl p-4 flex flex-col gap-2 transition-transform hover:-translate-y-0.5"

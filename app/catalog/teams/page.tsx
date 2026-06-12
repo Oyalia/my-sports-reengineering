@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export default async function TeamsPage() {
-  const result = await getTeams({ pageSize: 50 });
+  const result = await getTeams({ limit: 50 });
   const teams = result.success ? result.data ?? [] : [];
 
   return (
@@ -54,6 +54,7 @@ function TeamCard({
     id: string;
     name: string;
     shortName?: string | null;
+    slug?: string | null;
     logo?: string | null;
     country?: string | null;
     city?: string | null;

@@ -128,7 +128,7 @@ export default async function TeamDetailPage({ params, searchParams }: Props) {
               <span className="badge-live">{team.shortName}</span>
             )}
             {leagues.map((l) => (
-              <Link key={l.id} href={`/catalog/leagues/${l.slug || l.id}`} className="no-underline">
+              <Link key={l.id} href={`/catalog/leagues/${(l as any).slug || l.id}`} className="no-underline">
                 <span className="stat-chip text-xs hover:border-white/30 transition-colors">
                   {l.name}
                 </span>
