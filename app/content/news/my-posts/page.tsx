@@ -9,9 +9,10 @@ import { NewsDeleteButton } from "./NewsDeleteButton";
 
 export default async function MyPostsPage() {
   const session = await getServerSession(authOptions);
-  if (!session) redirect("/login");
+  const userId = (session?.user as any)?.id;
+  if (!userId) redirect("/login");
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (user?.role !== "CONTENT_MANAGER" && user?.role !== "ADMIN") redirect("/dashboard");
 
   const myNews = await prisma.news.findMany({
