@@ -14,11 +14,10 @@ export async function saveFantasyTeam(data: {
     const session = await getServerSession(authOptions);
     
     // For now, if no session, we can just return a fake success or require auth
-    if (!session?.user?.id) {
+    const userId = (session?.user as any)?.id;
+    if (!userId) {
       return { success: false, error: "Ви повинні увійти в систему, щоб зберегти команду." };
     }
-
-    const userId = session.user.id;
 
     // Validate budget
     if (data.budget < 0) {
@@ -62,7 +61,8 @@ export async function saveFantasyTeam(data: {
 export async function deleteFantasyTeam(teamId: string) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const userId = (session?.user as any)?.id;
+    if (!userId) {
       return { success: false, error: "Ви повинні увійти в систему" };
     }
 
@@ -70,7 +70,7 @@ export async function deleteFantasyTeam(teamId: string) {
       where: { id: teamId }
     });
 
-    if (!team || team.userId !== session.user.id) {
+    if (!team || team.userId !== userId) {
       return { success: false, error: "Команду не знайдено або у вас немає прав" };
     }
 

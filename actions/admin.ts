@@ -3,13 +3,14 @@
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { UserRole, NewsStatus } from "@prisma/client";
+import { UserRole, NewsStatus, MatchStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
 async function checkAdmin() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return false;
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const userId = (session?.user as any)?.id;
+  if (!userId) return false;
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   return user?.role === "ADMIN";
 }
 
@@ -63,9 +64,10 @@ export async function deleteUser(userId: string) {
 
 export async function deleteNews(newsId: string) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  const userId = (session?.user as any)?.id;
+  if (!userId) return { success: false, error: "Unauthorized" };
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) return { success: false, error: "Forbidden" };
 
   try {
@@ -85,7 +87,7 @@ export async function deleteNews(newsId: string) {
   }
 }
 
-export async function updateMatchScore(matchId: string, homeScore: number, awayScore: number, status: string) {
+export async function updateMatchScore(matchId: string, homeScore: number, awayScore: number, status: MatchStatus) {
   const isAdmin = await checkAdmin();
   if (!isAdmin) return { success: false, error: "Forbidden" };
 

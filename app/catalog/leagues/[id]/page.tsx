@@ -36,23 +36,23 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
     redirect(`/catalog/leagues/${league.slug}${searchString ? `?${searchString}` : ''}`);
   }
 
-  const seasons = league.seasons?.sort((a, b) => b.name.localeCompare(a.name)) ?? [];
+  const seasons = league.seasons?.sort((a: any, b: any) => b.name.localeCompare(a.name)) ?? [];
   const currentSeason = seasonParam 
-    ? seasons.find(s => s.name === seasonParam) 
-    : (seasons.find(s => s.isCurrent) || seasons[0]);
+    ? seasons.find((s: any) => s.name === seasonParam) 
+    : (seasons.find((s: any) => s.isCurrent) || seasons[0]);
     
   if (!currentSeason) notFound();
 
   const standings = currentSeason.standings ?? [];
   const matches = currentSeason.matches ?? [];
   
-  const finishedMatches = matches.filter(m => m.status === 'FINISHED');
-  const scheduledMatches = matches.filter(m => m.status !== 'FINISHED');
+  const finishedMatches = matches.filter((m: any) => m.status === 'FINISHED');
+  const scheduledMatches = matches.filter((m: any) => m.status !== 'FINISHED');
 
   // Compute Home / Away standings from matches
-  const homeStandings = standings.map(st => {
+  const homeStandings = standings.map((st: any) => {
     const s = { ...st, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0 };
-    matches.filter(m => m.homeTeamId === st.teamId && m.status === 'FINISHED').forEach(m => {
+    matches.filter((m: any) => m.homeTeamId === st.teamId && m.status === 'FINISHED').forEach((m: any) => {
       const h = m.homeScore || 0;
       const a = m.awayScore || 0;
       s.played++;
@@ -63,11 +63,11 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
       else { s.lost++; }
     });
     return s;
-  }).sort((a, b) => b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst));
+  }).sort((a: any, b: any) => b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst));
 
-  const awayStandings = standings.map(st => {
+  const awayStandings = standings.map((st: any) => {
     const s = { ...st, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0 };
-    matches.filter(m => m.awayTeamId === st.teamId && m.status === 'FINISHED').forEach(m => {
+    matches.filter((m: any) => m.awayTeamId === st.teamId && m.status === 'FINISHED').forEach((m: any) => {
       const a = m.awayScore || 0;
       const h = m.homeScore || 0;
       s.played++;
@@ -78,7 +78,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
       else { s.lost++; }
     });
     return s;
-  }).sort((a, b) => b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst));
+  }).sort((a: any, b: any) => b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst));
 
   const displayedStandings = subtab === "home" ? homeStandings : subtab === "away" ? awayStandings : standings;
 
@@ -110,8 +110,8 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
       ];
 
   // Prepare stats
-  const allPlayers = league.teams?.flatMap(t => 
-    t.players?.map(p => ({
+  const allPlayers = league.teams?.flatMap((t: any) => 
+    t.players?.map((p: any) => ({
       ...p,
       team: t,
       currentStats: (p.extendedData as any)?.careerStats?.[0] || { goals: 0, assists: 0, saves: 0, penaltySaves: 0 }
@@ -126,8 +126,8 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
     return 0;
   };
 
-  const currentStatTab = STATS_SUBTABS.some(s => s.id === subtab) ? subtab : "goals";
-  const topPlayers = [...allPlayers].sort((a, b) => getStat(b, currentStatTab) - getStat(a, currentStatTab)).slice(0, 10);
+  const currentStatTab = STATS_SUBTABS.some((s: any) => s.id === subtab) ? subtab : "goals";
+  const topPlayers = [...allPlayers].sort((a: any, b: any) => getStat(b, currentStatTab) - getStat(a, currentStatTab)).slice(0, 10);
 
   const SUBTABS = [
     { id: "overall", label: "Загалом" },
@@ -163,7 +163,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
 
       {/* Tabs */}
       <div className="flex overflow-x-auto scrollbar-hide border-b border-white/10">
-        {TABS.map(t => (
+        {TABS.map((t: any) => (
           <Link
             key={t.id}
             href={`/catalog/leagues/${league.slug || league.id}?tab=${t.id}${seasonParam ? '&season='+seasonParam : ''}`}
@@ -184,7 +184,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
               <div className="glass-card p-6">
                 <h3 className="text-white font-bold mb-4 flex items-center gap-2"><Trophy className="h-5 w-5 text-[#ee2e24]" /> Лідери сезону</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {standings.slice(0, 3).map((st, i) => (
+                  {standings.slice(0, 3).map((st: any, i: number) => (
                     <div key={st.id} className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between">
                       <div>
                         <div className="text-xs text-white/40 font-bold">#{i+1} Місце</div>
@@ -199,7 +199,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
               <div className="glass-card p-6">
                 <h3 className="text-white font-bold mb-4 flex items-center gap-2"><Calendar className="h-5 w-5 text-[#ee2e24]" /> Останні результати</h3>
                 <div className="space-y-2">
-                  {finishedMatches.slice(0, 5).map(m => (
+                  {finishedMatches.slice(0, 5).map((m: any) => (
                     <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5 hover:border-white/10 transition-colors">
                       <div className="flex-1 flex justify-end items-center gap-3">
                         <span className="text-white font-medium text-sm text-right">{m.homeTeam.name}</span>
@@ -230,7 +230,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
               </div>
               <div className="p-4 space-y-2">
                 {finishedMatches.length === 0 && <div className="text-white/40 text-center py-8">Немає зіграних матчів</div>}
-                {finishedMatches.map(m => (
+                {finishedMatches.map((m: any) => (
                   <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-transparent hover:border-white/10 transition-colors">
                     <div className="text-white/30 text-xs w-24">
                       {new Date(m.startTime).toLocaleDateString('uk-UA')}
@@ -260,7 +260,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
               </div>
               <div className="p-4 space-y-2">
                 {scheduledMatches.length === 0 && <div className="text-white/40 text-center py-8">Немає запланованих матчів</div>}
-                {scheduledMatches.map(m => (
+                {scheduledMatches.map((m: any) => (
                   <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-transparent hover:border-white/10 transition-colors">
                     <div className="text-white/30 text-xs w-24">
                       {new Date(m.startTime).toLocaleDateString('uk-UA')}
@@ -312,7 +312,7 @@ export default async function LeagueDetailPage({ params, searchParams }: Props) 
 
               {displayedStandings.length === 0 ? (
                 <div className="p-8 text-center text-white/40">Таблиця формується...</div>
-              ) : displayedStandings.map((row, idx) => {
+              ) : displayedStandings.map((row: any, idx: number) => {
                 const isTop4 = idx < 4;
                 const isRelegation = idx > displayedStandings.length - 4;
                 const accentColor = isTop4 ? "#3b82f6" : isRelegation ? "#ee2e24" : "transparent";

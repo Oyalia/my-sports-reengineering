@@ -12,9 +12,10 @@ export async function createNews(data: {
 }) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+    const userId = (session?.user as any)?.id;
+    if (!userId) return { success: false, error: "Unauthorized" };
 
-    const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+    const user = await prisma.user.findUnique({ where: { id: userId } });
     if (user?.role !== "CONTENT_MANAGER" && user?.role !== "ADMIN") {
       return { success: false, error: "Forbidden" };
     }
@@ -29,7 +30,7 @@ export async function createNews(data: {
         content: data.content,
         sportType: data.sportType ? (data.sportType as SportType) : null,
         status: "PENDING",
-        authorId: session.user.id
+        authorId: userId
       }
     });
 

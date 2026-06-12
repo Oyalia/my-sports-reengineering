@@ -229,7 +229,6 @@ async function _getTeamById(id: string) {
       select: {
         id: true, slug: true, name: true,
         shortName: true,
-        slug: true,
         logo: true,
         country: true,
         city: true,
@@ -241,7 +240,6 @@ async function _getTeamById(id: string) {
         players: {
           select: {
             id: true, slug: true, name: true,
-            slug: true,
             position: true,
             shirtNumber: true,
             nationality: true,

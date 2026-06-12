@@ -8,9 +8,10 @@ import { Header } from "@/components/layout/Header";
 
 export default async function AdminStatsPage() {
   const session = await getServerSession(authOptions);
-  if (!session) redirect("/login");
+  const userId = (session?.user as any)?.id;
+  if (!userId) redirect("/login");
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (user?.role !== "ADMIN") redirect("/dashboard");
 
   return (

@@ -9,9 +9,10 @@ import { MatchRowAdmin } from "./MatchRowAdmin";
 
 export default async function AdminMatchesPage() {
   const session = await getServerSession(authOptions);
-  if (!session) redirect("/login");
+  const userId = (session?.user as any)?.id;
+  if (!userId) redirect("/login");
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (user?.role !== "ADMIN") redirect("/dashboard");
 
   const matches = await prisma.match.findMany({

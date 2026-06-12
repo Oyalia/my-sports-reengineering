@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export default async function PlayersPage() {
-  const result = await getPlayers({ limit: 50 });
+  const result = await getPlayers({ pageSize: 50 });
   const players = result.success ? result.data ?? [] : [];
 
   return (
