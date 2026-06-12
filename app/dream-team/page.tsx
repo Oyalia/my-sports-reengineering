@@ -85,10 +85,10 @@ export default function DreamTeamPage() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row min-h-[calc(100vh-57px)]">
+    <div className="flex flex-col min-h-[calc(100vh-57px)] relative">
       
       {/* Main Pitch Area */}
-      <div className="flex-1 flex flex-col items-center bg-[#001018] border-r border-white/5 relative">
+      <div className="flex-1 flex flex-col items-center bg-[#001018] relative">
         
         {/* Top Header Bar */}
         <div className="w-full px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 bg-white/5 border-b border-white/10 z-10 backdrop-blur-md sticky top-0">
@@ -241,17 +241,17 @@ export default function DreamTeamPage() {
         </div>
       </div>
 
-      {/* Sidebar for Player Selection */}
-      <div className={`w-full lg:w-[400px] xl:w-[450px] shrink-0 bg-[#00141e] flex flex-col border-t lg:border-t-0 border-white/10 transition-all ${
-        activeSlot 
-          ? "fixed inset-0 z-50 lg:relative lg:z-auto h-full lg:h-auto" 
-          : "hidden lg:flex h-[600px] lg:h-auto"
-      }`}>
-        <PlayerSelectorSidebar 
-          activeSlot={activeSlot} 
-          onClose={() => setActiveSlot(null)} 
-        />
-      </div>
+      {/* Modal for Player Selection */}
+      {activeSlot && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-md p-0 sm:p-6 animate-in fade-in duration-200">
+          <div className="w-full h-full sm:h-[85vh] sm:max-h-[800px] sm:max-w-md bg-[#00141e] sm:rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex flex-col">
+            <PlayerSelectorSidebar 
+              activeSlot={activeSlot} 
+              onClose={() => setActiveSlot(null)} 
+            />
+          </div>
+        </div>
+      )}
 
     </div>
   );
