@@ -22,6 +22,7 @@ interface League {
   sportType: string;
   isPinned: boolean;
   _count?: { teams: number; matches: number };
+  slug?: string;
 }
 
 export function SportLeaguesSection({ leagues }: { leagues: League[] }) {

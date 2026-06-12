@@ -18,6 +18,8 @@ export interface FavoriteItem {
   name: string;
   logo?: string;
   teamId?: string; // for players — the parent teamId for URL
+  slug?: string;
+  team?: { slug?: string };
 }
 
 // ─── Favorites Store (localStorage) ─────────────────────────────────────────

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { PlayerAvatar } from "../catalog/PlayerAvatar";
 
 // Helpers to define row sizes based on formation
-const FORMATION_MAP: Record<FormationType, { def: number; mid: number; fwd: number }> = {
+const FORMATION_MAP: Partial<Record<FormationType, { def: number; mid: number; fwd: number }>> = {
   "4-4-2": { def: 4, mid: 4, fwd: 2 },
   "4-3-3": { def: 4, mid: 3, fwd: 3 },
   "3-5-2": { def: 3, mid: 5, fwd: 2 },
@@ -20,7 +20,7 @@ export function DreamTeamPitch({ onSlotClick }: {
 }) {
   const { startingXI, bench, removePlayer, setCaptain, setViceCaptain, captainId, viceCaptainId, formation, sport } = useDreamTeamStore();
 
-  const layout = FORMATION_MAP[formation];
+  const layout = FORMATION_MAP[formation] || { def: 4, mid: 4, fwd: 2 };
 
   const renderSlot = (index: number, positionName: "GOALKEEPER" | "DEFENDER" | "MIDFIELDER" | "FORWARD" | "ANY" | string, label: string, isBench = false) => {
     const player = isBench ? bench[index] : startingXI[index];
