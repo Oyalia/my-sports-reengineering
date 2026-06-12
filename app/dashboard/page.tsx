@@ -22,9 +22,12 @@ export default async function DashboardPage() {
   }
 
   const userName = session.user?.name || "Користувач";
+  const userId = (session.user as any)?.id;
+
+  if (!userId) redirect("/login");
   
   const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: userId },
     select: { 
       role: true,
       fantasyTeams: {
@@ -45,7 +48,7 @@ export default async function DashboardPage() {
   const role = dbUser?.role || "USER";
 
   const stats = await prisma.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: userId },
     select: {
       _count: {
         select: {
@@ -83,7 +86,7 @@ export default async function DashboardPage() {
   if (role === "CONTENT_MANAGER") {
     const news = await prisma.news.groupBy({
       by: ['status'],
-      where: { authorId: session.user.id },
+      where: { authorId: userId },
       _count: true
     });
     news.forEach(n => {
@@ -184,7 +187,7 @@ export default async function DashboardPage() {
                   </div>
                 </div>
               ) : (
-                <UserStatsClient fantasyCount={stats?._count.fantasyTeams || dbUser?.fantasyTeams.length || 0} />
+                <UserStatsClient fantasyCount={stats?.fantasyTeams?.length || dbUser?.fantasyTeams?.length || 0} />
               )}
 
               {/* Role-Specific Panels */}
