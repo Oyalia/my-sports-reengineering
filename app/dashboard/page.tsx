@@ -30,6 +30,7 @@ export default async function DashboardPage() {
     where: { id: userId },
     select: { 
       role: true,
+      tier: true,
       fantasyTeams: {
         orderBy: { createdAt: "desc" },
         include: {
@@ -385,9 +386,15 @@ export default async function DashboardPage() {
                   {role === "USER" && (
                     <div className="flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-[#f59e0b]/20 to-transparent border border-[#f59e0b]/20">
                       <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">Підписка</span>
-                      <span className="text-xs font-black text-[#f59e0b] uppercase tracking-wider flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-[#f59e0b]" /> Premium
-                      </span>
+                      {dbUser?.tier === "PREMIUM" ? (
+                        <span className="text-xs font-black text-[#f59e0b] uppercase tracking-wider flex items-center gap-1">
+                          <Star className="w-3 h-3 fill-[#f59e0b]" /> Premium
+                        </span>
+                      ) : (
+                        <span className="text-xs font-black text-white/60 uppercase tracking-wider flex items-center gap-1">
+                          Звичайна
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
