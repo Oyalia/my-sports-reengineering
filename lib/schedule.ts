@@ -13,6 +13,7 @@ export type ScheduleMatch = {
   homeScore: number | null;
   awayScore: number | null;
   minute: number | null;
+  slug: string | null;
   homeTeam: { id: string; name: string; shortName: string | null; logo: string | null };
   awayTeam: { id: string; name: string; shortName: string | null; logo: string | null };
   league:   { id: string; name: string; country: string; countryCode: string | null };

@@ -67,7 +67,7 @@ async function syncLeague(leagueDef: { id: number; dbName: string }) {
     console.log(`❌ Ліга "${dbName}" не знайдена в БД. Створюємо нову!`);
     
     // Визначаємо тип спорту за назвою
-    let sType = SportType.FOOTBALL;
+    let sType: import("@prisma/client").SportType = SportType.FOOTBALL;
     if (dbName === "NBA") sType = SportType.BASKETBALL;
     if (dbName === "NHL") sType = SportType.HOCKEY;
 
