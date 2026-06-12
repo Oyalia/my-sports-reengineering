@@ -1034,7 +1034,7 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
 
   useEffect(() => {
     // Only connect if the match is live or scheduled
-    if (match.status !== "FINISHED") {
+    if (match && match.status !== "FINISHED") {
       const socket = getSocket();
       socket.connect();
       
@@ -1042,6 +1042,7 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
       
       socket.on('live-event', (event: any) => {
         setMatch((prev: any) => {
+          if (!prev) return prev;
           const newMatch = { ...prev };
           if (!newMatch.events) newMatch.events = [];
           
@@ -1071,19 +1072,19 @@ export function MatchDetailClient({ matchId }: { matchId: string }) {
       });
 
       socket.on('time-update', (data: { matchId: string, minute: number }) => {
-        if (data.matchId === match.id) {
-          setMatch((prev: any) => ({ ...prev, minute: data.minute }));
+        if (match && data.matchId === match.id) {
+          setMatch((prev: any) => prev ? ({ ...prev, minute: data.minute }) : prev);
         }
       });
 
       socket.on('match-finished', (data: { matchId: string }) => {
-        if (data.matchId === match.id) {
-          setMatch((prev: any) => ({ ...prev, status: 'FINISHED', minute: 90 }));
+        if (match && data.matchId === match.id) {
+          setMatch((prev: any) => prev ? ({ ...prev, status: 'FINISHED', minute: 90 }) : prev);
         }
       });
       
       return () => {
-        socket.emit('leave-match', match.id);
+        if (match) socket.emit('leave-match', match.id);
         socket.off('live-event');
         socket.off('time-update');
         socket.off('match-finished');

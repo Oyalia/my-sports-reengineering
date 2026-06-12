@@ -16,8 +16,9 @@ export default async function PricingPage() {
   let liqpayData = "";
   let liqpaySignature = "";
 
-  if (session?.user?.id) {
-    const orderId = `sub_${session.user.id}_${Date.now()}`;
+  const userId = (session?.user as any)?.id;
+  if (userId) {
+    const orderId = `sub_${userId}_${Date.now()}`;
     const liqpay = generateLiqPayDataAndSignature(orderId, 299, "MySports Pro Premium Subscription");
     liqpayData = liqpay.data;
     liqpaySignature = liqpay.signature;
