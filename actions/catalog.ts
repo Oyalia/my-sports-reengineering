@@ -349,13 +349,13 @@ async function _getPlayers(params?: {
     if (search) {
       where.name = { contains: search, mode: "insensitive" };
     }
-    // if (sportType) {
-    //   where.team = {
-    //     leagues: {
-    //       some: { sportType }
-    //     }
-    //   };
-    // }
+    if (sportType) {
+      where.team = {
+        leagues: {
+          some: { sportType }
+        }
+      };
+    }
 
     const [players, totalCount] = await prisma.$transaction([
       prisma.player.findMany({
@@ -394,7 +394,7 @@ async function _getPlayers(params?: {
 }
 
 export async function getPlayers(params?: { teamId?: string; position?: PlayerPosition; sportType?: SportType; search?: string; page?: number; pageSize?: number; }) {
-  const key = `all-players-v34-${JSON.stringify(params || {})}`;
+  const key = `all-players-v35-${JSON.stringify(params || {})}`;
   const cachedGetPlayers = unstable_cache(async () => _getPlayers(params), [key], { revalidate: 300 });
   return cachedGetPlayers();
 }

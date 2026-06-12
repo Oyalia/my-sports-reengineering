@@ -29,7 +29,7 @@ export function DreamTeamPitch({ onSlotClick }: {
       <button 
         key={isBench ? `bench-${index}` : `start-${index}`} 
         type="button"
-        className="relative flex flex-col items-center justify-center cursor-pointer group outline-none focus:ring-2 focus:ring-purple-500 rounded-xl p-2"
+        className="relative flex flex-col items-center justify-center cursor-pointer group outline-none focus:ring-2 focus:ring-purple-500 rounded-xl"
         onClick={() => {
           if (!player) onSlotClick(index, positionName, isBench ? "bench" : "starting");
         }}
