@@ -1,1 +1,0 @@
-fetch('https://www.flashscore.ua/team/inter/Iw7eKK25/squad/').then(r=>r.text()).then(t=>{ console.log(t.length); const img = t.match(/https:\/\/res.cloudinary.com\/[a-zA-Z0-9\/_\.-]+/g); console.log(img ? img.slice(0, 5) : 'no img'); console.log(t.substring(t.indexOf('window.environment ='), t.indexOf('window.environment =')+200)); })
