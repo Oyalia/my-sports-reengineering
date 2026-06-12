@@ -8,7 +8,7 @@ export const metadata = {
 export default async function TierListsPage() {
   const [leaguesResult, teamsResult] = await Promise.all([
     getLeagues(), // fetch all leagues
-    getTeams({ limit: 40 }) // initial teams
+    getTeams({ pageSize: 40 }) // initial teams
   ]);
 
   const leagues = leaguesResult.success ? leaguesResult.data ?? [] : [];

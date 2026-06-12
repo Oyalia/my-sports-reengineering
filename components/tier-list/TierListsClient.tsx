@@ -38,7 +38,7 @@ export function TierListsClient({ initialLeagues, initialTeams }: TierListsClien
         setTeams(initialTeams);
         return;
       }
-      const res = await getTeams({ search: debouncedSearch, limit: 30 });
+      const res = await getTeams({ search: debouncedSearch, pageSize: 30 });
       if (res.success && res.data) {
         setTeams(res.data);
       }
