@@ -1,0 +1,50 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { Header } from "@/components/layout/Header";
+import { Paywall } from "@/components/premium/Paywall";
+import { Award } from "lucide-react";
+import "@/app/catalog/catalog.css";
+
+export default async function BallonDorLayout({ children }: { children: React.ReactNode }) {
+  const session = await getServerSession(authOptions);
+  
+  let hasAccess = false;
+  
+  const userId = (session?.user as any)?.id;
+  if (userId) {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { tier: true, role: true }
+    });
+    if (dbUser && (dbUser.tier === "PREMIUM" || (dbUser.role as string) === "ADMIN" || (dbUser.role as string) === "ANALYST")) {
+      hasAccess = true;
+    }
+  }
+
+  if (!hasAccess) {
+    return (
+      <div className="catalog-bg min-h-screen relative flex flex-col">
+        <Header />
+        <main className="relative z-10 flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-6 py-8">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+              <Award className="w-5 h-5 text-amber-400" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-black text-white uppercase tracking-wide">Голосування</h1>
+              <p className="text-sm font-medium text-white/50">Вибирай найкращих спортсменів</p>
+            </div>
+          </div>
+          <Paywall 
+            title="Доступно тільки з Premium"
+            description="Отримай можливість впливати на результати глобальних голосувань та підтримувати улюблених спортсменів з підпискою MySports Pro."
+            className="mt-12 max-w-3xl mx-auto"
+          />
+        </main>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
