@@ -1,0 +1,219 @@
+{
+  "label": "baseline",
+  "collectedAt": "2026-12-21T19:01:14.003Z",
+  "git": {
+    "commit": "1dc7307",
+    "branch": "main"
+  },
+  "source": {
+    "sourceFiles": 139,
+    "totalLoc": 16787,
+    "totalCodeLoc": 14840,
+    "avgFileLoc": 120.8,
+    "maxFileLoc": 1248,
+    "maxFilePath": "app/matches/[id]/MatchDetailClient.tsx",
+    "filesOver300Loc": 10,
+    "filesOver500Loc": 4,
+    "explicitAnyCount": 172,
+    "consoleCallCount": 28,
+    "tsSuppressionCount": 0,
+    "avgCyclomaticComplexity": 10.2,
+    "maxCyclomaticComplexity": 189,
+    "maxComplexityPath": "app/matches/[id]/MatchDetailClient.tsx",
+    "largestFiles": [
+      {
+        "file": "app/matches/[id]/MatchDetailClient.tsx",
+        "loc": 1248,
+        "explicitAny": 43,
+        "complexity": 189
+      },
+      {
+        "file": "app/catalog/teams/[id]/players/[playerId]/page.tsx",
+        "loc": 760,
+        "explicitAny": 14,
+        "complexity": 131
+      },
+      {
+        "file": "app/catalog/teams/[id]/page.tsx",
+        "loc": 549,
+        "explicitAny": 18,
+        "complexity": 70
+      },
+      {
+        "file": "actions/catalog.ts",
+        "loc": 542,
+        "explicitAny": 11,
+        "complexity": 37
+      },
+      {
+        "file": "app/catalog/leagues/[id]/page.tsx",
+        "loc": 437,
+        "explicitAny": 32,
+        "complexity": 68
+      },
+      {
+        "file": "app/dashboard/page.tsx",
+        "loc": 435,
+        "explicitAny": 2,
+        "complexity": 25
+      },
+      {
+        "file": "components/tier-list/TierListBoard.tsx",
+        "loc": 354,
+        "explicitAny": 0,
+        "complexity": 35
+      },
+      {
+        "file": "lib/news-data.ts",
+        "loc": 347,
+        "explicitAny": 0,
+        "complexity": 1
+      },
+      {
+        "file": "components/fantasy/DreamTeamPitch.tsx",
+        "loc": 345,
+        "explicitAny": 1,
+        "complexity": 24
+      },
+      {
+        "file": "components/catalog/CatalogSidebar.tsx",
+        "loc": 328,
+        "explicitAny": 0,
+        "complexity": 19
+      }
+    ],
+    "mostComplexFiles": [
+      {
+        "file": "app/matches/[id]/MatchDetailClient.tsx",
+        "complexity": 189,
+        "loc": 1248
+      },
+      {
+        "file": "app/catalog/teams/[id]/players/[playerId]/page.tsx",
+        "complexity": 131,
+        "loc": 760
+      },
+      {
+        "file": "app/catalog/teams/[id]/page.tsx",
+        "complexity": 70,
+        "loc": 549
+      },
+      {
+        "file": "app/catalog/leagues/[id]/page.tsx",
+        "complexity": 68,
+        "loc": 437
+      },
+      {
+        "file": "components/schedule/ScheduleRow.tsx",
+        "complexity": 39,
+        "loc": 164
+      },
+      {
+        "file": "actions/catalog.ts",
+        "complexity": 37,
+        "loc": 542
+      },
+      {
+        "file": "server.ts",
+        "complexity": 36,
+        "loc": 165
+      },
+      {
+        "file": "components/tier-list/TierListBoard.tsx",
+        "complexity": 35,
+        "loc": 354
+      },
+      {
+        "file": "store/useDreamTeamStore.ts",
+        "complexity": 35,
+        "loc": 184
+      },
+      {
+        "file": "components/global/GlobalSearch.tsx",
+        "complexity": 26,
+        "loc": 204
+      }
+    ]
+  },
+  "eslint": {
+    "eslintErrors": 252,
+    "eslintWarnings": 136,
+    "eslintTotalProblems": 388,
+    "topRules": [
+      {
+        "rule": "@typescript-eslint/no-explicit-any",
+        "count": 204
+      },
+      {
+        "rule": "@typescript-eslint/no-unused-vars",
+        "count": 107
+      },
+      {
+        "rule": "@next/next/no-img-element",
+        "count": 25
+      },
+      {
+        "rule": "react/no-unescaped-entities",
+        "count": 13
+      },
+      {
+        "rule": "react-hooks/set-state-in-effect",
+        "count": 10
+      },
+      {
+        "rule": "@typescript-eslint/no-require-imports",
+        "count": 10
+      },
+      {
+        "rule": "prefer-const",
+        "count": 9
+      },
+      {
+        "rule": "react-hooks/purity",
+        "count": 3
+      },
+      {
+        "rule": "react-hooks/exhaustive-deps",
+        "count": 3
+      },
+      {
+        "rule": "react-hooks/immutability",
+        "count": 2
+      }
+    ]
+  },
+  "typecheck": {
+    "typecheckPassed": true,
+    "typecheckErrors": 0
+  },
+  "tests": {
+    "testSuitesTotal": 6,
+    "testSuitesPassed": 3,
+    "testSuitesFailed": 3,
+    "testsTotal": 33,
+    "testsPassed": 33,
+    "testsFailed": 0,
+    "coverage": {
+      "statements": 94.48,
+      "branches": 25,
+      "functions": 60,
+      "lines": 94.48
+    }
+  },
+  "architecture": {
+    "hasDomainLayer": false,
+    "hasServiceLayer": false,
+    "hasRbacGuards": false,
+    "hasEnvValidation": false,
+    "hasStructuredLogger": false,
+    "hasNextAuthTypes": false,
+    "hasRealtimeModule": false,
+    "hasErrorBoundary": false,
+    "hasNotFoundPage": false,
+    "hasSecurityHeaders": false,
+    "hasStrictCiLintGate": false,
+    "hasDuplicatePrismaJs": true,
+    "hasDuplicateJestConfig": true,
+    "adrCount": 0
+  }
+}
