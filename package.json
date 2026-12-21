@@ -7,9 +7,12 @@
     "build": "next build",
     "start": "NODE_ENV=production tsx server.ts",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit --incremental false",
     "test": "jest --config jest.config.mjs",
     "test:coverage": "jest --config jest.config.mjs --coverage",
     "test:watch": "jest --config jest.config.mjs --watch",
+    "metrics": "node scripts/collect-metrics.mjs",
+    "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -73,39 +76,5 @@
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
-  },
-  "jest": {
-    "preset": "ts-jest",
-    "testEnvironment": "node",
-    "testMatch": [
-      "**/__tests__/**/*.test.ts",
-      "**/*.test.ts"
-    ],
-    "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/$1"
-    },
-    "collectCoverageFrom": [
-      "lib/**/*.ts",
-      "actions/**/*.ts",
-      "__tests__/**/*.ts",
-      "!**/*.d.ts",
-      "!**/node_modules/**"
-    ],
-    "coverageReporters": [
-      "text",
-      "text-summary",
-      "html",
-      "cobertura"
-    ],
-    "transform": {
-      "^.+\\.tsx?$": [
-        "ts-jest",
-        {
-          "tsconfig": {
-            "jsx": "react"
-          }
-        }
-      ]
-    }
   }
 }
