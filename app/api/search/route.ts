@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { searchApiQuerySchema } from "@/lib/validations/catalog";
+import { createLogger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
+
+const log = createLogger("api-search");
+const MAX_SEARCH_TERMS = 5;
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const query = searchParams.get("q")?.trim();
+    const rawQuery = searchParams.get("q") ?? "";
+    const parsed = searchApiQuerySchema.safeParse({ q: rawQuery });
 
-    if (!query || query.length < 1) {
+    if (!parsed.success) {
       return NextResponse.json({ results: [] });
     }
 
-    // Basic fuzzy logic: split by spaces and construct a "contains" for each term
-    const terms = query.split(/\s+/).filter(Boolean);
+    const query = parsed.data.q;
+    const terms = query.split(/\s+/).filter(Boolean).slice(0, MAX_SEARCH_TERMS);
 
-    // Build conditions for teams
     const teamConditions = terms.map((term) => ({
       OR: [
         { name: { contains: term, mode: "insensitive" as const } },
@@ -23,12 +28,10 @@ export async function GET(req: NextRequest) {
       ],
     }));
 
-    // Build conditions for players
     const playerConditions = terms.map((term) => ({
       name: { contains: term, mode: "insensitive" as const },
     }));
 
-    // Query databases in parallel
     const [teams, players] = await Promise.all([
       prisma.team.findMany({
         where: { AND: teamConditions },
@@ -50,18 +53,15 @@ export async function GET(req: NextRequest) {
           image: true,
           position: true,
           nationality: true,
-          team: {
-            select: { id: true, name: true, logo: true },
-          },
+          team: { select: { id: true, name: true, logo: true } },
         },
       }),
     ]);
 
-    // Format the results into a unified global search response
     const results = [
       ...teams.map((t) => ({
         id: t.id,
-        type: "team",
+        type: "team" as const,
         title: t.name,
         subtitle: t.country ?? "Команда",
         image: t.logo,
@@ -69,7 +69,7 @@ export async function GET(req: NextRequest) {
       })),
       ...players.map((p) => ({
         id: p.id,
-        type: "player",
+        type: "player" as const,
         title: p.name,
         subtitle: p.team?.name ? `${p.position} · ${p.team.name}` : p.position,
         image: p.image ?? p.team?.logo,
@@ -77,17 +77,16 @@ export async function GET(req: NextRequest) {
       })),
     ];
 
-    // Simple manual sort to prioritize exact matches or closer matches if needed
-    // (Optional: implement Levenshtein or just return as is since we matched all terms)
+    const normalizedQuery = query.toLowerCase();
     results.sort((a, b) => {
-      const aExact = a.title.toLowerCase().startsWith(query.toLowerCase()) ? -1 : 1;
-      const bExact = b.title.toLowerCase().startsWith(query.toLowerCase()) ? -1 : 1;
-      return aExact - bExact;
+      const aStarts = a.title.toLowerCase().startsWith(normalizedQuery) ? -1 : 1;
+      const bStarts = b.title.toLowerCase().startsWith(normalizedQuery) ? -1 : 1;
+      return aStarts - bStarts;
     });
 
     return NextResponse.json({ results: results.slice(0, 15) });
   } catch (error) {
-    console.error("[API /search] Error:", error);
+    log.error("Global search failed", { error });
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

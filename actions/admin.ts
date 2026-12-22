@@ -46,6 +46,10 @@ export async function updateUserRole(userId: string, role: UserRole) {
     return { success: false as const, error: "Невалідні параметри ролі" };
   }
 
+  if (parsed.data.userId === auth.user.id && parsed.data.role !== "ADMIN") {
+    return { success: false as const, error: "Не можна понизити власну роль адміністратора" };
+  }
+
   try {
     await prisma.user.update({
       where: { id: parsed.data.userId },
@@ -66,6 +70,10 @@ export async function deleteUser(userId: string) {
   const parsed = entityIdSchema.safeParse(userId);
   if (!parsed.success) {
     return { success: false as const, error: "Невалідний ідентифікатор користувача" };
+  }
+
+  if (parsed.data === auth.user.id) {
+    return { success: false as const, error: "Не можна видалити власний обліковий запис" };
   }
 
   try {
