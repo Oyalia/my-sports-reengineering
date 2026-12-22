@@ -2,7 +2,11 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth/guards";
-import { validateFantasyRoster } from "@/lib/domain/fantasy";
+import {
+  calculateRemainingBudget,
+  computePlayerFantasyPrice,
+  validateFantasyRoster,
+} from "@/lib/domain/fantasy";
 import {
   deleteFantasyTeamSchema,
   saveFantasyTeamSchema,
@@ -35,13 +39,33 @@ export async function saveFantasyTeam(data: SaveFantasyTeamInput) {
   }
 
   try {
+    const playerIds = parsed.data.players.map((p) => p.playerId);
+    const dbPlayers = await prisma.player.findMany({
+      where: { id: { in: playerIds } },
+      select: { id: true, marketValue: true },
+    });
+
+    if (dbPlayers.length !== playerIds.length) {
+      return {
+        success: false as const,
+        error: "Один або декілька обраних гравців не знайдені у базі даних.",
+      };
+    }
+
+    // Recompute remaining budget server-side instead of trusting client-provided budget
+    const prices = dbPlayers.map((p) => computePlayerFantasyPrice(p.marketValue));
+    const verifiedBudget = calculateRemainingBudget(prices);
+    if (verifiedBudget < 0) {
+      return { success: false as const, error: "Перевищено ліміт бюджету!" };
+    }
+
     await prisma.$transaction(async (tx) => {
       const newTeam = await tx.fantasyTeam.create({
         data: {
           userId: auth.user.id,
           name: parsed.data.name,
           formation: parsed.data.formation,
-          budget: parsed.data.budget,
+          budget: verifiedBudget,
         },
       });
 
