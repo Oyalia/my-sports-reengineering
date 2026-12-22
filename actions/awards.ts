@@ -1,40 +1,44 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { SportType, PlayerPosition } from "@prisma/client";
+import { PlayerPosition, Prisma, SportType } from "@prisma/client";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("awards-action");
 
 export async function getAwardCandidates(sport: SportType, category: string) {
   try {
-    let where: any = { team: { leagues: { some: { sportType: sport } } } };
-    
-    // Adjust logic based on category
+    const where: Prisma.PlayerWhereInput = {
+      team: { leagues: { some: { sportType: sport } } },
+    };
+
     if (category === "BEST_GOALKEEPER") {
       where.position = PlayerPosition.GOALKEEPER;
     } else if (category === "BEST_DEFENDER") {
       where.position = PlayerPosition.DEFENDER;
     } else if (category === "ROOKIE") {
-      // Find players younger than 21
       const twentyOneYearsAgo = new Date();
       twentyOneYearsAgo.setFullYear(twentyOneYearsAgo.getFullYear() - 21);
-      where.dateOfBirth = { gte: twentyOneYearsAgo };
+      // Fixed legacy bug: Player schema field is `birthDate`, not `dateOfBirth`
+      where.birthDate = { gte: twentyOneYearsAgo };
     }
 
     const players = await prisma.player.findMany({
       where,
       take: 6,
-      orderBy: { marketValue: "desc" }, // Highest market value usually correlates to best players
+      orderBy: { marketValue: "desc" },
       select: {
         id: true,
         name: true,
         image: true,
         position: true,
         team: { select: { name: true, logo: true } },
-      }
+      },
     });
 
-    return { success: true, data: players };
+    return { success: true as const, data: players };
   } catch (error) {
-    console.error("Error fetching award candidates:", error);
-    return { success: false, error: "Failed to fetch candidates" };
+    log.error("Error fetching award candidates", { error, sport, category });
+    return { success: false as const, error: "Failed to fetch candidates" };
   }
 }
