@@ -1,12 +1,20 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
-import { Trophy, Shield, Star, Award, ChevronRight, Activity, Sparkles, CheckCircle2, User, Save, Check } from "lucide-react";
+import { useState, useEffect, useTransition, type ComponentType } from "react";
+import { Trophy, Shield, Star, Activity, CheckCircle2, User, Save } from "lucide-react";
 import { SportType } from "@prisma/client";
 import { SportIcon } from "@/components/catalog/SportIcon";
 import { getAwardCandidates } from "@/actions/awards";
 import { SportImage } from "@/components/catalog/SportImage";
 import { useSavedVotesStore } from "@/store/useSavedVotesStore";
+
+interface AwardCandidate {
+  id: string;
+  name: string;
+  image: string | null;
+  position: string;
+  team: { name: string; logo: string | null } | null;
+}
 
 const SPORTS = [
   { id: "FOOTBALL", label: "Футбол" },
@@ -15,7 +23,7 @@ const SPORTS = [
   { id: "TENNIS", label: "Теніс" },
 ];
 
-const CATEGORIES: Record<string, { id: string, label: string, icon: any }[]> = {
+const CATEGORIES: Record<string, { id: string; label: string; icon: ComponentType<{ className?: string }> }[]> = {
   FOOTBALL: [
     { id: "MVP", label: "Золотий М'яч (MVP)", icon: Trophy },
     { id: "BEST_GOALKEEPER", label: "Найкращий Воротар", icon: Shield },
@@ -42,7 +50,7 @@ const CATEGORIES: Record<string, { id: string, label: string, icon: any }[]> = {
 export default function BallonDorClient() {
   const [sport, setSport] = useState<SportType>("FOOTBALL");
   const [category, setCategory] = useState<string>("MVP");
-  const [candidates, setCandidates] = useState<any[]>([]);
+  const [candidates, setCandidates] = useState<AwardCandidate[]>([]);
   const [votes, setVotes] = useState<Record<string, number>>({});
   const [votedFor, setVotedFor] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -50,22 +58,21 @@ export default function BallonDorClient() {
 
   const saveVote = useSavedVotesStore((state) => state.saveVote);
 
-  useEffect(() => {
-    // Reset category when sport changes
-    const defaultCat = CATEGORIES[sport]?.[0]?.id || "MVP";
+  const handleSelectSport = (nextSport: SportType) => {
+    setSport(nextSport);
+    const defaultCat = CATEGORIES[nextSport]?.[0]?.id || "MVP";
     setCategory(defaultCat);
     setVotedFor(null);
-  }, [sport]);
+  };
 
   useEffect(() => {
     startTransition(async () => {
       const res = await getAwardCandidates(sport, category);
       if (res.success && res.data) {
         setCandidates(res.data);
-        
-        // Generate random fake votes for realistic look
+
         const newVotes: Record<string, number> = {};
-        res.data.forEach((c: any) => {
+        res.data.forEach((c) => {
           newVotes[c.id] = Math.floor(Math.random() * 50000) + 5000;
         });
         setVotes(newVotes);
@@ -145,7 +152,7 @@ export default function BallonDorClient() {
           {SPORTS.map(s => (
             <button
               key={s.id}
-              onClick={() => setSport(s.id as SportType)}
+              onClick={() => handleSelectSport(s.id as SportType)}
               className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold transition-all ${
                 sport === s.id
                   ? "bg-gradient-to-r from-yellow-600 to-yellow-500 text-black shadow-lg shadow-yellow-500/20"
@@ -233,9 +240,10 @@ export default function BallonDorClient() {
                           className="absolute bottom-0 w-full h-[95%] object-contain object-bottom transition-transform duration-500 group-hover:scale-105 z-0"
                           fallback={
                             <div className="absolute inset-0 flex items-center justify-center bg-[#0d1117]">
-                              <img 
-                                src={`https://api.dicebear.com/9.x/shapes/svg?seed=${candidate.id}&backgroundColor=0d1117,111827&shape1Color=3b82f6,10b981,f59e0b,ee2e24`} 
-                                className="absolute inset-0 w-full h-full opacity-60 mix-blend-screen object-cover" 
+                              <SportImage
+                                src={`https://api.dicebear.com/9.x/shapes/svg?seed=${candidate.id}&backgroundColor=0d1117,111827&shape1Color=3b82f6,10b981,f59e0b,ee2e24`}
+                                alt={candidate.name}
+                                className="absolute inset-0 w-full h-full opacity-60 mix-blend-screen object-cover"
                               />
                               <User className="relative z-10 w-1/2 h-1/2 text-white/70 drop-shadow-lg" />
                             </div>

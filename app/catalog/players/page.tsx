@@ -1,9 +1,10 @@
 import { getPlayers } from "@/actions/catalog";
 import Link from "next/link";
-import { UserCircle2, MapPin, Flag, ChevronRight, Users } from "lucide-react";
+import { UserCircle2, ChevronRight, Users } from "lucide-react";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
+import { SportImage } from "@/components/catalog/SportImage";
 
 export const metadata = {
   title: "Гравці | Спортивний каталог",
@@ -36,7 +37,7 @@ export default async function PlayersPage() {
       {players.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {players.map((player) => (
-            <PlayerCard key={player.id} player={player as any} />
+            <PlayerCard key={player.id} player={player} />
           ))}
         </div>
       ) : (
@@ -52,14 +53,14 @@ function PlayerCard({
 }: {
   player: {
     id: string;
-    teamId: string;
+    teamId: string | null;
     name: string;
     position?: string | null;
     nationality?: string | null;
-    jerseyNumber?: number | null;
+    shirtNumber?: number | null;
     image?: string | null;
     slug?: string | null;
-    team?: { name: string; logo?: string | null; slug?: string | null };
+    team?: { name: string; logo?: string | null; slug?: string | null } | null;
   };
 }) {
   return (
@@ -79,9 +80,9 @@ function PlayerCard({
               iconClassName="w-8 h-8"
             />
           </div>
-          {player.jerseyNumber !== null && player.jerseyNumber !== undefined && (
+          {player.shirtNumber !== null && player.shirtNumber !== undefined && (
             <span className="text-sm font-bold text-white/40 pt-1">
-              #{player.jerseyNumber}
+              #{player.shirtNumber}
             </span>
           )}
         </div>
@@ -106,7 +107,7 @@ function PlayerCard({
           {player.team && (
             <div className="flex items-center gap-1.5 mt-1.5 text-xs text-white/30">
               {player.team.logo ? (
-                <img src={player.team.logo} alt={player.team.name} className="w-3.5 h-3.5 object-contain opacity-70" />
+                <SportImage src={player.team.logo} alt={player.team.name} className="w-3.5 h-3.5 object-contain opacity-70" />
               ) : (
                 <Users className="h-3 w-3 flex-shrink-0" />
               )}

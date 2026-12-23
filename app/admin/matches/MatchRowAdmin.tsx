@@ -4,7 +4,21 @@ import { useState } from "react";
 import { updateMatchScore, deleteMatch } from "@/actions/admin";
 import { toast } from "sonner";
 
-export function MatchRowAdmin({ match }: { match: any }) {
+import type { MatchStatus, SportType } from "@prisma/client";
+
+interface AdminMatchRowItem {
+  id: string;
+  startTime: Date | string;
+  status: MatchStatus;
+  homeScore: number | null;
+  awayScore: number | null;
+  sportType: SportType;
+  homeTeam: { name: string };
+  awayTeam: { name: string };
+  league: { name: string };
+}
+
+export function MatchRowAdmin({ match }: { match: AdminMatchRowItem }) {
   const [isEditing, setIsEditing] = useState(false);
   const [homeScore, setHomeScore] = useState(match.homeScore ?? 0);
   const [awayScore, setAwayScore] = useState(match.awayScore ?? 0);
@@ -42,7 +56,7 @@ export function MatchRowAdmin({ match }: { match: any }) {
           <p className="text-[10px] text-white/50 font-bold uppercase">{new Date(match.startTime).toLocaleDateString()}</p>
           {isEditing ? (
             <select 
-              value={status} onChange={e => setStatus(e.target.value)}
+              value={status} onChange={e => setStatus(e.target.value as MatchStatus)}
               className="mt-1 text-xs bg-black/50 text-[#ee2e24] font-black border border-white/10 rounded px-1 py-0.5 outline-none"
             >
               <option value="SCHEDULED">SCHEDULED</option>

@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useDreamTeamStore } from "@/store/useDreamTeamStore";
+import {
+  useDreamTeamStore,
+  type FormationType,
+  type SportType as DreamTeamSport,
+} from "@/store/useDreamTeamStore";
 import Link from "next/link";
-import { List } from "lucide-react";
+import { List, Save, RefreshCcw } from "lucide-react";
 import { DreamTeamPitch } from "@/components/fantasy/DreamTeamPitch";
 import { saveFantasyTeam } from "@/actions/fantasy";
 import { PlayerSelectorSidebar } from "@/components/fantasy/PlayerSelectorSidebar";
-import { Save, RefreshCcw, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function DreamTeamPage() {
@@ -43,30 +46,34 @@ export default function DreamTeamPage() {
 
     setIsSaving(true);
     
-    const startingPlayers = startingXI.map((p, index) => {
-      if (!p) return null;
-      return {
-        playerId: p.id,
-        positionIndex: index,
-        isCaptain: useDreamTeamStore.getState().captainId === p.id,
-        isViceCaptain: useDreamTeamStore.getState().viceCaptainId === p.id,
-        isBench: false,
-      };
-    }).filter(Boolean);
+    const startingPlayers = startingXI
+      .map((p, index) => {
+        if (!p) return null;
+        return {
+          playerId: p.id,
+          positionIndex: index,
+          isCaptain: useDreamTeamStore.getState().captainId === p.id,
+          isViceCaptain: useDreamTeamStore.getState().viceCaptainId === p.id,
+          isBench: false,
+        };
+      })
+      .filter((p): p is NonNullable<typeof p> => p !== null);
 
-    const benchPlayers = bench.map((p, index) => {
-      if (!p) return null;
-      const startIndex = sport === "BASKETBALL" ? 5 : sport === "HOCKEY" ? 6 : sport === "TENNIS" ? 4 : 11;
-      return {
-        playerId: p.id,
-        positionIndex: startIndex + index,
-        isCaptain: false,
-        isViceCaptain: false,
-        isBench: true,
-      };
-    }).filter(Boolean);
+    const benchPlayers = bench
+      .map((p, index) => {
+        if (!p) return null;
+        const startIndex = sport === "BASKETBALL" ? 5 : sport === "HOCKEY" ? 6 : sport === "TENNIS" ? 4 : 11;
+        return {
+          playerId: p.id,
+          positionIndex: startIndex + index,
+          isCaptain: false,
+          isViceCaptain: false,
+          isBench: true,
+        };
+      })
+      .filter((p): p is NonNullable<typeof p> => p !== null);
 
-    const players = [...startingPlayers, ...benchPlayers] as any[];
+    const players = [...startingPlayers, ...benchPlayers];
 
     const res = await saveFantasyTeam({
       name: teamName,
@@ -104,7 +111,7 @@ export default function DreamTeamPage() {
               <span className="ml-2">Вид спорту:</span>
               <select 
                 value={sport}
-                onChange={(e) => setSport(e.target.value as any)}
+                onChange={(e) => setSport(e.target.value as DreamTeamSport)}
                 className="bg-black/50 border border-white/10 rounded px-2 py-1 outline-none focus:border-purple-500"
               >
                 <option value="FOOTBALL">Футбол</option>
@@ -115,7 +122,7 @@ export default function DreamTeamPage() {
               <span className="ml-2">Схема:</span>
               <select 
                 value={formation}
-                onChange={(e) => setFormation(e.target.value as any)}
+                onChange={(e) => setFormation(e.target.value as FormationType)}
                 className="bg-black/50 border border-white/10 rounded px-2 py-1 outline-none focus:border-purple-500"
               >
                 {sport === "FOOTBALL" && (

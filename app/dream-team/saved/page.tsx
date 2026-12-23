@@ -9,7 +9,7 @@ import { DeleteTeamButton } from "@/components/fantasy/DeleteTeamButton";
 export default async function SavedTeamsPage() {
   const session = await getServerSession(authOptions);
 
-  const userId = (session?.user as any)?.id;
+  const userId = session?.user?.id;
   if (!userId) {
     redirect("/auth/signin");
   }

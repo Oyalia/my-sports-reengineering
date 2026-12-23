@@ -1,3 +1,4 @@
+import { SportType } from "@prisma/client";
 import { getLeagues } from "@/actions/catalog";
 import { Trophy, Globe2, Pin, ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -35,7 +36,12 @@ interface PageProps {
 export default async function LeaguesPage({ searchParams }: PageProps) {
   const { sport, name } = await searchParams;
 
-  const result = await getLeagues(sport ? { sportType: sport as any } : undefined);
+  const validSport =
+    sport && Object.values(SportType).includes(sport as SportType)
+      ? (sport as SportType)
+      : undefined;
+
+  const result = await getLeagues(validSport ? { sportType: validSport } : undefined);
   let leagues = result.success ? result.data ?? [] : [];
 
   // Filter by name if provided
@@ -45,7 +51,6 @@ export default async function LeaguesPage({ searchParams }: PageProps) {
   }
 
   const pinnedLeagues = leagues.filter((l) => l.isPinned);
-  const otherLeagues  = leagues.filter((l) => !l.isPinned);
 
   // Group all leagues by sport
   const bySport: Record<string, typeof leagues> = {};

@@ -9,7 +9,7 @@ import { UserRoleSelect, DeleteUserButton } from "./UserActions";
 
 export default async function AdminUsersPage() {
   const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
+  const userId = session?.user?.id;
   if (!userId) redirect("/login");
 
   const user = await prisma.user.findUnique({ where: { id: userId } });

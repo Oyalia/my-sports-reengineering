@@ -3,7 +3,17 @@ import { Check, Star, Zap, Shield, Crown } from "lucide-react";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { buildSubscriptionOrderId, PREMIUM_SUBSCRIPTION_PRICE_UAH } from "@/lib/domain/subscription";
 import { generateLiqPayDataAndSignature } from "@/lib/liqpay";
+
+function createCheckoutPayload(userId: string) {
+  const orderId = buildSubscriptionOrderId(userId);
+  return generateLiqPayDataAndSignature(
+    orderId,
+    PREMIUM_SUBSCRIPTION_PRICE_UAH,
+    "MySports Pro Premium Subscription"
+  );
+}
 import "@/app/catalog/catalog.css";
 
 export const metadata = {
@@ -16,10 +26,9 @@ export default async function PricingPage() {
   let liqpayData = "";
   let liqpaySignature = "";
 
-  const userId = (session?.user as any)?.id;
+  const userId = session?.user?.id;
   if (userId) {
-    const orderId = `sub_${userId}_${Date.now()}`;
-    const liqpay = generateLiqPayDataAndSignature(orderId, 299, "MySports Pro Premium Subscription");
+    const liqpay = createCheckoutPayload(userId);
     liqpayData = liqpay.data;
     liqpaySignature = liqpay.signature;
   }

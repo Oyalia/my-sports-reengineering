@@ -15,7 +15,7 @@ export default async function InteractiveDashboardPage() {
   
   let hasAccess = false;
   
-  const userId = (session?.user as any)?.id;
+  const userId = session?.user?.id;
   if (userId) {
     const dbUser = await prisma.user.findUnique({
       where: { id: userId },

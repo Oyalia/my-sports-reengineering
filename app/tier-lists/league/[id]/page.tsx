@@ -17,7 +17,7 @@ export default async function LeagueTierListPage({ params }: Props) {
   const league = result.data;
   const teams = league.teams ?? [];
 
-  const initialItems = teams.map((t: any) => ({
+  const initialItems = teams.map((t) => ({
     id: t.id,
     name: t.name,
     image: t.logo,
