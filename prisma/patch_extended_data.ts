@@ -3,12 +3,31 @@
  * Fixes transfers so the MOST RECENT entry always shows arrival at the player's
  * current team. Adds richer injury history spread across 2018-2025.
  */
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, type Prisma } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+
+interface InjuryRecord {
+  type: string;
+  severity: string;
+  severityColor: string;
+  durationDays: number;
+  date: string;
+  status: string;
+}
+
+interface TransferRecord {
+  season: string;
+  date: string;
+  from: string;
+  to: string;
+  fee: string;
+  type: string;
+}
 
 const prisma = new PrismaClient({
   adapter: process.env.DATABASE_URL
-    ? (new PrismaPg(new (require("pg").Pool)({ connectionString: process.env.DATABASE_URL })) as any)
+    ? new PrismaPg(new Pool({ connectionString: process.env.DATABASE_URL }))
     : undefined,
 });
 
@@ -42,10 +61,10 @@ const SEVERITY_COLOR: Record<string, string> = {
  * Generate realistic injury history spread across 2018-2025.
  * Each player gets 2-6 injuries, one per ~season, no duplicates in same year.
  */
-function genInjuries(): any[] {
+function genInjuries(): InjuryRecord[] {
   const count = r(2, 6);
   const usedYears = new Set<number>();
-  const injuries: any[] = [];
+  const injuries: InjuryRecord[] = [];
 
   for (let i = 0; i < count; i++) {
     const inj = INJURY_TYPES[r(0, INJURY_TYPES.length - 1)];
@@ -99,7 +118,7 @@ const CLUB_POOL = [
  * - Each step moves forward in time
  * - The FINAL (most recent) entry is always: from: <prev club>, to: <currentTeam>
  */
-function genTransfers(currentTeam: string): any[] {
+function genTransfers(currentTeam: string): TransferRecord[] {
   const steps = r(2, 4);
   // Build chain from oldest to newest
   const chain: string[] = [pick(YOUTH_CLUBS)]; // Start: youth club
@@ -115,7 +134,7 @@ function genTransfers(currentTeam: string): any[] {
   const startYear = r(2010, 2018);
   const yearStep = Math.floor((2025 - startYear) / chain.length) || 1;
 
-  const transfers: any[] = [];
+  const transfers: TransferRecord[] = [];
   for (let i = 1; i < chain.length; i++) {
     const from = chain[i - 1];
     const to   = chain[i];
@@ -150,7 +169,7 @@ function genTransfers(currentTeam: string): any[] {
 }
 
 // ─── Hardcoded real transfers ─────────────────────────────────────────────────
-const REAL_TRANSFERS: Record<string, any[]> = {
+const REAL_TRANSFERS: Record<string, TransferRecord[]> = {
   "Erling Haaland": [
     { season: "2022/23", date: "01.07.2022", from: "Borussia Dortmund", to: "Manchester City", fee: "€60M",   type: "transfer" },
     { season: "2020/21", date: "20.01.2020", from: "RB Salzburg",       to: "Borussia Dortmund", fee: "€20M", type: "transfer" },
@@ -235,7 +254,9 @@ async function main() {
   for (let i = 0; i < players.length; i += CHUNK) {
     const chunk = players.slice(i, i + CHUNK);
     await Promise.all(chunk.map(async p => {
-      const ext = (p.extendedData as any) ?? {};
+      const ext = (p.extendedData && typeof p.extendedData === "object"
+        ? (p.extendedData as Record<string, unknown>)
+        : {}) as Prisma.JsonObject;
       const teamName = p.teamId ? (teamMap.get(p.teamId) ?? 'Unknown') : 'Unknown';
 
       const newTransfers = REAL_TRANSFERS[p.name] ?? genTransfers(teamName);
@@ -246,9 +267,9 @@ async function main() {
         data: {
           extendedData: {
             ...ext,
-            transfers: newTransfers,
-            injuries:  newInjuries,
-          }
+            transfers: newTransfers as unknown as Prisma.JsonArray,
+            injuries: newInjuries as unknown as Prisma.JsonArray,
+          },
         }
       });
     }));

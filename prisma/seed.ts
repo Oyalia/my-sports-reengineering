@@ -1,24 +1,47 @@
-import { PrismaClient, SportType, PlayerPosition, MatchStatus } from "@prisma/client";
+import {
+  PrismaClient,
+  SportType,
+  PlayerPosition,
+  MatchStatus,
+  type Prisma,
+} from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import { faker } from "@faker-js/faker";
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
+
+interface SeedRealSportsLeague {
+  name: string;
+  seasons: { standings?: { strTeam: string }[] }[];
+}
+
+interface SeedTransfer {
+  season: string;
+  date: string;
+  from: string;
+  to: string;
+  fee: string;
+  type: string;
+}
 
 let staticData: { team: string; players: { name: string; position: string; image: string }[] }[] = [];
-let realSportsData: any[] = [];
+let realSportsData: SeedRealSportsLeague[] = [];
 try {
-  const staticPath = path.join(__dirname, 'static-data.json');
-  staticData = JSON.parse(fs.readFileSync(staticPath, 'utf8'));
-  
-  const realSportsPath = path.join(__dirname, 'real_sports_data.json');
+  const staticPath = path.join(__dirname, "static-data.json");
+  staticData = JSON.parse(fs.readFileSync(staticPath, "utf8"));
+
+  const realSportsPath = path.join(__dirname, "real_sports_data.json");
   if (fs.existsSync(realSportsPath)) {
-    realSportsData = JSON.parse(fs.readFileSync(realSportsPath, 'utf8'));
+    realSportsData = JSON.parse(fs.readFileSync(realSportsPath, "utf8")) as SeedRealSportsLeague[];
   }
-} catch (e) {}
+} catch {
+  // Optional seed fixtures
+}
 
 const prisma = new PrismaClient({
   adapter: process.env.DATABASE_URL
-    ? (new PrismaPg(new (require("pg").Pool)({ connectionString: process.env.DATABASE_URL })) as any)
+    ? new PrismaPg(new Pool({ connectionString: process.env.DATABASE_URL }))
     : undefined,
 });
 
@@ -130,7 +153,7 @@ const generateTransfers = (teamName: string) => {
 };
 
 // ─── Real Hardcoded Transfers for Top Players ──────────────────────────────────
-const REAL_TRANSFERS: Record<string, any[]> = {
+const REAL_TRANSFERS: Record<string, SeedTransfer[]> = {
   "Erling Haaland": [
     { season: "2022/23", date: "01.07.2022", from: "Borussia Dortmund", to: "Manchester City", fee: "€60M", type: "transfer" },
     { season: "2020/21", date: "20.01.2020", from: "RB Salzburg", to: "Borussia Dortmund", fee: "€20M", type: "transfer" },
@@ -369,7 +392,7 @@ const REAL_TEAMS: Record<string, string[]> = {
 };
 
 // ─── Real logos for known teams (TheSportsDB PNG CDN) ────────────────────────
-const TEAM_LOGOS: Record<string, string> = {
+export const TEAM_LOGOS: Record<string, string> = {
   "Manchester City":   "https://www.thesportsdb.com/images/media/team/badge/vwpiut1467462651.png",
   "Arsenal":           "https://www.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
   "Liverpool":         "https://www.thesportsdb.com/images/media/team/badge/uvqdr31467459683.png",
@@ -495,7 +518,7 @@ const PLAYER_NAMES = {
 };
 
 // ─── Player position logic per sport ─────────────────────────────────────────
-function assignPosition(sport: string, index: number, total: number): PlayerPosition {
+export function assignPosition(sport: string, index: number, total: number): PlayerPosition {
   if (sport === "FOOTBALL") {
     const gkCount = Math.ceil(total * 0.1);   // ~10%
     const defCount = Math.ceil(total * 0.27);  // ~27%
@@ -533,7 +556,7 @@ function getTeamCount(sport: string, leagueName: string): number {
 }
 
 // ─── Player counts per sport ───────────────────────────────────────────────────
-function getPlayerCount(sport: string): number {
+export function getPlayerCount(sport: string): number {
   if (sport === "FOOTBALL")   return r(22, 35);  // ~25 per squad
   if (sport === "BASKETBALL") return r(13, 17);  // NBA roster 15-17
   if (sport === "HOCKEY")     return r(20, 26);  // ~23 per roster
@@ -568,8 +591,8 @@ async function main() {
   }
 
   const BATCH_SIZE = 3000;
-  let playerBatch: any[] = [];
-  let statsBatch:  any[] = [];
+  let playerBatch: Prisma.PlayerCreateManyInput[] = [];
+  let statsBatch: Prisma.PlayerStatsCreateManyInput[] = [];
 
   const flushBatches = async () => {
     if (playerBatch.length > 0) {
@@ -591,7 +614,7 @@ async function main() {
     for (let li = 0; li < Math.min(5, leagueNames.length); li++) {
       const leagueName = leagueNames[li];
       const leagueData = LEAGUE_DATA[leagueName] || { country: "Міжнародна", emoji: "🌍" };
-      let leagueTeams = [];
+      const leagueTeams: string[] = [];
       const league = await prisma.league.create({
         data: {
           id: faker.string.uuid(),
@@ -625,7 +648,7 @@ async function main() {
       const realDataLeague = realSportsData.find(d => d.name === leagueName);
       let realTeamNames: string[] = [];
       if (realDataLeague && realDataLeague.seasons[0]?.standings) {
-        realTeamNames = realDataLeague.seasons[0].standings.map((st: any) => st.strTeam);
+        realTeamNames = realDataLeague.seasons[0].standings.map((st) => st.strTeam);
       }
       
       const teamCount = Math.max(getTeamCount(sport, leagueName), realTeamNames.length);
@@ -689,8 +712,8 @@ async function main() {
 
         // Generate players (Strict 3 GK, 7 DEF, 9 MID, 5 FWD = 24 players)
         const staticTeam = staticData.find(st => st.team === teamName);
-        let availableStaticPlayers = staticTeam ? [...staticTeam.players] : [];
-        let availableInterPlayers = teamName === "Inter Milan" ? [...INTER_PLAYERS] : [];
+        const availableStaticPlayers = staticTeam ? [...staticTeam.players] : [];
+        const availableInterPlayers = teamName === "Inter Milan" ? [...INTER_PLAYERS] : [];
 
         let EXACT_POSITIONS = [
           ...Array(3).fill(PlayerPosition.GOALKEEPER),
@@ -776,7 +799,7 @@ async function main() {
               achievements: r(0, 1) === 1 ? [] : [
                 faker.helpers.arrayElement(['Чемпіон ліги', 'Кубок країни', 'Суперкубок', 'Ліга чемпіонів', 'Найкращий гравець місяця']),
               ].filter(Boolean),
-            },
+            } as unknown as Prisma.InputJsonValue,
           });
 
           statsBatch.push({
@@ -796,7 +819,7 @@ async function main() {
       }
 
       for (const s of createdSeasons) {
-        let matchesBatch = [];
+        const matchesBatch = [];
         for (let m = 0; m < 5; m++) {
           if (leagueTeams.length < 2) break;
           const t1 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];

@@ -90,7 +90,7 @@ async function syncFPL() {
     const photoUrl = `${PHOTO_BASE}${p.code}.png`;
     const position = getPosition(p.element_type);
 
-    let dbPlayer = await prisma.player.findFirst({
+    const dbPlayer = await prisma.player.findFirst({
       where: { name: playerName, teamId: teamId }
     });
 

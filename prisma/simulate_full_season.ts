@@ -1,12 +1,40 @@
-import { PrismaClient, MatchStatus } from '@prisma/client';
+import { PrismaClient, MatchStatus, SportType } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import crypto from 'crypto';
-import fs from 'fs';
-import path from 'path';
+import { Pool } from "pg";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+interface RealSeasonStanding {
+  intRank: string;
+  strTeam: string;
+}
+
+interface RealSeasonData {
+  name: string;
+  standings?: RealSeasonStanding[];
+}
+
+interface RealLeagueData {
+  name: string;
+  seasons: RealSeasonData[];
+}
+
+interface SimulatedTeamStats {
+  id: string;
+  rating: number;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  points: number;
+}
 
 const prisma = new PrismaClient({
   adapter: process.env.DATABASE_URL
-    ? (new PrismaPg(new (require("pg").Pool)({ connectionString: process.env.DATABASE_URL })) as any)
+    ? new PrismaPg(new Pool({ connectionString: process.env.DATABASE_URL }))
     : undefined,
 });
 
@@ -48,46 +76,40 @@ function simulateScore(ratingA: number, ratingB: number) {
 
 async function main() {
   const realSportsPath = path.join(__dirname, 'real_sports_data.json');
-  const realSportsData = JSON.parse(fs.readFileSync(realSportsPath, 'utf8'));
+  const realSportsData = JSON.parse(fs.readFileSync(realSportsPath, "utf8")) as RealLeagueData[];
 
-  for (const leagueName of ['Premier League', 'La Liga']) {
-    console.log('Simulating', leagueName);
+  for (const leagueName of ["Premier League", "La Liga"]) {
+    console.log("Simulating", leagueName);
     const league = await prisma.league.findFirst({ where: { name: leagueName } });
     if (!league) continue;
 
-    const realDataLeague = realSportsData.find((d: any) => d.name === leagueName);
+    const realDataLeague = realSportsData.find((d) => d.name === leagueName);
     if (!realDataLeague) continue;
 
     const dbSeasons = await prisma.season.findMany({ where: { leagueId: league.id } });
 
     for (const dbSeason of dbSeasons) {
-      console.log('  Season', dbSeason.name);
-      
-      // Get the real standing for this season from JSON to determine ratings
-      // Convert dbSeason.name (e.g. 2024/25) to format used in JSON (e.g. 2024-2025)
-      const yr = parseInt(dbSeason.name.split('/')[0]);
-      const jsonSeasonName = `${yr}-${yr+1}`;
-      const jsonSeason = realDataLeague.seasons.find((s: any) => s.name === jsonSeasonName);
-      
-      // Rating map based on real standings rank
+      console.log("  Season", dbSeason.name);
+
+      const yr = parseInt(dbSeason.name.split("/")[0]);
+      const jsonSeasonName = `${yr}-${yr + 1}`;
+      const jsonSeason = realDataLeague.seasons.find((s) => s.name === jsonSeasonName);
+
       const teamRatings = new Map<string, number>();
       if (jsonSeason && jsonSeason.standings) {
-        jsonSeason.standings.forEach((st: any) => {
+        jsonSeason.standings.forEach((st) => {
           const rank = parseInt(st.intRank) || 20;
-          teamRatings.set(st.strTeam, 100 - (rank * 3)); // 1st = 97, 20th = 40
+          teamRatings.set(st.strTeam, 100 - rank * 3);
         });
       }
 
-      // Fetch ALL teams in the DB for this league
-      // To get all teams, we can get them from the existing standings OR from the league's teams relation
       const allLeagueTeams = await prisma.team.findMany({
-        where: { leagues: { some: { id: league.id } } }
+        where: { leagues: { some: { id: league.id } } },
       });
-      
+
       if (allLeagueTeams.length === 0) continue;
 
-      // Assign ratings
-      const teamStats = new Map<string, any>();
+      const teamStats = new Map<string, SimulatedTeamStats>();
       for (const t of allLeagueTeams) {
         let rating = teamRatings.get(t.name);
         if (rating === undefined) {
@@ -133,7 +155,7 @@ async function main() {
           
           matchesToInsert.push({
             id: crypto.randomUUID(),
-            sportType: 'FOOTBALL' as any,
+            sportType: SportType.FOOTBALL,
             status: MatchStatus.FINISHED,
             leagueId: league.id,
             seasonId: dbSeason.id,

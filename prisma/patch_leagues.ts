@@ -1,9 +1,10 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 
 const prisma = new PrismaClient({
   adapter: process.env.DATABASE_URL
-    ? (new PrismaPg(new (require("pg").Pool)({ connectionString: process.env.DATABASE_URL })) as any)
+    ? new PrismaPg(new Pool({ connectionString: process.env.DATABASE_URL }))
     : undefined,
 });
 

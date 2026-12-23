@@ -1,12 +1,14 @@
 
-import { PrismaClient, MatchStatus } from '@prisma/client';
-import fs from 'fs';
-import path from 'path';
-
+import { PrismaClient, MatchStatus, SportType } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
 const prisma = new PrismaClient({
   adapter: process.env.DATABASE_URL
-    ? (new PrismaPg(new (require("pg").Pool)({ connectionString: process.env.DATABASE_URL })) as any)
+    ? new PrismaPg(new Pool({ connectionString: process.env.DATABASE_URL }))
     : undefined,
 });
 
@@ -48,7 +50,7 @@ async function main() {
         if (!team) {
           team = await prisma.team.create({
             data: {
-              id: require('crypto').randomUUID(),
+              id: crypto.randomUUID(),
               name: st.strTeam,
               shortName: st.strTeam.substring(0, 3).toUpperCase(),
               slug: st.strTeam.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Math.random().toString(36).substring(2,6),
@@ -88,8 +90,8 @@ async function main() {
         if (!hId || !aId) continue;
         
         matchesBatch.push({
-          id: require('crypto').randomUUID(),
-          sportType: 'FOOTBALL' as any,
+          id: crypto.randomUUID(),
+          sportType: SportType.FOOTBALL,
           status: m.strStatus === 'FT' ? MatchStatus.FINISHED : MatchStatus.SCHEDULED,
           leagueId: league.id,
           seasonId: dbSeason.id,
