@@ -1,8 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Heart } from "lucide-react";
-import { toggleFavorite, isFavorite, FavoriteItem } from "@/components/catalog/CatalogSidebar";
+import {
+  toggleFavorite,
+  isFavorite,
+  subscribeFavorites,
+  type FavoriteItem,
+} from "@/components/catalog/CatalogSidebar";
 
 interface FavoriteButtonProps {
   item: FavoriteItem;
@@ -10,16 +15,15 @@ interface FavoriteButtonProps {
 }
 
 export function FavoriteButton({ item, className = "" }: FavoriteButtonProps) {
-  const [active, setActive] = useState(false);
+  const active = useSyncExternalStore(
+    subscribeFavorites,
+    () => isFavorite(item.id, item.type),
+    () => false
+  );
   const [pulse, setPulse] = useState(false);
-
-  useEffect(() => {
-    setActive(isFavorite(item.id, item.type));
-  }, [item.id, item.type]);
 
   const handle = () => {
     const added = toggleFavorite(item);
-    setActive(added);
     if (added) {
       setPulse(true);
       setTimeout(() => setPulse(false), 600);
@@ -28,6 +32,7 @@ export function FavoriteButton({ item, className = "" }: FavoriteButtonProps) {
 
   return (
     <button
+      type="button"
       onClick={handle}
       title={active ? "Видалити з обраного" : "Додати до обраного"}
       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all duration-200 text-sm font-medium ${

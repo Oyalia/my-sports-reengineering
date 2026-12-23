@@ -6,9 +6,7 @@ import {
   AreaChart,
   ResponsiveContainer,
   Tooltip,
-  XAxis,
-  YAxis,
-  CartesianGrid
+  CartesianGrid,
 } from "recharts";
 
 interface PlayerValueChartProps {
@@ -20,7 +18,12 @@ interface PlayerValueChartProps {
   color?: string;
 }
 
-const CustomTooltip = ({ active, payload }: any) => {
+interface ValueTooltipProps {
+  active?: boolean;
+  payload?: Array<{ stroke?: string; payload: { date: string; formattedValue: string } }>;
+}
+
+const CustomTooltip = ({ active, payload }: ValueTooltipProps) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-[#00131a]/90 backdrop-blur-md border border-white/10 p-3 rounded-lg shadow-xl">

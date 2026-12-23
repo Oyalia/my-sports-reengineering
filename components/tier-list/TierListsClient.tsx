@@ -2,14 +2,35 @@
 
 import { useState, useTransition, useEffect } from "react";
 import Link from "next/link";
-import { Trophy, Shield, Search, ArrowRight, Activity, Sparkles, Medal } from "lucide-react";
+import { Trophy, Shield, Search, ArrowRight, Activity, Medal } from "lucide-react";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { SportImage } from "@/components/catalog/SportImage";
 import { getTeams } from "@/actions/catalog";
 
+interface TierListLeagueItem {
+  id: string;
+  slug?: string | null;
+  name: string;
+  logo?: string | null;
+  country?: string | null;
+  countryCode?: string | null;
+  sportType?: string;
+  _count?: { teams?: number };
+}
+
+interface TierListTeamItem {
+  id: string;
+  slug?: string | null;
+  name: string;
+  logo?: string | null;
+  country?: string | null;
+  leagues?: { name: string }[];
+  _count?: { players?: number };
+}
+
 interface TierListsClientProps {
-  initialLeagues: any[];
-  initialTeams: any[];
+  initialLeagues: TierListLeagueItem[];
+  initialTeams: TierListTeamItem[];
 }
 
 export function TierListsClient({ initialLeagues, initialTeams }: TierListsClientProps) {
@@ -19,7 +40,7 @@ export function TierListsClient({ initialLeagues, initialTeams }: TierListsClien
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isPending, startTransition] = useTransition();
-  const [teams, setTeams] = useState<any[]>(initialTeams);
+  const [teams, setTeams] = useState<TierListTeamItem[]>(initialTeams);
 
   // Debounce search
   useEffect(() => {

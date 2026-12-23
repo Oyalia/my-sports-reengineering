@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { PlayerPosition } from "@prisma/client";
 import { useDreamTeamStore, FantasyPlayer } from "@/store/useDreamTeamStore";
-import { Search, X, Filter, ChevronRight } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { PlayerAvatar } from "../catalog/PlayerAvatar";
 import { getPlayers } from "@/actions/catalog";
+import { parsePlayerExtendedData } from "@/components/players/types";
+import { computePlayerFantasyPrice } from "@/lib/domain/fantasy";
 
 interface PlayerSelectorSidebarProps {
   activeSlot: { index: number; position: string; type: "starting" | "bench" } | null;
@@ -27,26 +30,34 @@ export function PlayerSelectorSidebar({ activeSlot, onClose }: PlayerSelectorSid
       // Wait, we need to map position correctly.
       // activeSlot.position is "GOALKEEPER", "DEFENDER", "MIDFIELDER", "FORWARD"
       try {
+        const validPosition =
+          sport !== "BASKETBALL" &&
+          activeSlot.position !== "ANY" &&
+          Object.values(PlayerPosition).includes(activeSlot.position as PlayerPosition)
+            ? (activeSlot.position as PlayerPosition)
+            : undefined;
+
         const res = await getPlayers({
           sportType: sport,
-          position: (sport === "BASKETBALL" || activeSlot.position === "ANY") ? undefined : activeSlot.position as any,
+          position: validPosition,
           search: search,
           page: 1,
         });
 
         if (res.success && res.data) {
-          // Map DB players to FantasyPlayer
-          const mapped: FantasyPlayer[] = (res.data as any[]).map((p: any) => ({
-            id: p.id,
-            name: p.name,
-            teamName: p.team?.name || "Вільний агент",
-            position: p.position as any,
-            price: p.marketValue || Math.floor(Math.random() * 50000) + 1000, // Fallback price
-            image: p.image,
-            rating: (p.extendedData as any)?.overallRating || 80,
-          }));
-          
-          // Sort by rating desc
+          const mapped: FantasyPlayer[] = res.data.map((p) => {
+            const ext = parsePlayerExtendedData(p.extendedData);
+            return {
+              id: p.id,
+              name: p.name,
+              teamName: p.team?.name || "Вільний агент",
+              position: p.position,
+              price: computePlayerFantasyPrice(p.marketValue),
+              image: p.image ?? undefined,
+              rating: ext.overallRating || 80,
+            };
+          });
+
           setPlayers(mapped.sort((a, b) => b.rating - a.rating));
         }
       } catch (e) {
@@ -58,7 +69,7 @@ export function PlayerSelectorSidebar({ activeSlot, onClose }: PlayerSelectorSid
 
     const debounce = setTimeout(fetchPlayers, 300);
     return () => clearTimeout(debounce);
-  }, [activeSlot, search]);
+  }, [activeSlot, search, sport]);
 
   if (!activeSlot) {
     return (

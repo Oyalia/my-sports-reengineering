@@ -9,20 +9,26 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  ReferenceLine
 } from "recharts";
 
-interface TeamFormChartProps {
-  data: {
-    matchDay: number;
-    points: number;
-    result: "W" | "D" | "L";
-    opponent: string;
-    score: string;
-  }[];
+interface TeamFormPoint {
+  matchDay: number;
+  points: number;
+  result: "W" | "D" | "L";
+  opponent: string;
+  score: string;
 }
 
-const CustomTooltip = ({ active, payload }: any) => {
+interface TeamFormChartProps {
+  data: TeamFormPoint[];
+}
+
+interface FormTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: TeamFormPoint }>;
+}
+
+const CustomTooltip = ({ active, payload }: FormTooltipProps) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     const resultColor = data.result === "W" ? "#10b981" : data.result === "D" ? "#f59e0b" : "#ef4444";

@@ -3,51 +3,84 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  Trophy, Users, Home, ChevronDown,
-  Zap, Search, Star, Heart, X, UserCircle2,
+  Home, ChevronDown, Star, Heart, X,
 } from "lucide-react";
-import { useState, Suspense, useEffect, useCallback } from "react";
+import { useState, Suspense, useSyncExternalStore } from "react";
 import { SportIcon } from "@/components/catalog/SportIcon";
+import { SportImage } from "@/components/catalog/SportImage";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
+export type FavoriteType = "team" | "player" | "match";
+
 export interface FavoriteItem {
   id: string;
-  type: "team" | "player";
+  type: FavoriteType;
   name: string;
   logo?: string;
-  teamId?: string; // for players — the parent teamId for URL
+  teamId?: string;
   slug?: string;
   team?: { slug?: string };
 }
 
 // ─── Favorites Store (localStorage) ─────────────────────────────────────────
 const FAV_KEY = "mysports_favorites";
+const EMPTY_FAVORITES: FavoriteItem[] = [];
+let cachedRawFavs: string | null = null;
+let cachedFavs: FavoriteItem[] = EMPTY_FAVORITES;
 
 export function getFavorites(): FavoriteItem[] {
-  if (typeof window === "undefined") return [];
-  try { return JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]"); }
-  catch { return []; }
+  if (typeof window === "undefined") return EMPTY_FAVORITES;
+  try {
+    const raw = localStorage.getItem(FAV_KEY) ?? "[]";
+    if (raw !== cachedRawFavs) {
+      cachedRawFavs = raw;
+      cachedFavs = JSON.parse(raw) as FavoriteItem[];
+    }
+    return cachedFavs;
+  } catch {
+    return EMPTY_FAVORITES;
+  }
+}
+
+export function subscribeFavorites(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("favs-changed", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("favs-changed", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+export function getServerFavoritesSnapshot(): FavoriteItem[] {
+  return EMPTY_FAVORITES;
 }
 
 export function toggleFavorite(item: FavoriteItem): boolean {
-  const favs = getFavorites();
-  const idx = favs.findIndex(f => f.id === item.id && f.type === item.type);
+  const favs = [...getFavorites()];
+  const idx = favs.findIndex((f) => f.id === item.id && f.type === item.type);
   if (idx !== -1) {
     favs.splice(idx, 1);
-    localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+    const nextRaw = JSON.stringify(favs);
+    cachedRawFavs = nextRaw;
+    cachedFavs = favs;
+    localStorage.setItem(FAV_KEY, nextRaw);
     window.dispatchEvent(new Event("favs-changed"));
-    return false; // removed
+    return false;
   }
   favs.push(item);
-  localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+  const nextRaw = JSON.stringify(favs);
+  cachedRawFavs = nextRaw;
+  cachedFavs = favs;
+  localStorage.setItem(FAV_KEY, nextRaw);
   window.dispatchEvent(new Event("favs-changed"));
-  return true; // added
+  return true;
 }
 
-export function isFavorite(id: string, type: "team" | "player"): boolean {
-  return getFavorites().some(f => f.id === id && f.type === type);
+export function isFavorite(id: string, type: FavoriteType): boolean {
+  return getFavorites().some((f) => f.id === id && f.type === type);
 }
 
 // ─── Sidebar sections data ───────────────────────────────────────────────────
@@ -188,16 +221,12 @@ function CollapseSection({ section }: { section: SidebarSection }) {
 
 // ─── Favorites Section ────────────────────────────────────────────────────────
 function FavoritesSection() {
-  const [favs, setFavs] = useState<FavoriteItem[]>([]);
+  const favs = useSyncExternalStore(
+    subscribeFavorites,
+    getFavorites,
+    getServerFavoritesSnapshot
+  );
   const [open, setOpen] = useState(true);
-
-  const reload = useCallback(() => setFavs(getFavorites()), []);
-
-  useEffect(() => {
-    reload();
-    window.addEventListener("favs-changed", reload);
-    return () => window.removeEventListener("favs-changed", reload);
-  }, [reload]);
 
   const removeFav = (item: FavoriteItem) => {
     toggleFavorite(item);
@@ -241,7 +270,7 @@ function FavoritesSection() {
                       className="flex items-center gap-1.5 flex-1 min-w-0 no-underline text-white/60 hover:text-white transition-colors text-xs truncate"
                     >
                       {f.logo ? (
-                        <img src={f.logo} alt="" className="w-4 h-4 object-contain flex-shrink-0" />
+                        <SportImage src={f.logo} alt={f.name} className="w-4 h-4 object-contain flex-shrink-0" />
                       ) : (
                         <div className="w-4 h-4 rounded bg-white/10 flex items-center justify-center flex-shrink-0 text-[8px] font-black">{f.name[0]}</div>
                       )}

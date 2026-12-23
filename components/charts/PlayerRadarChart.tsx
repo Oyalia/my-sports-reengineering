@@ -20,7 +20,12 @@ interface PlayerRadarChartProps {
   color: string;
 }
 
-const CustomTooltip = ({ active, payload }: any) => {
+interface RadarTooltipProps {
+  active?: boolean;
+  payload?: Array<{ value?: number; stroke?: string; payload: { subject: string } }>;
+}
+
+const CustomTooltip = ({ active, payload }: RadarTooltipProps) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-[#00131a]/90 backdrop-blur-md border border-white/10 p-3 rounded-lg shadow-xl">

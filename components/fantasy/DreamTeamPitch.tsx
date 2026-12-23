@@ -113,7 +113,7 @@ export function DreamTeamPitch({ onSlotClick }: {
   // Last layout.fwd are Forwards
   
   const generateRow = (startIndex: number, count: number, position: string, label: string) => {
-    return Array.from({ length: count }).map((_, i) => renderSlot(startIndex + i, position as any, label));
+    return Array.from({ length: count }).map((_, i) => renderSlot(startIndex + i, position, label));
   };
 
   const renderPitchBackground = () => {

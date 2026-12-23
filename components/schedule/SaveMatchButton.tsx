@@ -1,29 +1,42 @@
 "use client";
 
 import { Star } from "lucide-react";
-import { useState, useEffect } from "react";
-import { isFavorite, toggleFavorite } from "@/components/catalog/CatalogSidebar";
+import { useSyncExternalStore } from "react";
+import {
+  isFavorite,
+  subscribeFavorites,
+  toggleFavorite,
+} from "@/components/catalog/CatalogSidebar";
 
-export function SaveMatchButton({ match }: { match: any }) {
-  const [saved, setSaved] = useState(false);
+interface SaveMatchButtonProps {
+  match: {
+    id: string;
+    homeTeam: { name: string };
+    awayTeam: { name: string };
+  };
+}
 
-  useEffect(() => {
-    setSaved(isFavorite(match.id, "match" as any));
-    
-    const handler = () => setSaved(isFavorite(match.id, "match" as any));
-    window.addEventListener("favs-changed", handler);
-    return () => window.removeEventListener("favs-changed", handler);
-  }, [match.id]);
+export function SaveMatchButton({ match }: SaveMatchButtonProps) {
+  const saved = useSyncExternalStore(
+    subscribeFavorites,
+    () => isFavorite(match.id, "match"),
+    () => false
+  );
 
   const handleToggle = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const name = `${match.homeTeam.name} - ${match.awayTeam.name}`;
-    toggleFavorite({ id: match.id, type: "match" as any, name });
+    toggleFavorite({ id: match.id, type: "match", name });
   };
 
   return (
-    <button onClick={handleToggle} className="p-2 -mr-2 text-white/20 hover:text-[#f59e0b] transition-colors z-10 relative">
+    <button
+      type="button"
+      onClick={handleToggle}
+      aria-label={saved ? "Видалити матч з обраного" : "Додати матч до обраного"}
+      className="p-2 -mr-2 text-white/20 hover:text-[#f59e0b] transition-colors z-10 relative"
+    >
       <Star className={`w-5 h-5 ${saved ? "fill-[#f59e0b] text-[#f59e0b]" : ""}`} />
     </button>
   );

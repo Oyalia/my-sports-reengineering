@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { cn } from "@/lib/utils";
 import { newsArticles, type SportCategory } from "@/lib/news-data";
 import Link from "next/link";
 import { HeroArticle, NewsCard, NewsListItem } from "./NewsCard";
-import { TrendingUp, FileText, Award, Activity, Crosshair, Zap, Repeat, DollarSign, Star, Flag, Send, Twitter, Youtube, Instagram, Search, ChevronRight } from "lucide-react";
+import { TrendingUp, FileText, Award, Activity, Crosshair, Zap, Repeat, Star, Flag, Send, Twitter, Youtube, Instagram, Search, ChevronRight } from "lucide-react";
 
 export interface NewsFeedMatch {
   id: string;
@@ -21,7 +21,7 @@ export function NewsFeed({ liveMatches = [] }: { liveMatches?: NewsFeedMatch[] }
   const [activeCategory, setActiveCategory] = useState<SportCategory>("all");
 
   // Category tabs
-  const categories: { id: SportCategory; icon: any; label: string }[] = [
+  const categories: { id: SportCategory; icon: ComponentType<{ className?: string }>; label: string }[] = [
     { id: "all",        icon: FileText, label: "Усі" },
     { id: "football",  icon: Award, label: "Футбол" },
     { id: "basketball",icon: Activity, label: "Баскетбол" },

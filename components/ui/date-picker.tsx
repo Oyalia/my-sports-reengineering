@@ -52,7 +52,7 @@ export function DatePicker({
     setOpen(false);
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     onChange?.(undefined);
   };
@@ -93,7 +93,7 @@ export function DatePicker({
               tabIndex={0}
               aria-label="Очистити дату"
               onClick={handleClear}
-              onKeyDown={(e) => e.key === "Enter" && handleClear(e as any)}
+              onKeyDown={(e) => e.key === "Enter" && handleClear(e)}
               className={cn(
                 "ml-auto rounded-full p-0.5 shrink-0",
                 "text-white/30 hover:text-white hover:bg-white/10 transition-colors"
@@ -156,7 +156,7 @@ export function DateRangePicker({
     if (range?.from && range?.to) setOpen(false);
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     onChange?.(undefined);
   };
@@ -203,7 +203,7 @@ export function DateRangePicker({
               tabIndex={0}
               aria-label="Очистити діапазон"
               onClick={handleClear}
-              onKeyDown={(e) => e.key === "Enter" && handleClear(e as any)}
+              onKeyDown={(e) => e.key === "Enter" && handleClear(e)}
               className="ml-auto rounded-full p-0.5 shrink-0 text-white/30 hover:text-white hover:bg-white/10 transition-colors"
             >
               <X className="h-3.5 w-3.5" />
@@ -215,8 +215,8 @@ export function DateRangePicker({
       <PopoverContent align="start" className="w-auto p-0">
         <Calendar
           mode="range"
-          selected={value as any}
-          onSelect={handleSelect as any}
+          selected={value}
+          onSelect={(range) => handleSelect(range)}
           defaultMonth={value?.from}
           numberOfMonths={2}
         />
