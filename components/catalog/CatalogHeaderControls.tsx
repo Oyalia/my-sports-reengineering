@@ -1,19 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Search, Command, LogIn, UserCircle } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GlobalSearch } from "@/components/global/GlobalSearch";
+import { SportImage } from "@/components/catalog/SportImage";
 
 export function CatalogHeaderControls() {
   const { data: session, status } = useSession();
-  const [isMac, setIsMac] = useState(false);
-
-  useEffect(() => {
-    setIsMac(navigator.platform.toUpperCase().indexOf("MAC") >= 0);
-  }, []);
 
   return (
     <div className="flex items-center gap-4">
@@ -31,7 +26,7 @@ export function CatalogHeaderControls() {
               {session.user?.name?.split(" ")[0] || "Профіль"}
             </span>
             {session.user?.image ? (
-              <img src={session.user.image} alt="" className="w-7 h-7 rounded-full border border-white/20" />
+              <SportImage src={session.user.image} alt={session.user.name || "Профіль"} className="w-7 h-7 rounded-full border border-white/20" />
             ) : (
               <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#ee2e24] to-[#f59e0b] flex items-center justify-center text-xs font-bold text-white shadow-lg">
                 {session.user?.name?.[0]?.toUpperCase() || session.user?.email?.[0]?.toUpperCase() || "U"}

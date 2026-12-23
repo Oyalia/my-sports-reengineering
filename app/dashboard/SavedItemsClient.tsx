@@ -3,8 +3,6 @@
 import { useSavedTierListsStore } from "@/store/useSavedTierListsStore";
 import { useSavedVotesStore } from "@/store/useSavedVotesStore";
 import { ListOrdered, Trophy, Calendar, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { SportIcon } from "@/components/catalog/SportIcon";
 import { SportType } from "@prisma/client";
 import { SportImage } from "@/components/catalog/SportImage";

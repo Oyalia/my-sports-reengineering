@@ -1,10 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { pinnedLeagues, sportsMenu } from "@/lib/mock-data";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { ChevronRight, Pin, Globe, Star, Activity, Award, Crosshair, MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 

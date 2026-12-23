@@ -1,5 +1,6 @@
 "use client";
 
+import { SportImage } from "@/components/catalog/SportImage";
 import { useState } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -93,7 +94,7 @@ export default function TierListClient({ initialClubs }: { initialClubs: { id: s
                     onDragStart={(e) => handleDragStart(e, club.id, tier.id)}
                     className="w-20 h-20 bg-white/10 rounded-xl flex flex-col items-center justify-center p-2 cursor-grab active:cursor-grabbing hover:bg-white/20 transition-colors border border-white/10 shadow-lg"
                   >
-                    <img src={club.logo} alt={club.name} className="w-10 h-10 object-contain mb-1 drop-shadow-md" />
+                    <SportImage src={club.logo} alt={club.name} className="w-10 h-10 object-contain mb-1 drop-shadow-md" />
                     <span className="text-[10px] text-white font-bold text-center leading-tight truncate w-full">{club.name}</span>
                   </div>
                 ))}
@@ -120,7 +121,7 @@ export default function TierListClient({ initialClubs }: { initialClubs: { id: s
                 onDragStart={(e) => handleDragStart(e, club.id, "unassigned")}
                 className="w-24 h-24 bg-white/5 rounded-xl flex flex-col items-center justify-center p-3 cursor-grab active:cursor-grabbing hover:bg-white/10 transition-colors border border-white/10"
               >
-                <img src={club.logo} alt={club.name} className="w-12 h-12 object-contain mb-2 drop-shadow-lg" />
+                <SportImage src={club.logo} alt={club.name} className="w-12 h-12 object-contain mb-2 drop-shadow-lg" />
                 <span className="text-xs text-white font-bold text-center leading-tight truncate w-full">{club.name}</span>
               </div>
             ))}

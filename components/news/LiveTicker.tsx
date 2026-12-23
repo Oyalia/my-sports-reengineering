@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Activity, Flag } from "lucide-react";
+import { Flag } from "lucide-react";
 import Link from "next/link";
 
 export interface TickerMatch {

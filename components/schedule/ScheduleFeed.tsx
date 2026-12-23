@@ -1,7 +1,6 @@
 import { getMatchSchedule, formatScheduleDate } from "@/lib/schedule";
 import { MatchResultCard, ScheduleLeagueHeader } from "@/components/schedule/ScheduleRow";
 import { Calendar, Trophy } from "lucide-react";
-import type { ScheduleMatch } from "@/lib/schedule";
 
 interface ScheduleFeedProps {
   date?: string;

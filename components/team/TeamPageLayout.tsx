@@ -55,7 +55,7 @@ export function TeamPageLayout() {
         {/* Placeholder for other tabs */}
         {(activeTab === "news" || activeTab === "standings") && (
           <div className="flex items-center justify-center h-48 border border-dashed border-white/10 rounded-xl">
-            <p className="text-zinc-500">Контент для вкладки "{activeTab}" у розробці...</p>
+            <p className="text-zinc-500">Контент для вкладки &ldquo;{activeTab}&rdquo; у розробці...</p>
           </div>
         )}
       </div>

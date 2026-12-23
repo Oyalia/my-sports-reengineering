@@ -2,6 +2,7 @@ import React from "react"
 import { Star, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { TeamLogo } from "@/components/ui/TeamLogo"
+import { SportImage } from "@/components/catalog/SportImage"
 
 interface TeamHeaderProps {
   name: string
@@ -19,7 +20,7 @@ export function TeamHeader({ name, country, logoUrl, isFavorite, onToggleFavorit
       
       <div className="relative z-10 w-24 h-24 sm:w-32 sm:h-32 bg-white/5 rounded-full p-2 border border-white/10 flex-shrink-0 flex items-center justify-center">
         {logoUrl ? (
-          <img src={logoUrl} alt={name} className="w-full h-full object-contain" />
+          <SportImage src={logoUrl} alt={name} className="w-full h-full object-contain" />
         ) : (
           <TeamLogo teamId={name} teamName={name} className="w-full h-full" />
         )}

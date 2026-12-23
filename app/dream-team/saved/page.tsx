@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { SportImage } from "@/components/catalog/SportImage";
 import Link from "next/link";
 import { ArrowLeft, Users, User } from "lucide-react";
 import { DeleteTeamButton } from "@/components/fantasy/DeleteTeamButton";
@@ -81,7 +82,7 @@ export default async function SavedTeamsPage() {
                       <div key={pick.id} className="flex items-center gap-3 bg-white/5 p-2 rounded">
                         <div className="w-8 h-8 rounded-full bg-[#0d1721] overflow-hidden flex items-center justify-center border border-white/10">
                           {pick.player.image ? (
-                            <img src={pick.player.image} alt={pick.player.name} className="w-full h-full object-cover" />
+                            <SportImage src={pick.player.image} alt={pick.player.name} className="w-full h-full object-cover" />
                           ) : (
                             <User className="w-4 h-4 text-white/30" />
                           )}
@@ -104,7 +105,7 @@ export default async function SavedTeamsPage() {
                           <div key={pick.id} className="flex items-center gap-3 bg-white/5 p-2 rounded opacity-70">
                             <div className="w-8 h-8 rounded-full bg-[#0d1721] overflow-hidden flex items-center justify-center border border-white/10">
                               {pick.player.image ? (
-                                <img src={pick.player.image} alt={pick.player.name} className="w-full h-full object-cover" />
+                                <SportImage src={pick.player.image} alt={pick.player.name} className="w-full h-full object-cover" />
                               ) : (
                                 <User className="w-4 h-4 text-white/30" />
                               )}

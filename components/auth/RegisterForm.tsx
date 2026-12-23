@@ -57,7 +57,7 @@ export default function RegisterForm() {
           router.refresh();
         }
       }
-    } catch (error) {
+    } catch {
       setError("An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading(false);
@@ -68,7 +68,7 @@ export default function RegisterForm() {
     setIsGoogleLoading(true);
     try {
       await signIn("google", { callbackUrl: "/dashboard" });
-    } catch (error) {
+    } catch {
       setError("Failed to sign in with Google.");
       setIsGoogleLoading(false);
     }

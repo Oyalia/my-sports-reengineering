@@ -44,7 +44,7 @@ export default async function AdminUsersPage() {
               <thead className="text-[10px] text-white/40 uppercase tracking-widest border-b border-white/10">
                 <tr>
                   <th className="pb-3 font-bold">Email</th>
-                  <th className="pb-3 font-bold">Ім'я</th>
+                  <th className="pb-3 font-bold">Ім&apos;я</th>
                   <th className="pb-3 font-bold">Роль</th>
                   <th className="pb-3 font-bold text-right">Дії</th>
                 </tr>

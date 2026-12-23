@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Home, Search, Trophy, Users, ChevronRight } from "lucide-react";
 import "./catalog.css";
 import { CatalogSidebar } from "@/components/catalog/CatalogSidebar";
 import { Header } from "@/components/layout/Header";

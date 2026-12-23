@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Loader2 } from "lucide-react";
 import { useDebounce } from "@/lib/hooks";
-import Link from "next/link";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
+import { SportImage } from "@/components/catalog/SportImage";
 
 interface SearchResult {
   id: string;
@@ -52,30 +52,36 @@ export function GlobalSearch() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const fetchResults = useCallback(async (q: string) => {
-    if (!q || q.length < 1) {
-      setResults([]);
-      return;
-    }
-    try {
-      setIsLoading(true);
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-      const data = await res.json();
-      setResults(data.results || []);
-    } catch (error) {
-      console.error("Search error:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (debouncedQuery.length >= 1) {
-      fetchResults(debouncedQuery);
-    } else {
-      setResults([]);
+    const controller = new AbortController();
+    const q = debouncedQuery.trim();
+    if (!q) {
+      return () => controller.abort();
     }
-  }, [debouncedQuery, fetchResults]);
+
+    let cancelled = false;
+    (async () => {
+      try {
+        setIsLoading(true);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
+          signal: controller.signal,
+        });
+        const data = (await res.json()) as { results?: SearchResult[] };
+        if (!cancelled) {
+          setResults(data.results || []);
+        }
+      } catch {
+        // Ignore abort / transient search errors
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [debouncedQuery]);
 
   const handleSelect = (href: string) => {
     setOpen(false);
@@ -135,7 +141,7 @@ export function GlobalSearch() {
 
             {!isLoading && query.length >= 1 && results.length === 0 && (
               <div className="p-4 text-center text-sm text-white/50">
-                Нічого не знайдено за запитом "{query}"
+                Нічого не знайдено за запитом &ldquo;{query}&rdquo;
               </div>
             )}
 
@@ -151,7 +157,7 @@ export function GlobalSearch() {
                     >
                       <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center shrink-0">
                         {team.image ? (
-                          <img src={team.image} alt={team.title} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
+                          <SportImage src={team.image} alt={team.title} className="w-5 h-5 object-contain group-hover:scale-110 transition-transform" />
                         ) : (
                           <span className="text-xs font-bold text-white/50">{team.title.charAt(0)}</span>
                         )}

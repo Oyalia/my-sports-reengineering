@@ -79,7 +79,6 @@ export function HeroArticle({ article }: { article: NewsArticle }) {
 
 // ─── STANDARD NEWS CARD ───────────────────────────────────────
 export function NewsCard({ article, size = "md" }: { article: NewsArticle; size?: "sm" | "md" | "lg" }) {
-  const relTime = useRelativeTime(article.publishedAt);
   const isLg = size === "lg";
   const isSm = size === "sm";
 

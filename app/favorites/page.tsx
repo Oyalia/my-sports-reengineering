@@ -1,25 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
-import { CatalogSidebar, getFavorites, type FavoriteItem, toggleFavorite } from "@/components/catalog/CatalogSidebar";
-import { Star, UserCircle2, Shield, HeartOff, Trophy } from "lucide-react";
+import {
+  CatalogSidebar,
+  getFavorites,
+  getServerFavoritesSnapshot,
+  subscribeFavorites,
+  type FavoriteItem,
+  toggleFavorite,
+} from "@/components/catalog/CatalogSidebar";
+import { Star, UserCircle2, Shield, HeartOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlayerAvatar } from "@/components/catalog/PlayerAvatar";
+import { SportImage } from "@/components/catalog/SportImage";
 
 export default function FavoritesPage() {
-  const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setFavorites(getFavorites());
-    setMounted(true);
-
-    const onFavChange = () => setFavorites(getFavorites());
-    window.addEventListener("favs-changed", onFavChange);
-    return () => window.removeEventListener("favs-changed", onFavChange);
-  }, []);
+  const favorites = useSyncExternalStore(
+    subscribeFavorites,
+    getFavorites,
+    getServerFavoritesSnapshot
+  );
+  const mounted = true;
 
   const handleRemove = (item: FavoriteItem) => {
     toggleFavorite(item);
@@ -89,7 +92,7 @@ export default function FavoritesPage() {
                       <div key={team.id} className="glass-card p-4 flex items-center gap-4 group">
                         <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 p-2">
                           {team.logo ? (
-                            <img src={team.logo} alt={team.name} className="w-full h-full object-contain" />
+                            <SportImage src={team.logo} alt={team.name} className="w-full h-full object-contain" />
                           ) : (
                             <Shield className="w-6 h-6 text-white/30" />
                           )}

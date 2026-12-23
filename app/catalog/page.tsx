@@ -1,7 +1,7 @@
 import { getLeagues, getPlayers } from "@/actions/catalog";
 import { SportLeaguesSection } from "@/components/catalog/SportLeaguesSection";
 import Link from "next/link";
-import { Trophy, Users, ChevronRight, Zap, Star } from "lucide-react";
+import { Trophy, Users, ChevronRight, Star } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 import { SportIcon } from "@/components/catalog/SportIcon";
 import { Twemoji } from "@/components/ui/Twemoji";

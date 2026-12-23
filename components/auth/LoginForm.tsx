@@ -44,7 +44,7 @@ export default function LoginForm() {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (error) {
+    } catch {
       setError("An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading(false);
@@ -55,7 +55,7 @@ export default function LoginForm() {
     setIsGoogleLoading(true);
     try {
       await signIn("google", { callbackUrl: "/dashboard" });
-    } catch (error) {
+    } catch {
       setError("Failed to sign in with Google.");
       setIsGoogleLoading(false);
     }
@@ -170,7 +170,7 @@ export default function LoginForm() {
       </CardContent>
       <CardFooter className="flex justify-center pb-6">
         <p className="text-sm text-zinc-400">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/register" className="text-emerald-500 hover:text-emerald-400 font-medium transition-colors">
             Sign up
           </Link>

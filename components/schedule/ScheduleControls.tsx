@@ -42,10 +42,6 @@ export function ScheduleControls() {
   const quickDays    = [-1, 0, 1, 2].map(o => addDays(new Date(), o));
   const quickLabels  = ["Вчора", "Сьогодні", "Завтра", "+2 дні"];
 
-  const navigate = useCallback((newDate: Date, status?: string, sport?: string) => {
-    return getUrl(newDate, status, sport);
-  }, [pathname, searchParams]);
-
   const getUrl = useCallback((newDate: Date, status?: string, sport?: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("date", format(newDate, "yyyy-MM-dd"));

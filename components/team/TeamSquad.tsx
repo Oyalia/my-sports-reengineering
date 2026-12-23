@@ -1,4 +1,5 @@
 import React from "react"
+import { SportImage } from "@/components/catalog/SportImage"
 
 export interface Player {
   id: string;
@@ -40,7 +41,7 @@ export function TeamSquad({ players }: TeamSquadProps) {
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center overflow-hidden border border-white/10">
                     {player.avatarUrl ? (
-                      <img src={player.avatarUrl} alt={player.name} className="w-full h-full object-cover" />
+                      <SportImage src={player.avatarUrl} alt={player.name} className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-xs font-bold text-zinc-500">{player.name.charAt(0)}</span>
                     )}

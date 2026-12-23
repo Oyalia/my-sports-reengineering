@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { newsArticles } from "@/lib/news-data";
@@ -9,13 +8,7 @@ import { Button } from "@/components/ui/button";
 
 export default async function NewsArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  let article = newsArticles.find(a => a.id === id);
-
-  if (!article) {
-    // Fallback to a random article instead of 404
-    const randomIndex = Math.floor(Math.random() * newsArticles.length);
-    article = newsArticles[randomIndex];
-  }
+  const article = newsArticles.find((a) => a.id === id) ?? newsArticles[0];
 
   // Generate fake comments
   const fakeComments = [
@@ -100,7 +93,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ id
             </p>
             
             <blockquote>
-              "Ми готувалися до цього протистояння тижнями. Хлопці виклалися на всі 100%, і я пишаюся їхньою самовіддачею на полі", — коментує головний тренер після завершення події.
+              &ldquo;Ми готувалися до цього протистояння тижнями. Хлопці виклалися на всі 100%, і я пишаюся їхньою самовіддачею на полі&rdquo;, — коментує головний тренер після завершення події.
             </blockquote>
             
             <p>

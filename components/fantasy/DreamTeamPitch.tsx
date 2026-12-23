@@ -2,7 +2,6 @@
 
 import { useDreamTeamStore, FormationType } from "@/store/useDreamTeamStore";
 import { Plus, X } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { PlayerAvatar } from "../catalog/PlayerAvatar";
 
 // Helpers to define row sizes based on formation

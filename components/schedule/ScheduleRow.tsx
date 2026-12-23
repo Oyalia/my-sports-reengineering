@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SportImage } from "@/components/catalog/SportImage";
 import { cn } from "@/lib/utils";
 import type { ScheduleMatch } from "@/lib/schedule";
 import { formatKickoff } from "@/lib/schedule";
@@ -51,7 +52,7 @@ export function MatchResultCard({ match, clickable = true }: { match: ScheduleMa
           {match.homeTeam.name}
         </span>
         <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white/50 shrink-0 overflow-hidden">
-          {match.homeTeam.logo ? <img src={match.homeTeam.logo} alt={match.homeTeam.name} className="w-full h-full object-cover" /> : match.homeTeam.name.charAt(0)}
+          {match.homeTeam.logo ? <SportImage src={match.homeTeam.logo} alt={match.homeTeam.name} className="w-full h-full object-cover" /> : match.homeTeam.name.charAt(0)}
         </div>
       </div>
 
@@ -63,7 +64,7 @@ export function MatchResultCard({ match, clickable = true }: { match: ScheduleMa
       {/* Away team */}
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white/50 shrink-0 overflow-hidden">
-          {match.awayTeam.logo ? <img src={match.awayTeam.logo} alt={match.awayTeam.name} className="w-full h-full object-cover" /> : match.awayTeam.name.charAt(0)}
+          {match.awayTeam.logo ? <SportImage src={match.awayTeam.logo} alt={match.awayTeam.name} className="w-full h-full object-cover" /> : match.awayTeam.name.charAt(0)}
         </div>
         <span className={cn("text-sm font-bold truncate", awayWon ? "text-white" : "text-white/70")}>
           {match.awayTeam.name}
@@ -117,7 +118,7 @@ export function ScheduleMatchRow({ match }: { match: ScheduleMatch }) {
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] font-bold text-white/50 shrink-0 overflow-hidden">
-            {match.homeTeam.logo ? <img src={match.homeTeam.logo} alt="" className="w-full h-full object-cover" /> : match.homeTeam.name.charAt(0)}
+            {match.homeTeam.logo ? <SportImage src={match.homeTeam.logo} alt={match.homeTeam.name} className="w-full h-full object-cover" /> : match.homeTeam.name.charAt(0)}
           </div>
           <p className={cn("text-[13px] font-semibold truncate", homeWon ? "text-white" : "text-white/80")}>
             {match.homeTeam.name}
@@ -125,7 +126,7 @@ export function ScheduleMatchRow({ match }: { match: ScheduleMatch }) {
         </div>
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] font-bold text-white/50 shrink-0 overflow-hidden">
-            {match.awayTeam.logo ? <img src={match.awayTeam.logo} alt="" className="w-full h-full object-cover" /> : match.awayTeam.name.charAt(0)}
+            {match.awayTeam.logo ? <SportImage src={match.awayTeam.logo} alt={match.awayTeam.name} className="w-full h-full object-cover" /> : match.awayTeam.name.charAt(0)}
           </div>
           <p className={cn("text-[13px] font-semibold truncate", awayWon ? "text-white" : "text-white/80")}>
             {match.awayTeam.name}
@@ -145,9 +146,7 @@ import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";
 
 export function ScheduleLeagueHeader({ name, country }: { name: string; country: string }) {
-  // Strip any pre-existing emoji from country string if present
-  const rawCountry = country.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]/gu, '').trim() || country.trim();
-  const cleanCountry = country.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
+  const cleanCountry = country.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "").trim();
 
   return (
     <div className="flex items-center gap-3 px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.06]">

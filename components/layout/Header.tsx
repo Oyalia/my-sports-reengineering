@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTheme } from "@/components/theme-provider";
-import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import {
-  Moon, Sun, Search, Menu, LogIn, Bell, ChevronDown, X,
+  Moon, Sun, Menu, X,
   FileText, Activity, Award, Star, Settings, HelpCircle,
-  ChevronRight, Info, Crosshair, Zap, Home
+  ChevronRight, Info, Crosshair, Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CatalogHeaderControls } from "@/components/catalog/CatalogHeaderControls";
@@ -176,9 +175,7 @@ function SideMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 // ── Main Header ────────────────────────────────────────────────
 export function Header() {
-  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { data: session, status } = useSession();
 
   return (
     <>

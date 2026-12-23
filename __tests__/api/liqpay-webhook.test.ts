@@ -1,6 +1,5 @@
 import { POST } from '@/app/api/webhooks/liqpay/route';
 import { verifyLiqPaySignature } from '@/lib/liqpay';
-import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/liqpay', () => ({
   verifyLiqPaySignature: jest.fn(),

@@ -1,6 +1,6 @@
 import { getTeams } from "@/actions/catalog";
 import Link from "next/link";
-import { Users, MapPin, Building2, ChevronRight, Sword } from "lucide-react";
+import { Users, MapPin, Building2, ChevronRight } from "lucide-react";
 import { SportImage } from "@/components/catalog/SportImage";
 import { Twemoji } from "@/components/ui/Twemoji";
 import { getCountryEmoji } from "@/lib/countries";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Home, Trophy, Activity, Instagram, Twitter, Youtube, Github, Mail, MapPin } from "lucide-react";
+import { Activity, Instagram, Twitter, Youtube, Github, Mail, MapPin } from "lucide-react";
 import { SportIcon } from "@/components/catalog/SportIcon";
 
 export function Footer() {

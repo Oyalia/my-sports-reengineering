@@ -5,7 +5,6 @@ import {
   DndContext,
   DragOverlay,
   closestCenter,
-  pointerWithin,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -19,12 +18,11 @@ import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
-  horizontalListSortingStrategy,
   rectSortingStrategy,
   useSortable
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Camera, Download, User, Shield, Save, Check } from "lucide-react";
+import { User, Shield, Save, Check } from "lucide-react";
 import { SportImage } from "../catalog/SportImage";
 import { useSavedTierListsStore } from "@/store/useSavedTierListsStore";
 
@@ -88,9 +86,9 @@ function SortableItem({ item, isOverlay = false, itemType = "player" }: { item: 
         className="w-full h-full object-cover pointer-events-none"
         fallback={
           <div className="w-full h-full flex items-center justify-center bg-[#0d1117] pointer-events-none relative overflow-hidden">
-            <img 
-              src={`https://api.dicebear.com/9.x/shapes/svg?seed=${item.seed || item.id || item.name}&backgroundColor=0d1117,111827&shape1Color=3b82f6,10b981,f59e0b,ee2e24`} 
-              alt="pattern" 
+            <SportImage
+              src={`https://api.dicebear.com/9.x/shapes/svg?seed=${item.seed || item.id || item.name}&backgroundColor=0d1117,111827&shape1Color=3b82f6,10b981,f59e0b,ee2e24`}
+              alt="pattern"
               className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-screen"
             />
             {itemType === "player" ? (
@@ -222,8 +220,8 @@ export function TierListBoard({ initialItems, title, itemType = "player" }: Tier
     const isOverInUnranked = over.data.current?.type === "UnrankedItem" || over.id === "unranked-container";
 
     // Find source and destination containers
-    let activeContainerId = isActiveInUnranked ? "unranked" : tiers.find((t) => t.items.some((i) => i.id === activeId))?.id;
-    let overContainerId = isOverInUnranked ? "unranked" : over.data.current?.type === "Tier" ? overId : tiers.find((t) => t.items.some((i) => i.id === overId))?.id;
+    const activeContainerId = isActiveInUnranked ? "unranked" : tiers.find((t) => t.items.some((i) => i.id === activeId))?.id;
+    const overContainerId = isOverInUnranked ? "unranked" : over.data.current?.type === "Tier" ? overId : tiers.find((t) => t.items.some((i) => i.id === overId))?.id;
 
     if (!activeContainerId || !overContainerId || activeContainerId === overContainerId) {
       return;

@@ -3,7 +3,6 @@
 import { leaguesData } from "@/lib/mock-data";
 import { LeagueGroup } from "./LeagueGroup";
 import { FilterBar } from "./FilterBar";
-import { Info } from "lucide-react";
 
 export function MatchFeed() {
   return (
