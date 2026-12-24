@@ -1,0 +1,178 @@
+{
+  "label": "reengineered",
+  "collectedAt": "2026-12-21T19:32:39.724Z",
+  "git": {
+    "commit": "07ae0f9",
+    "branch": "main"
+  },
+  "source": {
+    "sourceFiles": 174,
+    "totalLoc": 19489,
+    "totalCodeLoc": 17363,
+    "avgFileLoc": 112,
+    "maxFileLoc": 469,
+    "maxFilePath": "components/league/LeagueDetailTabs.tsx",
+    "filesOver300Loc": 9,
+    "filesOver500Loc": 0,
+    "explicitAnyCount": 0,
+    "consoleCallCount": 8,
+    "tsSuppressionCount": 0,
+    "avgCyclomaticComplexity": 8.6,
+    "maxCyclomaticComplexity": 44,
+    "maxComplexityPath": "components/matches/detail/MatchLineupsTab.tsx",
+    "largestFiles": [
+      {
+        "file": "components/league/LeagueDetailTabs.tsx",
+        "loc": 469,
+        "explicitAny": 0,
+        "complexity": 39
+      },
+      {
+        "file": "components/team/TeamDetailTabs.tsx",
+        "loc": 431,
+        "explicitAny": 0,
+        "complexity": 38
+      },
+      {
+        "file": "components/players/PlayerHistorySections.tsx",
+        "loc": 427,
+        "explicitAny": 0,
+        "complexity": 34
+      },
+      {
+        "file": "components/dashboard/DashboardRolePanels.tsx",
+        "loc": 375,
+        "explicitAny": 0,
+        "complexity": 6
+      },
+      {
+        "file": "components/catalog/CatalogSidebar.tsx",
+        "loc": 357,
+        "explicitAny": 0,
+        "complexity": 21
+      },
+      {
+        "file": "components/tier-list/TierListBoard.tsx",
+        "loc": 352,
+        "explicitAny": 0,
+        "complexity": 35
+      },
+      {
+        "file": "lib/news-data.ts",
+        "loc": 347,
+        "explicitAny": 0,
+        "complexity": 1
+      },
+      {
+        "file": "components/fantasy/DreamTeamPitch.tsx",
+        "loc": 344,
+        "explicitAny": 0,
+        "complexity": 24
+      },
+      {
+        "file": "components/matches/detail/OverviewAndStandingsTabs.tsx",
+        "loc": 314,
+        "explicitAny": 0,
+        "complexity": 39
+      },
+      {
+        "file": "app/ballon-dor/BallonDorClient.tsx",
+        "loc": 297,
+        "explicitAny": 0,
+        "complexity": 21
+      }
+    ],
+    "mostComplexFiles": [
+      {
+        "file": "components/matches/detail/MatchLineupsTab.tsx",
+        "complexity": 44,
+        "loc": 275
+      },
+      {
+        "file": "app/catalog/teams/[id]/players/[playerId]/page.tsx",
+        "complexity": 39,
+        "loc": 190
+      },
+      {
+        "file": "components/league/LeagueDetailTabs.tsx",
+        "complexity": 39,
+        "loc": 469
+      },
+      {
+        "file": "components/matches/detail/OverviewAndStandingsTabs.tsx",
+        "complexity": 39,
+        "loc": 314
+      },
+      {
+        "file": "components/schedule/ScheduleRow.tsx",
+        "complexity": 38,
+        "loc": 163
+      },
+      {
+        "file": "components/team/TeamDetailTabs.tsx",
+        "complexity": 38,
+        "loc": 431
+      },
+      {
+        "file": "components/tier-list/TierListBoard.tsx",
+        "complexity": 35,
+        "loc": 352
+      },
+      {
+        "file": "store/useDreamTeamStore.ts",
+        "complexity": 35,
+        "loc": 184
+      },
+      {
+        "file": "components/players/PlayerHistorySections.tsx",
+        "complexity": 34,
+        "loc": 427
+      },
+      {
+        "file": "app/catalog/teams/[id]/page.tsx",
+        "complexity": 28,
+        "loc": 275
+      }
+    ]
+  },
+  "eslint": {
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "eslintTotalProblems": 0,
+    "topRules": []
+  },
+  "typecheck": {
+    "typecheckPassed": true,
+    "typecheckErrors": 0
+  },
+  "tests": {
+    "testSuitesTotal": 13,
+    "testSuitesPassed": 13,
+    "testSuitesFailed": 0,
+    "testsTotal": 69,
+    "testsPassed": 69,
+    "testsFailed": 0,
+    "coverage": {
+      "statements": 70.99,
+      "branches": 66.17,
+      "functions": 87.14,
+      "lines": 70.99
+    }
+  },
+  "architecture": {
+    "hasDomainLayer": true,
+    "hasServiceLayer": true,
+    "hasRbacGuards": true,
+    "hasEnvValidation": true,
+    "hasStructuredLogger": true,
+    "hasNextAuthTypes": true,
+    "hasRealtimeModule": true,
+    "hasErrorBoundary": true,
+    "hasNotFoundPage": true,
+    "hasSecurityHeaders": true,
+    "hasStrictCiLintGate": true,
+    "hasDuplicatePrismaJs": false,
+    "hasDuplicateJestConfig": false,
+    "adrCount": 5
+  }
+}
