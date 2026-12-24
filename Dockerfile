@@ -9,7 +9,7 @@
 # ╚══════════════════════════════════════════════════════════════════════╝
 # Версія Node.js — передається через --build-arg NODE_VERSION=20 у пиплайні
 # Дефолт: 20 (LTS)
-ARG NODE_VERSION=20
+ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine AS deps
 
 # Встановлення системних залежностей для компіляції native модулів
@@ -22,15 +22,15 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # npm ci — точне встановлення за package-lock.json
-# --prefer-offline → використовувати локальний кеш де можливо
-RUN npm ci --prefer-offline
+# --ignore-scripts пропускає postinstall (prisma generate), який виконається у STAGE 2 після COPY . .
+RUN npm ci --prefer-offline --ignore-scripts
 
 
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  STAGE 2: builder — компіляція TypeScript + збірка Next.js         ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 # NODE_VERSION передається автоматично між стадіями (заданий вище)
-ARG NODE_VERSION=20
+ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine AS builder
 
 WORKDIR /app
@@ -43,7 +43,7 @@ COPY . .
 
 # Prisma: генерація клієнта з schema.prisma
 # Потрібно перед build щоб TypeScript знав типи Prisma
-RUN npx prisma generate
+RUN DATABASE_URL="postgresql://postgres:postgres@localhost:5432/mysports" npx prisma generate
 
 # Аргументи збірки — передаються через --build-arg у docker build / CI pipeline
 # Значення беруться з GitLab/GitHub Variables (NEXT_PUBLIC_APP_URL)
@@ -58,14 +58,16 @@ ENV NODE_ENV=production
 
 # Збірка Next.js застосунку
 # Результат: папка .next/ з оптимізованим production bundleм
-RUN npm run build
+RUN DATABASE_URL="postgresql://postgres:postgres@localhost:5432/mysports" \
+    NEXTAUTH_SECRET="docker-build-placeholder-secret-32chars" \
+    npm run build
 
 
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  STAGE 3: runner — мінімальний production образ                    ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 # NODE_VERSION передається між стадіями
-ARG NODE_VERSION=20
+ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine AS runner
 
 # Встановлення curl для health check

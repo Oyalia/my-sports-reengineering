@@ -7,7 +7,10 @@ on:
     branches: [main, develop]
 
 env:
-  NODE_VERSION: ${{ vars.NODE_VERSION || '20' }}
+  NODE_VERSION: ${{ vars.NODE_VERSION || '22' }}
+  DATABASE_URL: ${{ secrets.DATABASE_URL_CI || secrets.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/mysports' }}
+  NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'ci-build-placeholder-secret-32chars' }}
+  NEXTAUTH_URL: ${{ vars.NEXTAUTH_URL || 'http://localhost:3000' }}
 
 jobs:
   quality:
